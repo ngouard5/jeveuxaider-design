@@ -28,6 +28,19 @@ ombre et titre souligné au survol, toute la carte cliquable. Le vrai
 `CardParticipationBenevole.vue` ne signale le clic qu'au survol, invisible sur
 mobile. Exemple : `prototypes/tableau-de-bord-benevole.html`.
 
+## Création de mission
+
+**04/12/2026 — « Qui peut proposer son aide sur cette mission ? » :
+choix obligatoire, sans valeur par défaut.** Trois boutons radio
+(DsfrRadioGroup) : tout le monde (à partir de 16 ans), majeurs uniquement
+(18 ans et plus), mineurs uniquement (16 et 17 ans). Rien n'est présélectionné :
+les organisations ne lisent pas et publiaient des missions ouvertes à tous
+alors qu'elles étaient souvent réservées aux majeurs. L'option « mineurs
+uniquement » existe surtout pour les missions des cadets de la gendarmerie.
+L'interrupteur SNU ne s'affiche que s'il est compatible avec le choix. Un
+bénévole connecté ne voit que les missions auxquelles il peut proposer son
+aide.
+
 ## Statuts
 
 **22/09/2026 — `Terminée` s'affiche en bleu info, comme `Brouillon`.** Aligné

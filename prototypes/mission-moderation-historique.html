@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Mission #28319, onglet Historique (modérateur)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  /* Cascade layers — voir design-system/GUIDE-PROTOTYPAGE.md. Ordre : reset
+     Tailwind < dsfr-base < utilitaires Tailwind < patches < nos styles (hors
+     couche, toujours gagnants). */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-warm-neutral);color:var(--text-default-grey);font-synthesis:none}
+  a{color:inherit}
+  button{font-family:inherit}
+  svg.ri{fill:currentColor;flex:none}
+  [hidden]{display:none !important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* Sources de ce prototype
+     - Capture de la page de prod/recette fournie le 04/12/2026 (modérateur,
+       mission #28319 en attente de validation, onglet Historique).
+     - Page réelle : pages/admin/missions/[id]/index.vue — grille lg 5 colonnes
+       (3 + 2), gap-8 ; colonne gauche : Presentation, BoxNotes,
+       PresentielOrDistance, Details ; colonne droite : BaseTabs
+       Informations / Historique.
+     - En-tête : components/section/mission/HeaderActions.vue (titre
+       « Mission #id », badges, lien « Voir la mission », Modifier,
+       SelectMissionState, Actions « … »).
+     - Bandeau : NoticeEndOfYearModerationDelays.vue (Tips variant infos).
+     - Le bloc Historique de la capture est PLUS RÉCENT que le code local
+       (HistoryStateChanges.vue / History.vue + DisclosureActivityLogItems.vue
+       montrent encore « a passé le statut à » et des blocs Avant/Après) :
+       ce prototype suit la capture, c'est la base des itérations.
+     - En-tête connecté et pied de page repris de
+       fusion-doublons-organisations.html et modele-mission-organisations.html. */
+
+  /* ---------- header (copie de fusion-doublons-organisations.html) ---------- */
+  .jva-header{background:var(--background-default-grey);box-shadow:0 2px 3px rgba(0,0,18,.16);position:relative;z-index:30}
+  .jva-header__row{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:12px 24px;flex-wrap:wrap;border-bottom:1px solid var(--border-default-grey)}
+  @media (min-width:1024px){.jva-header__row{gap:40px;padding:12px 120px 12px 104px;flex-wrap:nowrap}}
+  .jva-header__brand{display:flex;align-items:center;gap:16px;flex:none}
+  .jva-header__rf{height:48px;width:auto;flex:none}
+  .jva-header__logo{height:40px;width:auto;flex:none}
+  .jva-header__tools{display:flex;align-items:center;gap:16px;flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap}
+  @media (min-width:1024px){.jva-header__tools{gap:24px}}
+  .jva-header__quick{display:flex;align-items:center;gap:8px}
+  .jva-header__tool-link{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;font-size:14px;font-weight:500;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;white-space:nowrap}
+  .jva-header__tool-link:hover{background:var(--background-default-grey-hover)}
+  .jva-header__icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:var(--text-action-high-blue-france);cursor:pointer;padding:0}
+  .jva-header__icon-btn:hover{background:var(--background-default-grey-hover)}
+  .jva-header__dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--background-flat-error)}
+  .jva-header__profile{display:inline-flex;align-items:center;gap:12px;border:none;background:none;cursor:pointer;padding:0;font-family:inherit;color:var(--text-title-grey)}
+  .jva-header__avatar{width:40px;height:40px;border-radius:50%;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;flex:none}
+  .jva-header__profile-text{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;line-height:20px}
+  .jva-header__profile-text strong{color:var(--text-title-grey);font-weight:700}
+  .jva-header__profile-text span{color:var(--text-mention-grey)}
+  .jva-header__menu{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px}
+  @media (min-width:1024px){.jva-header__menu{padding:0 104px}}
+  .jva-header__menu .fr-nav{flex:1;min-width:0}
+  .jva-header__menu .fr-nav__list{overflow-x:auto}
+  .jva-header__menu .fr-nav__item--end{margin-left:auto}
+  .jva-header__menu .fr-nav__link{display:inline-flex;align-items:center;gap:8px}
+  /* Sélecteur de rôle (capture) : « Modérateur » + chevron, à gauche du menu */
+  .role-switch{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-width:160px;padding:8px 16px 8px 0;border:0;border-right:1px solid var(--border-default-grey);background:none;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey);cursor:pointer}
+  .role-switch svg{width:16px;height:16px}
+
+  /* ---------- page ---------- */
+  .container{max-width:1248px;margin:0 auto;padding:0 24px}
+  .fr-breadcrumb{margin:32px 0 32px}
+  /* Tips variant infos (NoticeEndOfYearModerationDelays) */
+  .tips{display:flex;align-items:flex-start;gap:16px;padding:24px;border:1px solid var(--border-default-blue-france);border-radius:4px;background:var(--background-alt-blue-france);margin-bottom:40px}
+  .tips svg{width:32px;height:32px;color:var(--text-default-info)}
+  .tips p{margin:0;font-size:14px;line-height:24px;color:var(--text-default-grey)}
+  .tips strong{color:var(--text-title-grey)}
+
+  /* ---------- HeaderActions ---------- */
+  .page-head{display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+  @media (min-width:1024px){.page-head{flex-direction:row;align-items:flex-start}}
+  .page-head h1{margin:0;font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey)}
+  .page-head h1 span{font-weight:400;color:var(--text-mention-grey)}
+  .page-head__meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:8px}
+  .page-head__link{font-size:12px;line-height:20px;color:var(--text-title-grey)}
+  .page-head__actions{display:flex;flex-wrap:wrap;gap:12px}
+  .page-sep{border:0;border-top:1px solid var(--border-default-grey);margin:16px 0 32px}
+
+  /* DsfrBadge size="sm" (components/dsfr/Badge.vue) : px-[6px] text-xs
+     (12px / 20px, tailwind.config), rounded, bold, uppercase ; icône w-3 h-3
+     mr-1 ml-[-2px]. Couleurs : type gray #3A3A3A/#EEEEEE, type warning
+     #B34000/#FFE9E6 → tokens DSFR équivalents pour le dark mode.
+     Utilisé dans l'en-tête ET dans l'historique des statuts. */
+  .badge{display:inline-flex;align-items:center;max-width:100%;padding:0 6px;border-radius:4px;font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;background:var(--background-contrast-grey);color:var(--text-default-grey)}
+  .badge svg{width:12px;height:12px;margin:0 4px 0 -2px;flex:none}
+  .badge--warning{color:var(--text-default-warning);background:var(--background-contrast-warning)}
+  .badge__dot{width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--background-flat-error)}
+
+  /* ---------- DsfrButton ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;font-weight:500;cursor:pointer;text-decoration:none;background-image:none;white-space:nowrap;padding:8px 16px;font-size:16px;line-height:24px;min-height:40px;font-family:inherit}
+  .btn:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .btn svg{width:16px;height:16px}
+  .btn--primary{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .btn--primary:hover{background:var(--background-action-high-blue-france-hover)}
+  .btn--tertiary{background:var(--background-default-grey);color:var(--text-title-grey);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
+  .btn--tertiary:hover{background:var(--background-default-grey-hover)}
+  .btn--secondary{background:transparent;color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france)}
+  .btn--secondary:hover{background:var(--background-default-grey-hover)}
+  .btn--select{gap:24px}
+  .btn--icon{padding:8px 12px}
+
+  /* ---------- grille de la page ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-bottom:48px}
+  @media (min-width:1024px){.grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+  .col{display:flex;flex-direction:column;gap:24px;min-width:0}
+  .col--side{gap:32px}
+
+  /* BaseBox variant shadow, padding lg (p-6 sm:p-8 lg:p-10 xl:p-12) */
+  .box{background:var(--background-default-grey);box-shadow:0 4px 12px rgba(0,0,18,.16);padding:24px}
+  @media (min-width:640px){.box{padding:32px}}
+  @media (min-width:1024px){.box{padding:40px}}
+  .box--flush{padding:0;overflow:hidden}
+
+  /* DsfrTag size md (px-3 py-1 text-sm h-8) */
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .tag{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 12px;border-radius:16px;font-size:14px;line-height:24px;background:var(--background-contrast-grey);color:var(--text-label-grey);text-decoration:none;background-image:none}
+  .tag--link{background:var(--background-open-blue-france);color:var(--text-action-high-blue-france)}
+  .tag--link:hover{background:var(--background-open-blue-france-hover)}
+  .tag--sm{min-height:24px;padding:2px 8px;border-radius:12px;font-size:12px;line-height:16px}
+
+  /* ---------- Presentation.vue ---------- */
+  .pres__top{display:flex;justify-content:space-between;gap:8px;margin-bottom:24px}
+  .fav{border:0;background:none;padding:4px;color:var(--text-mention-grey);cursor:pointer}
+  .fav svg{width:24px;height:24px}
+  .pres h2.title{margin:0;font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
+  .pres__by{margin:24px 0 0;color:var(--text-mention-grey)}
+  .pres__by span{color:var(--text-title-grey)}
+  .pres__by strong{color:var(--text-action-high-blue-france)}
+  .pres__groups{margin-top:32px;display:flex;flex-direction:column;gap:24px}
+  /* DsfrSeparator lines="right" */
+  .sep{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .sep::after{content:"";flex:1;border-top:1px solid var(--border-default-grey)}
+  .sep h3{margin:0;font-size:14px;line-height:24px;font-weight:700;text-transform:uppercase;color:var(--text-mention-grey)}
+
+  /* ---------- BoxNotes ---------- */
+  .notes__head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .notes__head h2{margin:0;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .notes__empty{margin:40px 0 0;color:var(--text-mention-grey);font-size:14px}
+
+  /* ---------- PresentielOrDistance (carte remplacée par un aplat : pas de clé Google Maps) ---------- */
+  .map{height:190px;position:relative;background:
+      linear-gradient(90deg,var(--border-default-grey) 1px,transparent 1px) 0 0/48px 48px,
+      linear-gradient(0deg,var(--border-default-grey) 1px,transparent 1px) 0 0/48px 48px,
+      var(--background-alt-grey);display:flex;align-items:center;justify-content:center}
+  .map svg{width:32px;height:32px;color:var(--text-default-error)}
+  .map__label{position:absolute;left:8px;top:8px;padding:2px 8px;background:var(--background-default-grey);font-size:12px;color:var(--text-action-high-blue-france)}
+  .place{padding:24px;font-size:14px;line-height:24px}
+  @media (min-width:1280px){.place{padding:24px 64px}}
+  .place h2{margin:0;font-size:14px;line-height:24px;font-weight:700;text-transform:uppercase;color:var(--text-title-grey)}
+  .place p{margin:0;color:var(--text-mention-grey)}
+
+  /* ---------- Details.vue ---------- */
+  .details{display:flex;flex-direction:column;gap:48px}
+  .prereq{border:1px solid var(--border-default-grey);border-bottom:4px solid var(--border-active-blue-france);padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  @media (min-width:640px){.prereq{padding:32px;flex-wrap:nowrap;gap:32px}}
+  .prereq h3{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .prereq ol{margin:0;padding-left:24px;color:var(--text-default-grey)}
+  .prereq li{margin:4px 0}
+  .prereq .tag{margin-right:8px}
+  .details h2{margin:0 0 16px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .formatted p{margin:0 0 16px;color:var(--text-default-grey)}
+  .formatted ul{margin:0 0 16px;padding-left:24px}
+  /* DsfrCallout : fond bleu France clair, filet gauche (capture) */
+  .callout{border-left:4px solid var(--border-plain-blue-france);background:var(--background-alt-blue-france);padding:32px}
+  .callout h3{margin:0 0 16px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .callout p,.callout ul{margin:0 0 16px}
+  .callout ul{padding-left:24px}
+  .callout > :last-child{margin-bottom:0}
+  .muted{color:var(--text-mention-grey);font-size:14px;line-height:24px;margin:16px 0 0}
+
+  /* ---------- BaseTabs (custom, pas fr-tabs) ---------- */
+  .tabs{display:flex;gap:32px;border-bottom:1px solid var(--border-default-grey)}
+  .tab{display:inline-flex;align-items:center;gap:8px;padding:16px 4px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;font-size:16px;line-height:24px;font-weight:500;color:var(--text-mention-grey);cursor:pointer;font-family:inherit}
+  .tab svg{width:20px;height:20px}
+  .tab:hover{color:var(--text-title-grey);border-bottom-color:var(--border-default-grey)}
+  .tab[aria-selected="true"]{font-weight:700;color:var(--text-active-blue-france);border-bottom-color:var(--border-active-blue-france)}
+  .tab:focus-visible{outline:2px solid #0a76f6;outline-offset:-3px}
+  .panel{display:flex;flex-direction:column;gap:32px}
+  .panel__placeholder{padding:24px;border:1px dashed var(--border-default-grey);color:var(--text-mention-grey);font-size:14px}
+
+  /* ==========================================================================
+     HISTORIQUE — zone d'itération. Tout le rendu vient des données
+     STATES / LOGS en bas de page : changer ici le style, là-bas le contenu.
+     ========================================================================== */
+  .h-section__title{margin:0 0 8px;padding:0 8px;font-size:14px;line-height:24px;font-weight:600;text-transform:uppercase;color:var(--text-mention-grey)}
+  /* BaseBox variant flat, padding xs (bordure, p-4 lg:p-6) */
+  .h-box{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:16px}
+  @media (min-width:1024px){.h-box{padding:24px}}
+
+  /* Frise : un point par entrée, trait vertical entre les points */
+  /* dsfr.min.css numérote les <ol> et met des puces aux <ul> via ::marker :
+     on les retire sur les listes de l'historique. */
+  .timeline,.fields,.diff-tags{list-style:none;margin:0;padding:0}
+  .timeline > li::marker,.fields > li::marker,.diff-tags > li::marker{content:none}
+  .field__body p{margin:0;font-size:12px;line-height:20px}
+  .timeline > li{position:relative;padding:0 0 32px 28px}
+  .timeline > li:last-child{padding-bottom:0}
+  .timeline > li:not(:last-child)::before{content:"";position:absolute;left:5px;top:14px;bottom:-4px;width:1px;background:var(--border-default-grey)}
+  .timeline__dot{position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--border-default-grey);background:var(--background-default-grey)}
+  .timeline__dot--current{border-color:var(--background-flat-warning);background:var(--background-flat-warning)}
+  .timeline__dot--log{border-color:var(--border-active-blue-france)}
+  .timeline__head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  /* La date est le titre de l'entrée (c'est ce que le modérateur parcourt :
+     « qu'est-ce qui a changé depuis… ») ; l'auteur, souvent le même d'une
+     entrée à l'autre, passe dessous en mention. */
+  .timeline__when{margin:4px 0 0;font-size:14px;line-height:20px;font-weight:700;color:var(--text-title-grey)}
+  .timeline__who{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .timeline__who strong{font-weight:400;color:var(--text-default-grey)}
+
+  /* Champ modifié : pas de cadre ; nom du champ en 14px medium (l'auteur, en
+     14px gras, reste le titre de l'entrée) ; filet entre deux champs d'une même modification, rien
+     sous le dernier : l'espace blanc sépare les modifications entre elles. */
+  .fields{display:flex;flex-direction:column;margin-top:4px !important}
+  .fields > li{padding:0}
+  .field + .field{border-top:1px solid var(--border-default-grey)}
+  .field__toggle{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 0;font-size:14px;line-height:20px;font-weight:500;color:var(--text-title-grey);cursor:pointer}
+  .field__toggle:hover{background:var(--background-default-grey-hover)}
+  .field__toggle:focus-visible{outline:2px solid #0a76f6;outline-offset:-2px}
+  .field__toggle svg{width:16px;height:16px;color:var(--text-title-grey);transition:transform .15s}
+  .field__toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .field__body{padding:0 0 8px;font-size:12px;line-height:20px}
+
+  /* Valeurs : inchangée / ajoutée / retirée */
+  .diff-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .diff-tags--stack{flex-direction:column;align-items:flex-start}
+  /* DsfrTag size="sm" (px-2 py-0.5 text-xs h-6), sans bordure :
+     inchangé = gris habituel, retiré = gris disabled barré, ajouté = jaune. */
+  .diff-tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border-radius:12px;background:var(--background-contrast-grey);color:var(--text-label-grey);font-size:12px;line-height:16px}
+  /* Mise en avant des ajouts : jaune tournesol DSFR (= DsfrBadge type
+     yellow, #716043 sur #FEECC2), effet « surligneur », plutôt que le bleu
+     qui se confond avec les liens et les actions. */
+  .diff-tag--add{background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol)}
+  .diff-tag--del{background:var(--background-disabled-grey);color:var(--text-disabled-grey);text-decoration:line-through}
+  .diff-change{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .diff-change del{color:var(--text-disabled-grey)}
+  .diff-change svg{width:12px;height:12px;color:var(--text-mention-grey)}
+  .diff-change ins,.diff-text ins{text-decoration:none;padding:0 4px;background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol)}
+  .diff-text p{margin:0;color:var(--text-default-grey)}
+  .diff-text del{color:var(--text-disabled-grey)}
+  .diff-text__more{display:inline-flex;margin-top:8px;border:0;padding:0;background:none;font-size:12px;line-height:20px;color:var(--text-action-high-blue-france);text-decoration:underline;cursor:pointer}
+
+  /* Pagination (DsfrPagination simplifiée, comme sur la capture) */
+  .h-pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:14px}
+  .h-pagination a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 8px;text-decoration:none;background-image:none;color:var(--text-title-grey)}
+  .h-pagination a[aria-current]{color:var(--text-active-blue-france);box-shadow:inset 0 2px 0 var(--border-active-blue-france)}
+  .h-pagination a:hover{background:var(--background-default-grey-hover)}
+  .h-pagination .next{margin-left:auto;gap:4px;color:var(--text-mention-grey)}
+  .h-pagination .next svg{width:16px;height:16px}
+
+  /* fr-footer n'a pas de fond propre : sans ça il hérite du fond beige de la page. */
+  .fr-footer{background:var(--background-default-grey)}
+</style>
+</head>
+<body>
+
+<header class="jva-header">
+  <div class="jva-header__row">
+    <div class="jva-header__brand">
+      <img src="ressources/rf.svg" alt="République Française" class="jva-header__rf">
+      <img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr — Par la réserve civique" class="jva-header__logo">
+    </div>
+    <div class="jva-header__tools">
+      <div class="jva-header__quick">
+        <a href="#" class="jva-header__tool-link"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.031 16.617l4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15z"/></svg>Trouver une mission</a>
+        <button type="button" class="jva-header__icon-btn" aria-label="Messagerie"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm17 4.238l-7.928 7.1L4 7.216V19h16V7.238zM4.511 5l7.55 6.662L19.502 5H4.511z"/></svg></button>
+        <button type="button" class="jva-header__icon-btn" aria-label="Notifications, nouvelles notifications"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 17h2v2H2v-2h2v-7a8 8 0 1 1 16 0v7zm-2 0v-7a6 6 0 1 0-12 0v7h12zm-9 4h6v2H9v-2z"/></svg><span class="jva-header__dot" aria-hidden="true"></span></button>
+      </div>
+      <button type="button" class="jva-header__profile">
+        <span class="jva-header__avatar" aria-hidden="true">Ni</span>
+        <span class="jva-header__profile-text"><strong>Nicolas</strong><span>Modérateur</span></span>
+        <svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="jva-header__menu">
+    <button type="button" class="role-switch" aria-label="Changer de rôle, rôle actuel : Modérateur">Modérateur <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg></button>
+    <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+      <ul class="fr-nav__list">
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#">Tableau de bord</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#">Organisations</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#" aria-current="page">Missions</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#">Participations</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#">Utilisateurs</a></li>
+        <li class="fr-nav__item fr-nav__item--end"><a class="fr-nav__link" href="#"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14v2a6 6 0 0 0-6 6H4a8 8 0 0 1 8-8zm0-1c-3.315 0-6-2.685-6-6s2.685-6 6-6 6 2.685 6 6-2.685 6-6 6zm0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm2.595 7.812a3.51 3.51 0 0 1 0-1.623l-.992-.573 1-1.732.992.573A3.496 3.496 0 0 1 17 14.645V13.5h2v1.145c.532.158 1.012.44 1.405.812l.992-.573 1 1.732-.992.573a3.51 3.51 0 0 1 0 1.622l.992.573-1 1.732-.992-.573a3.496 3.496 0 0 1-1.405.812V22.5h-2v-1.145a3.496 3.496 0 0 1-1.405-.812l-.992.573-1-1.732.992-.572zM18 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Administration</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="#"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1.062A8.001 8.001 0 0 1 12 23v-2a6 6 0 0 0 6-6V9A6 6 0 1 0 6 9v7H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1.062a8.001 8.001 0 0 1 15.876 0H21zM7.76 15.785l1.06-1.696A5.972 5.972 0 0 0 12 15a5.972 5.972 0 0 0 3.18-.911l1.06 1.696A7.963 7.963 0 0 1 12 17a7.963 7.963 0 0 1-4.24-1.215z"/></svg>Support</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <div class="container">
+    <nav role="navigation" class="fr-breadcrumb" aria-label="Vous êtes ici :">
+      <div class="fr-collapse fr-collapse--expanded">
+        <ol class="fr-breadcrumb__list">
+          <li><a class="fr-breadcrumb__link" href="#">Tableau de bord</a></li>
+          <li><a class="fr-breadcrumb__link" href="#">Missions</a></li>
+          <li><a class="fr-breadcrumb__link" aria-current="page">J'aide des patients à l'hôpital dans leurs démarches administratives</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <div class="tips">
+      <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>
+      <p><strong>Fêtes de fin d’année : anticipez la publication de vos missions de bénévolat</strong><br>
+      Pendant les congés de fin d’année, les délais de modération peuvent s’allonger. Nous vous remercions de votre patience.</p>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h1>Mission <span>#28319</span></h1>
+        <div class="page-head__meta">
+          <span class="badge badge--warning"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.866 3l9.526 16.5a1 1 0 0 1-.866 1.5H2.474a1 1 0 0 1-.866-1.5L11.134 3a1 1 0 0 1 1.732 0zM11 16v2h2v-2h-2zm0-7v5h2V9h-2z"/></svg>En attente de validation</span>
+          <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>
+          <a class="page-head__link" href="#">Voir la mission</a>
+        </div>
+      </div>
+      <div class="page-head__actions">
+        <a class="btn btn--primary" href="#"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
+        <button type="button" class="btn btn--tertiary btn--select">En attente de validation <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg></button>
+        <button type="button" class="btn btn--tertiary btn--icon" aria-label="Autres actions"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+      </div>
+    </div>
+    <hr class="page-sep">
+
+    <div class="grid">
+      <!-- ========== Colonne gauche ========== -->
+      <div class="col">
+        <section class="box pres" aria-labelledby="mission-title">
+          <div class="pres__top">
+            <ul class="tags"><li><a class="tag tag--link" href="#">Prévention et protection</a></li></ul>
+            <button type="button" class="fav" aria-label="Ajouter aux favoris"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3C19.538 3 22 5.5 22 9c0 7-7.5 11-10 12.5C9.5 20 2 16 2 9c0-3.5 2.5-6 5.5-6C9.36 3 11 4 12 5c1-1 2.64-2 4.5-2z"/></svg></button>
+          </div>
+          <h2 class="title" id="mission-title">J'aide des patients à l'hôpital dans leurs démarches administratives</h2>
+          <p class="pres__by">Publié par <span>Nicolas V.</span> de l’autre <strong>Codeconut</strong></p>
+          <div class="pres__groups">
+            <div><div class="sep"><h3>Activité</h3></div><ul class="tags"><li><a class="tag tag--link" href="#">Services à la personne</a></li></ul></div>
+            <div><div class="sep"><h3>Public aidé</h3></div><ul class="tags"><li><span class="tag">Tous publics</span></li></ul></div>
+            <div><div class="sep"><h3>Mission ouverte</h3></div><ul class="tags"><li><span class="tag">Aux bénévoles majeurs</span></li></ul></div>
+          </div>
+        </section>
+
+        <section class="box" aria-labelledby="notes-title">
+          <div class="notes__head">
+            <h2 id="notes-title">Notes</h2>
+            <button type="button" class="btn btn--secondary">Ajouter une note</button>
+          </div>
+          <p class="notes__empty">Aucune note pour le moment</p>
+        </section>
+
+        <section class="box box--flush" aria-labelledby="place-title">
+          <div class="map" aria-hidden="true">
+            <span class="map__label">Maps</span>
+            <svg class="ri" viewBox="0 0 24 24"><path d="M18.364 17.364L12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+          </div>
+          <div class="place">
+            <h2 id="place-title">Mission sur le terrain</h2>
+            <p><span aria-hidden="true">📍</span> 7 Rue Fleuriau 17000 La Rochelle, 28 Rue Saint-Yon 17000 La Rochelle</p>
+          </div>
+        </section>
+
+        <section class="box details">
+          <div class="prereq">
+            <img src="ressources/prerequisites.svg" alt="" width="80" height="69">
+            <div>
+              <h3>Pré-requis pour réaliser cette mission</h3>
+              <ol>
+                <li>Avoir un moyen de déplacement</li>
+                <li>Certifications demandées&nbsp;: <span class="tag tag--sm">BAFA</span><span class="tag tag--sm">Permis B</span><span class="tag tag--sm">PSE1</span></li>
+              </ol>
+            </div>
+          </div>
+          <div>
+            <h2>Présentation de la mission</h2>
+            <div class="formatted">
+              <p>Le <strong>parrainage de proximité</strong> crée des liens solides entre les bébés et les bénévoles.</p>
+              <p>Vous organiserez des <strong>rencontres régulières</strong> avec un <strong>bébé ou un très jeune enfant vivant près de chez vous</strong>, pour lui offrir une <strong>parenthèse en dehors de son environnement habituel</strong>.</p>
+              <p>J'ajoute du texte ici</p>
+              <p>Fondées sur la <strong>confiance</strong>, ces rencontres sont l'occasion de :</p>
+              <ul><li>Vivre des expériences enrichissantes</li><li>Partager des moments privilégiés</li><li>Grandir ensemble</li></ul>
+              <p>J'ajoute du texte ici aussi</p>
+            </div>
+          </div>
+          <div class="callout">
+            <h3>Sautez le pas</h3>
+            <p>Pour la réalisation de cette mission, le rôle du bénévole est à définir en fonction de ses disponibilités et appétences :</p>
+            <ul><li>Accompagnement pour compléter des papiers et déclarations administratives</li><li>Soutien sur la réalisation de démarche</li><li>Conseil sur la démarche à adopter</li></ul>
+            <p>Il pourra vous être demandé de respecter un certain protocole sanitaire pour la réalisation de la mission.</p>
+            <p>Cette mission n’est accessible qu’aux personnes majeures.</p>
+          </div>
+          <div>
+            <h2>Précisions</h2>
+            <div class="formatted"><p>L’objectif de la mission est d’apporter votre aide pour les patients qui rencontreraient des difficultés sur le plan administratif. Les hospitalisations, de courte ou de longue durée, nécessitent souvent de nombreuses déclarations et mises à jour de la situation pour la personne concernée. Vous interviendrez en présentiel ou à distance pour renseigner le patient ou sa famille et l’accompagner sur la réalisation de certaines actions.</p></div>
+          </div>
+          <div>
+            <h2>Compétences liées</h2>
+            <ul class="tags"><li><span class="tag">Etre à l’écoute, faire preuve d’empathie</span></li><li><span class="tag">Informer, accompagner un patient</span></li><li><span class="tag">Accomplir des formalités administratives et réglementaires</span></li></ul>
+            <p class="muted">Codeconut valorise ces compétences pour cette mission. C’est l’occasion de les pratiquer sur le terrain, de progresser ou d’ajouter une nouvelle corde à votre arc.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========== Colonne droite : onglets ========== -->
+      <div class="col col--side">
+        <div class="tabs" role="tablist" aria-label="Onglets">
+          <button type="button" class="tab" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="false" tabindex="-1">
+            <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/></svg>Informations</button>
+          <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="true">
+            <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm1-10V7h-2v7h6v-2h-4z"/></svg>Historique</button>
+        </div>
+
+        <div class="panel" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos" hidden>
+          <p class="panel__placeholder">Onglet Informations non reproduit dans ce prototype (dates, lieu, statistiques de visites, responsables, organisation) : le prototype sert à itérer sur l’onglet Historique.</p>
+        </div>
+
+        <div class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+          <section aria-labelledby="h-states">
+            <h2 class="h-section__title" id="h-states">Évolution des statuts</h2>
+            <div class="h-box"><ol class="timeline" id="states"></ol></div>
+          </section>
+          <section aria-labelledby="h-logs">
+            <h2 class="h-section__title" id="h-logs">Modifications</h2>
+            <div class="h-box"><ol class="timeline" id="logs"></ol></div>
+            <nav class="h-pagination" aria-label="Pagination de l’historique">
+              <a href="#h-logs" aria-current="page" title="Page 1">1</a>
+              <a href="#h-logs" title="Page 2">2</a>
+              <a href="#h-logs" class="next">Suivant <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.172 12l-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/></svg></a>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Pied de page : fr-footer DSFR, repris de modele-mission-organisations.html
+     (la grille de liens du haut — activités, villes, organisations — n'est pas reproduite). -->
+<footer class="fr-footer" role="contentinfo" id="pied-de-page" tabindex="-1">
+  <div class="fr-container">
+    <div class="fr-footer__body">
+      <div class="fr-footer__brand fr-enlarge-link">
+        <a href="homepage.html" title="Accueil - JeVeuxAider.gouv.fr"><p class="fr-logo">République<br>Française</p></a>
+      </div>
+      <div class="fr-footer__content">
+        <p class="fr-footer__content-desc">Trouvez une mission d'intérêt général auprès d'un organisme public ou associatif et faites vivre les valeurs de la République.</p>
+        <ul class="fr-footer__content-list">
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="legifrance.gouv.fr - nouvelle fenêtre" href="https://legifrance.gouv.fr">legifrance.gouv.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="gouvernement.fr - nouvelle fenêtre" href="https://gouvernement.fr">gouvernement.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="service-public.fr - nouvelle fenêtre" href="https://service-public.fr">service-public.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="data.gouv.fr - nouvelle fenêtre" href="https://www.data.gouv.fr">data.gouv.fr</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fr-footer__bottom">
+      <ul class="fr-footer__bottom-list">
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Accessibilité : totalement conforme</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Données personnelles</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Mentions légales</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">CGU</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Plan du site</a></li>
+        <li class="fr-footer__bottom-item"><button type="button" class="fr-footer__bottom-link">Gestion des cookies</button></li>
+      </ul>
+      <div class="fr-footer__bottom-copy">
+        <p>Sauf mention contraire, tous les textes de ce site sont sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener" title="licence etalab-2.0 - nouvelle fenêtre">licence etalab-2.0</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================================
+   DONNÉES DE L'HISTORIQUE — le plus récent en premier.
+   STATES : le statut actuel (current: true) prend sa couleur (tone) et son
+   icône ; les anciens restent en gris.
+   Types de champ :
+     tags   : liste de valeurs, chacune { v, s } avec s = "add" | "del" | rien
+     stack  : pareil, mais une valeur par ligne (adresses)
+     change : { before, after } — before vide = première saisie
+     text   : { excerpt, full } en HTML, <ins>/<del> pour les ajouts/retraits
+   Tous les champs sont fermés au chargement (open: true pour en déplier un).
+   ========================================================================== */
+const STATES = [
+  { state: "En attente de validation", tone: "warning", icon: "warning", who: "Nicolas Vaissaud", when: "04/12/2026 à 11:53", current: true },
+  { state: "Brouillon", who: "Nicolas Vaissaud", when: "04/12/2026 à 11:47" },
+];
+
+const LOGS = [
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 12:20", fields: [
+    { name: "Certifications", type: "tags", values: [{ v: "BAFA", s: "add" }, { v: "Permis B" }, { v: "PSE1" }, { v: "PSE2", s: "del" }] },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 12:20", fields: [
+    { name: "Adresses", type: "stack", values: [{ v: "7 Rue Fleuriau 17000 La Rochelle" }, { v: "28 Rue Saint-Yon 17000 La Rochelle", s: "add" }, { v: "53 Rue du Minage 17000 La Rochelle", s: "del" }] },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:53", fields: [
+    { name: "Statut", type: "change", before: "Brouillon", after: "En attente de validation" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:52", fields: [
+    { name: "Date de début", type: "change", before: "25/12/2026", after: "26/12/2026" },
+    { name: "Période d’engagement", type: "change", before: "semaine", after: "mois" },
+    { name: "Durée d’engagement", type: "change", before: "2 heures", after: "2 jours" },
+    { name: "Durée d’engagement minimum", type: "change", before: "2 mois", after: "6 mois" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:52", fields: [
+    { name: "Présentation", type: "text",
+      excerpt: "… dehors de son environnement habituel. <ins>J'ajoute du texte ici</ins> Fondées sur la confiance, ces rencontres sont l'occasion de : • Vivre des expériences enrichissantes •…",
+      full: "Le parrainage de proximité crée des liens solides entre les bébés et les bénévoles. Vous organiserez des rencontres régulières avec un bébé ou un très jeune enfant vivant près de chez vous, pour lui offrir une parenthèse en dehors de son environnement habituel. <ins>J'ajoute du texte ici</ins> Fondées sur la confiance, ces rencontres sont l'occasion de : • Vivre des expériences enrichissantes • Partager des moments privilégiés • Grandir ensemble <ins>J'ajoute du texte ici aussi</ins>" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:52", fields: [
+    { name: "Prérequis", type: "tags", values: [{ v: "Avoir un moyen de déplacement", s: "add" }] },
+    { name: "Certifications", type: "tags", values: [{ v: "Permis B", s: "add" }, { v: "PSE1", s: "add" }, { v: "PSE2", s: "add" }] },
+    { name: "Ouverte dès 16 ans", type: "change", before: "Oui", after: "Non" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:51", fields: [
+    { name: "Nombre de bénévoles recherchés", type: "change", before: "1", after: "5" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:51", fields: [
+    { name: "Département", type: "change", after: "17 - Charente-Maritime" },
+    { name: "Type", type: "change", after: "Mission en présentiel" },
+    { name: "Adresses", type: "stack", values: [{ v: "7 Rue Fleuriau 17000 La Rochelle", s: "add" }, { v: "53 Rue du Minage 17000 La Rochelle", s: "add" }] },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:51", fields: [
+    { name: "Date de début", type: "change", after: "25/12/2026" },
+    { name: "Période d’engagement", type: "change", after: "semaine" },
+    { name: "Durée d’engagement", type: "change", after: "2 heures" },
+    { name: "Type de dates", type: "change", after: "Récurrente" },
+    { name: "Récurrent - Description", type: "change", after: "Une demi-journée par semaine, selon vos disponibilités" },
+    { name: "Durée d’engagement minimum", type: "change", after: "2 mois" },
+  ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:51", fields: [
+    { name: "Nom", type: "change", after: "J'aide des patients à l'hôpital dans leurs démarches administratives" },
+  ]},
+];
+
+/* ---------- rendu ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICON_CHEVRON = '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>';
+const ICON_ARROW = '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"/></svg>';
+/* Icônes des badges de statut (RiErrorWarningFill pour En attente de validation,
+   comme le badge de l'en-tête). Un ancien statut s'affiche en gris, sans icône. */
+const ICONS = {
+  warning: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.866 3l9.526 16.5a1 1 0 0 1-.866 1.5H2.474a1 1 0 0 1-.866-1.5L11.134 3a1 1 0 0 1 1.732 0zM11 16v2h2v-2h-2zm0-7v5h2V9h-2z"/></svg>',
+};
+const SR = { add: "ajouté : ", del: "retiré : " };
+
+function renderValue(f) {
+  if (f.type === "tags" || f.type === "stack") {
+    return `<ul class="diff-tags${f.type === "stack" ? " diff-tags--stack" : ""}">` +
+      f.values.map((x) => `<li class="diff-tag${x.s ? " diff-tag--" + x.s : ""}">${x.s ? `<span class="sr-only">${SR[x.s]}</span>` : ""}${x.s === "add" ? "+ " : ""}${esc(x.v)}</li>`).join("") + "</ul>";
+  }
+  if (f.type === "change") {
+    return `<p class="diff-change">` +
+      (f.before ? `<del><span class="sr-only">avant : </span>${esc(f.before)}</del>${ICON_ARROW}` : "") +
+      `<ins><span class="sr-only">après : </span>${esc(f.after)}</ins></p>`;
+  }
+  if (f.type === "text") {
+    return `<div class="diff-text"><p data-excerpt>${f.excerpt}</p><p data-full hidden>${f.full}</p>` +
+      `<button type="button" class="diff-text__more" aria-expanded="false"><span>Voir les modifications</span></button></div>`;
+  }
+  return "";
+}
+
+let uid = 0;
+function renderField(f) {
+  const id = "field-" + (++uid);
+  return `<li class="field"><button type="button" class="field__toggle" aria-expanded="${!!f.open}" aria-controls="${id}">${esc(f.name)}${ICON_CHEVRON}</button>` +
+    `<div class="field__body" id="${id}"${f.open ? "" : " hidden"}>${renderValue(f)}</div></li>`;
+}
+
+document.getElementById("states").innerHTML = STATES.map((s) =>
+  `<li><span class="timeline__dot${s.current ? " timeline__dot--current" : ""}" aria-hidden="true"></span>` +
+  `<div class="timeline__head"><span class="badge${s.current && s.tone ? " badge--" + s.tone : ""}">${s.current && s.icon ? ICONS[s.icon] : ""}${esc(s.state)}</span></div>` +
+  `<p class="timeline__when">${esc(s.when)}</p><p class="timeline__who">par <strong>${esc(s.who)}</strong></p></li>`
+).join("");
+
+document.getElementById("logs").innerHTML = LOGS.map((l) => {
+  const n = l.fields.length;
+  return `<li><span class="timeline__dot timeline__dot--log" aria-hidden="true"></span>` +
+    `<p class="timeline__when">${esc(l.when)}</p>` +
+    `<p class="timeline__who"><strong>${esc(l.who)}</strong> a modifié ${n} champ${n > 1 ? "s" : ""}</p>` +
+    `<ul class="fields" role="list">${l.fields.map(renderField).join("")}</ul></li>`;
+}).join("");
+
+/* Disclosures + « Voir les modifications » */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".field__toggle");
+  if (t) {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", open);
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !open;
+    return;
+  }
+  const m = e.target.closest(".diff-text__more");
+  if (m) {
+    const box = m.parentElement, full = m.getAttribute("aria-expanded") !== "true";
+    m.setAttribute("aria-expanded", full);
+    box.querySelector("[data-excerpt]").hidden = full;
+    box.querySelector("[data-full]").hidden = !full;
+    m.querySelector("span").textContent = full ? "Masquer le texte complet" : "Voir les modifications";
+  }
+});
+
+/* Onglets (BaseTabs : flèches gauche/droite) */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab) {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => selectTab(t));
+  t.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") selectTab(tabs[(i + 1) % tabs.length]);
+    if (e.key === "ArrowLeft") selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
+  });
+});
+</script>
+</body>
+</html>

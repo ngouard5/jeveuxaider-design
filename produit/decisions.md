@@ -41,6 +41,29 @@ L'interrupteur SNU ne s'affiche que s'il est compatible avec le choix. Un
 bénévole connecté ne voit que les missions auxquelles il peut proposer son
 aide.
 
+Le résumé de l'étape reprend mot pour mot les libellés des boutons radio,
+pour que l'organisation relise exactement ce qu'elle a coché :
+« Tout le monde (à partir de 16 ans) », « Majeurs uniquement (18 ans et
+plus) », « Mineurs uniquement (16 et 17 ans) ». Pas de « 16-17 ans » (lu
+« 16 tiret 17 » par les lecteurs d'écran), pas de « à tous ».
+
+**04/12/2026 — Recherche de missions : tags d'âge selon le profil.**
+
+| Tag sur la carte | Mineur connecté | Majeur connecté | Non connecté |
+|---|---|---|---|
+| Ouverte dès 16 ans | Non | Oui | Oui |
+| Réservée aux 16 et 17 ans | Oui | Sans objet (missions masquées) | Oui |
+
+Pour un mineur connecté, la liste est déjà filtrée (comme en prod) : un tag
+présent sur toutes les cartes n'informe plus, encombre l'image à côté de
+« Idéale pour débuter » et noie le seul tag utile, « Réservée aux 16 et
+17 ans ». La réassurance se fait une seule fois, dans le compteur de
+résultats (« 4 038 missions ouvertes dès 16 ans »), ce qui signale aussi que
+la liste est filtrée selon l'âge. Le filtre « Ouvertes dès 16 ans » reste
+proposé aux majeurs (utile aux parents) et aux non-connectés. Le tag
+s'écrit « 16 et 17 ans », pas « 16-17 ans ». Maquette :
+[Figma, Projet Jeunes 16-18 ans](https://www.figma.com/design/HB1RDrFRlk6iv6YiTNtwOh/Projet-Jeunes-16-18-ans?node-id=3162-23448).
+
 ## Statuts
 
 **22/09/2026 — `Terminée` s'affiche en bleu info, comme `Brouillon`.** Aligné
@@ -144,6 +167,50 @@ devient co-responsable et ce que ça change pour eux. La case confirme
 l'accord des responsables (« Les responsables ont donné leur accord pour
 cette fusion », sans le nombre), pas seulement qu'ils ont été prévenus. Ils reçoivent un e-mail une fois la fusion
 faite.
+
+**07/12/2026 — Fiche mission du back-office : une seule structure, un bloc
+d'action selon le rôle et le statut.** En-tête identique pour tous (titre,
+badge de statut, « Voir la mission », « Modifier », « … ») ; le menu de statut
+de l'en-tête disparaît. Sous l'en-tête, un bloc d'action (DsfrCallout + boutons)
+n'apparaît que si le rôle a quelque chose à faire : le référent ou l'admin
+valide, envoie un message au responsable (ce qui passe la mission en cours
+de traitement, il n'y a pas de bouton « Passer en cours de traitement ») ou
+refuse ; le responsable publie son
+brouillon, ou voit « 3 participations à traiter » sur une mission validée.
+Les changements de statut rares passent par « … ». Pas de « Demander des
+modifications » : ce statut n'existe pas dans le circuit. Onglets en pleine
+largeur (« Mission », « Notes (n) » pour référents et admins, « Historique ») ;
+la colonne d'un tiers de l'onglet « Mission » ne contient que des encadrés
+simples, jamais d'onglets (les onglets dans la colonne étroite bloquaient
+chaque évolution). Les notes restent dans un onglet : le compteur montre tout
+de suite s'il y en a. Les participations se traitent toujours depuis la nav
+principale ; la fiche affiche seulement le nombre à traiter et un lien vers la
+liste filtrée. Spec : `docs/superpowers/specs/2026-12-07-fiche-mission-par-role-design.md`.
+Exemple : `prototypes/fiche-mission-admin.html`.
+Ajusté le 09/12 : pas de filet sous l'en-tête, pas d'icônes dans les onglets
+ni dans le menu « … », pas d'organisation ni de ville sous le titre.
+« Modifier » est caché (pas grisé) sur une mission terminée. Les notes sont
+dans des blocs blancs. Encadré « Organisation » : logo, nom + badge de statut,
+type juridique — et absent pour le responsable (c'est sa propre organisation).
+Encadré « Informations » pour tous les rôles, sans « Publics bénéficiaires »
+ni « Adresses », avec une ligne « Rythme » (« Engagement régulier » ou
+« Engagement ponctuel »). Le bloc d'action est un DsfrAlert « info »
+(fond bleu très clair, bordure, icône info). L'encadré du responsable porte, pour référents et admins,
+« Envoyer un message » et, pour l'admin seul, « Mettre hors ligne ses
+missions ».
+Grille identique à la prod : contenu de 1280px, colonnes 3/5 + 2/5 (gap 32px).
+Au défilement, l'en-tête reste collé en haut (comme HeaderActions en prod) et
+reprend les boutons du bloc d'action, sauf « Envoyer un message au
+responsable » (trop long pour la barre).
+L'encadré « Dates » reprend le bloc de la fiche front (dates, durée,
+engagement souhaité), centré comme en front, sans visuel, sans logo ni « Je
+propose mon aide ». Les places restent dans un encadré séparé (BoxPlace), pour
+garder deux « Modifier » distincts (dates / bénévoles), avec le délai de réponse
+de l'organisation et l'encart « Trouver des bénévoles » quand il s'applique.
+La fiche montre tout ce qui est paramétré : encadré « Visuel » (vignette de
+l'image vue par les bénévoles, juste après « Places », avec « Modifier ») et ligne « Mot de motivation »
+(obligatoire ou facultatif) dans « Informations ». Encadrés de droite : 24px
+de marge intérieure.
 
 **18/11/2026 — La landing Semaine de la Fraternité n'a pas de header.**
 La page commence directement par le hero bleu (pas de bandeau

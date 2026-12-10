@@ -34,3 +34,13 @@ conception, dans [`personae.md`](personae.md).
 
 Chaleureux, mais institutionnel — c'est un service public. Voix, lexique et
 règles d'écriture : [`redaction.md`](redaction.md).
+
+## Modèles de mission et domaines (faits, 10/12/2026)
+
+- 20 à 25 % des missions publiées partent d'un modèle.
+- Les modèles sont modérés à leur création ; une mission créée depuis un
+  modèle est publiée sans validation d'un référent (modèles de la
+  plateforme comme modèles d'un réseau).
+- Une organisation appartient à un seul réseau au plus.
+- Domaine principal et domaine secondaire ont le même poids dans les filtres
+  de recherche : la hiérarchie n'a pas d'effet côté bénévole.

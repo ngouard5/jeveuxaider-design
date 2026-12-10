@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Créer une mission : partir d'un modèle (organisation d'un réseau)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  /* Cascade layers — voir design-system/GUIDE-PROTOTYPAGE.md. */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-default-grey);color:var(--text-default-grey);font-synthesis:none}
+  button,input{font-family:inherit}
+  svg.ri{width:1em;height:1em;fill:currentColor;flex:none}
+
+  /* Sources réelles reproduites (lecture seule, jeveuxaider/frontend) :
+     - layouts/form-mission.vue (barre de progression 6px, sidebar 400px, contenu)
+     - components/layout/HeaderFormMissions.vue (logo, titre, Aperçu, fermer)
+     - components/form/FormMissionWrapper.vue (colonne 696px, footer border-t)
+     - pages/admin/organisations/[id]/missions/add.vue (étape domaine + modèle actuelle)
+     - components/card/CardTemplate.vue (carte de modèle : image 214px, tags, titre 2 lignes)
+     - components/card/CardTemplatePreview.vue (champs du modèle)
+     - components/dsfr/Modal.vue (max-w-3xl, max-h 80dvh, contenu qui défile, footer fixe border-t)
+     - components/base/Drawer.vue (panneau latéral, bouton fermer collé en haut)
+     - components/dsfr/Tabs.vue, Tag.vue (selectable), Pagination.vue (classes fr-pagination), Button.vue
+     - pages/admin/missions/[id]/*.vue : champs verrouillés quand template_id est rempli
+       (titre, présentation, précisions pratiques, domaines, visuel) */
+
+  /* ---------- Gabarit form-mission ---------- */
+  .app{display:flex;flex-direction:column;height:100vh}
+  .hdr{display:flex;align-items:center;gap:32px;padding:16px 24px;border-bottom:1px solid var(--border-default-grey);background:var(--background-default-grey)}
+  .hdr-logo{padding:8px 32px 8px 0;border-right:1px solid var(--border-default-grey)}
+  .hdr-logo img{display:block;width:59px;height:44px}
+  .hdr h1{font-size:22px;line-height:28px;font-weight:700;margin:0;color:var(--text-title-grey)}
+  .hdr-badges{display:flex;gap:8px;margin-top:4px}
+  .hdr-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .icon-close{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:none;border:0;color:var(--text-mention-grey);cursor:pointer}
+  .icon-close:hover{background:var(--background-default-grey-hover)}
+  .icon-close svg{width:24px;height:24px}
+  .progress{height:6px;background:var(--background-contrast-grey)}
+  .progress span{display:block;height:100%;width:12%;background:var(--blue-france-main-525)}
+  .body{flex:1;display:flex;min-height:0}
+  .side{width:400px;flex:none;background:var(--background-warm-neutral, #F9F6F2);padding:40px 32px;overflow:auto}
+  .side .emoji{font-size:48px;line-height:56px}
+  .side h2{font-size:22px;line-height:28px;font-weight:700;margin:4px 0 24px;color:var(--text-title-grey)}
+  .side p{margin:0 0 24px;font-size:16px;line-height:24px}
+  .side .small{font-size:14px;color:var(--text-mention-grey)}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  #content{flex:1;overflow-y:auto;padding:0 16px}
+  .col{max-width:696px;margin:0 auto;padding:56px 0}
+  .footer[hidden]{display:none}
+  .footer{border-top:1px solid var(--border-default-grey);padding:16px 24px;display:flex;justify-content:flex-end;background:var(--background-default-grey)}
+  @media (max-width:1023px){.side{display:none}.hdr-logo{display:none}}
+
+  /* ---------- DsfrButton.vue (md / lg) ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;border:0;cursor:pointer;padding:8px 16px;min-height:42px;font-size:16px;line-height:24px;text-decoration:none;background-image:none}
+  .btn--lg{padding:8px 24px;min-height:48px;font-size:18px}
+  .btn--primary{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .btn--primary:hover{background:var(--background-action-high-blue-france-hover)}
+  .btn--primary:active{background:var(--background-action-high-blue-france-active)}
+  .btn--secondary{background:var(--background-default-grey);color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france)}
+  .btn--tertiary{background:var(--background-default-grey);color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
+  .btn--secondary:hover,.btn--tertiary:hover{background:var(--background-default-grey-hover)}
+  .btn:disabled{background:var(--background-disabled-grey);color:var(--text-disabled-grey);box-shadow:none;cursor:not-allowed}
+  .btn svg{width:16px;height:16px}
+
+  /* ---------- Titres ---------- */
+  .h3{font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey);margin:0 0 40px}
+  .h3--tight{margin-bottom:24px}
+
+  /* ---------- Cartes « mode de création » (composant local Figma « Carte choix création mission ») ---------- */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mode{position:relative;text-align:left;padding:24px;border:1px solid transparent;background:var(--background-default-grey);box-shadow:0 4px 12px rgba(0,0,18,.16);cursor:pointer;color:inherit}
+  .mode:hover{border-color:var(--border-action-high-blue-france)}
+  .mode[aria-checked=true]{border:2px solid var(--border-action-high-blue-france);padding:23px;background:var(--background-alt-blue-france);box-shadow:none}
+  .mode .em{font-size:28px;line-height:36px;display:block;margin-bottom:12px}
+  .mode strong{display:block;font-size:18px;line-height:28px;margin-bottom:8px;color:var(--text-title-grey)}
+  .mode[aria-checked=true] strong{color:var(--text-action-high-blue-france)}
+  .mode span.d{display:block;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .check{position:absolute;top:16px;right:16px;width:24px;height:24px;color:var(--text-action-high-blue-france);display:none}
+  [aria-checked=true] > .check,[aria-current=true] > .check{display:block}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+
+  /* ---------- DsfrTabs (Tabs.vue) ---------- */
+  .tabs[hidden]{display:none}
+  .tabs{display:flex;align-items:stretch;padding:4px 12px 0;margin:0;list-style:none}
+  .tabs li{display:flex;padding:0} /* dsfr.min.css ajoute un padding-bottom aux li */
+  .tab{margin:0 4px;padding:8px 16px;border:1px solid var(--background-action-low-blue-france);border-bottom:0;border-top-width:2px;background:var(--background-action-low-blue-france);font-weight:700;font-size:16px;line-height:24px;cursor:pointer;color:var(--text-title-grey);white-space:nowrap}
+  .tab:hover{background:var(--background-action-low-blue-france-hover)}
+  .tab[aria-selected=true]{background:var(--background-default-grey);color:var(--text-action-high-blue-france);border-color:var(--border-default-grey);border-top-color:var(--border-action-high-blue-france);position:relative;z-index:1}
+  .panel{border:1px solid var(--border-default-grey);margin-top:-1px;padding:32px 24px}
+  .panel--flat{border:0;margin-top:0;padding:0} /* sans réseau : pas d'onglets, la liste est directement dans la page (Figma 5880:15945) */
+
+  /* ---------- DsfrTag selectable (Tag.vue) ---------- */
+  .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0} /* DsfrTagsGroup : gap-2 */
+  .tags li{display:flex;padding:0} /* dsfr.min.css ajoute un padding-bottom aux li */
+  .tag{display:inline-flex;align-items:center;height:32px;padding:4px 12px;border-radius:999px;font-size:14px;line-height:24px;border:0;position:relative;cursor:pointer;background:var(--background-action-low-blue-france);color:var(--text-action-high-blue-france)}
+  .tag:hover{background:var(--background-action-low-blue-france-hover)}
+  .tag[aria-pressed=true]{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .tag[aria-pressed=true]::after{content:"";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--background-default-grey) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000091'%3E%3Cpath d='M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z'/%3E%3C/svg%3E") center/16px no-repeat}
+  .tag--static{cursor:default;background:var(--background-contrast-grey);color:var(--text-title-grey)}
+  .tag--static:hover{background:var(--background-contrast-grey)}
+  .tag--sm{height:24px;padding:2px 8px;font-size:12px;line-height:20px}
+
+  /* ---------- Recherche (DSFR fr-search-bar, Figma « Barre de recherche ») ---------- */
+  .search{display:flex}
+  .search input{flex:1;height:40px;padding:8px 16px;border:0;border-radius:4px 0 0 0;background:var(--background-contrast-grey);box-shadow:inset 0 -2px 0 0 var(--border-action-high-blue-france);font-size:16px;color:var(--text-default-grey)}
+  .search input::placeholder{font-style:italic;color:var(--text-mention-grey)}
+  .search span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);border-radius:0 4px 0 0}
+  .search span svg{width:24px;height:24px}
+
+  /* ---------- CardTemplate.vue ---------- */
+  .list{display:flex;flex-direction:column;gap:16px;list-style:none;margin:0;padding:0}
+  .card{position:relative;display:flex;width:100%;padding:0;text-align:left;border:2px solid transparent;background:var(--background-default-grey);box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);cursor:pointer;color:inherit;transition:box-shadow .3s,border-color .3s}
+  .card:hover{border-color:var(--blue-france-main-525);box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+  .card[aria-current=true]{background:var(--background-alt-blue-france);border-color:var(--blue-france-main-525)}
+  .card .img{position:relative;width:214px;flex:none;background:var(--background-alt-blue-france)}
+  /* image en absolu : sa taille naturelle ne doit pas dicter la hauteur de la carte */
+  .card .img img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+  .card .txt{flex:1;min-width:0;padding:24px;display:flex;flex-direction:column;align-items:flex-start}
+  .card .ttl{font-size:16px;line-height:24px;font-weight:700;margin:16px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:48px;color:var(--text-title-grey)}
+  .card .minor{font-size:12px;line-height:20px;color:var(--text-mention-grey);display:flex;gap:4px;align-items:center}
+  .card .check{top:12px;right:12px}
+  .card .tagrow{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:640px){.card{flex-direction:column}.card .img{width:100%;height:150px}}
+
+  /* Cartes domaine (FormMissionDomains.vue) */
+  .doms{display:grid;grid-template-columns:1fr 1fr;gap:16px;list-style:none;margin:0;padding:0}
+  .doms li{display:flex;padding:0}
+  .dom{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;min-height:120px;text-align:center;border:2px solid transparent;background:var(--background-default-grey);box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);cursor:pointer;color:var(--text-title-grey);transition:border-color .3s,opacity .3s}
+  .dom:hover:not(:disabled){border-color:var(--blue-france-main-525)}
+  .dom:hover:not(:disabled) .lbl{color:var(--text-action-high-blue-france)}
+  .dom[aria-checked=true]{border-color:var(--border-action-high-blue-france);background:var(--background-alt-blue-france)}
+  .dom[aria-checked=true] .lbl{color:var(--text-action-high-blue-france)}
+  .dom:disabled{opacity:.45;cursor:not-allowed}
+  .dom .em{font-size:36px;line-height:40px;margin-bottom:8px}
+  .dom .lbl{font-weight:700;line-height:1.25}
+  .dom .check{top:12px;right:12px}
+  .doms-limit{margin:24px 0 0;font-size:14px;line-height:24px;color:var(--text-mention-grey);min-height:24px}
+  @media (max-width:1023px){.doms{grid-template-columns:1fr}}
+  .count{font-size:16px;line-height:24px;color:var(--text-mention-grey);margin:0}
+  .stack > * + *{margin-top:24px}
+  .empty{padding:24px;background:var(--background-alt-grey);text-align:center}
+  .empty p{margin:0 0 8px}
+  .linkbtn{background:none;border:0;padding:0;color:var(--text-action-high-blue-france);text-decoration:underline;cursor:pointer;font-size:inherit}
+
+  /* fr-pagination (Pagination.vue) : classes DSFR réelles, chargées par dsfr.min.css */
+  .fr-pagination__link{border:0;cursor:pointer;font-family:inherit}
+  #panel .fr-pagination__list{justify-content:center}
+
+  /* ---------- Aperçu : base commune ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(107,114,128,.75);z-index:60;display:none}
+  .overlay.open{display:block}
+  .pv-title{font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey);margin:0 0 32px}
+  .pv-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .pv-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  /* CustomTips (Tips.vue) : border p-6 rounded max-w-600 mx-auto, icône 32px, texte 14px */
+  /* Alerte info (Figma « Alert », instance 5880:17415) : fond #F5F7FF, bordure #DBE4FF, rayon 4px,
+     padding 24px, gap 16px, icône 32px #0063CB, texte 14/24 #161616. Ces deux teintes ne sont pas des
+     tokens DSFR : variables locales avec une valeur sombre, pour que le thème sombre suive. */
+  :root{--alert-info-bg:#F5F7FF;--alert-info-border:#DBE4FF}
+  [data-fr-theme=dark]{--alert-info-bg:#1B1F2E;--alert-info-border:#2F3A5C}
+  .tips{display:flex;gap:16px;align-items:center;margin:0 0 24px;padding:24px;border:1px solid var(--alert-info-border);border-radius:4px;background:var(--alert-info-bg);color:var(--text-title-grey)}
+  .tips > svg{width:32px;height:32px;color:var(--text-default-info)}
+  .tips p{margin:0;font-size:14px;line-height:24px} /* dsfr.min.css met les <p> à 16px : à fixer sur le p lui-même */
+  .pv-sec{margin:0 0 32px}
+  .pv-sec h4{text-transform:uppercase;font-size:14px;line-height:24px;font-weight:700;color:var(--text-mention-grey);margin:0 0 8px}
+  .pv-sec p,.pv-sec li{font-size:16px;line-height:24px}
+  .pv-sec p{margin:0 0 12px}
+  .pv-sec ul{margin:0 0 12px;padding-left:24px}
+  .pv-sec .tag{margin:0}
+  .pv-foot{display:flex;align-items:center;gap:16px;padding:24px 32px;border-top:1px solid var(--border-default-grey);background:var(--background-default-grey)}
+  .pv-nav{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px;color:var(--text-mention-grey)}
+  .pv-nav .btn{width:40px;height:40px;min-height:40px;padding:0}
+  @media (max-width:640px){.pv-meta{grid-template-columns:1fr}.pv-foot{padding:16px}.pv-nav span{display:none}}
+
+  /* ---------- Variante A : DsfrModal (Modal.vue) ---------- */
+  .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .modal-box{width:100%;max-width:768px;max-height:80dvh;background:var(--background-default-grey);box-shadow:0 25px 50px -12px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .modal-scroll{padding:32px;overflow-y:auto}
+  .modal-close{display:flex;justify-content:flex-end;margin-bottom:16px}
+  .modal-close button{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--text-action-high-blue-france);font-size:14px;font-weight:500;padding:4px 12px;margin-right:-16px;cursor:pointer}
+  .modal-close button:hover{background:var(--background-default-grey-hover)}
+  @media (max-width:640px){.modal{padding:0;align-items:flex-end}.modal-box{max-height:90dvh}.modal-scroll{padding:24px}}
+
+  /* ---------- Variante B : BaseDrawer (Drawer.vue), élargi ---------- */
+  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;width:100%;max-width:640px;background:var(--background-default-grey);box-shadow:0 25px 50px -12px rgba(0,0,0,.25);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease-out;visibility:hidden}
+  .drawer.open{transform:none;visibility:visible}
+  .drawer-scroll{flex:1;min-height:0;overflow-y:scroll;overscroll-behavior:contain;padding:0 32px 24px;display:flex;flex-direction:column}
+  .drawer-close{position:sticky;top:12px;align-self:flex-end;margin:12px -20px 12px 0;z-index:2;background:var(--background-default-grey);color:var(--text-mention-grey);border:1px solid var(--border-default-grey);border-radius:50%;padding:8px;cursor:pointer;display:flex}
+  .drawer-close:hover{background:var(--background-default-grey-hover);color:var(--text-action-high-blue-france)}
+  .drawer-close svg{width:28px;height:28px}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;background:var(--background-contrast-success);color:var(--text-default-success);padding:12px 20px;font-weight:500;display:none;max-width:90vw;box-shadow:0 4px 12px rgba(0,0,18,.16)}
+  .toast.show{display:block}
+
+  /* ---------- Réglages du prototype (hors produit) ---------- */
+  .proto{position:fixed;left:16px;bottom:16px;z-index:100;background:var(--background-default-grey);border:2px dashed var(--border-plain-grey);padding:12px 16px;font-size:14px;line-height:20px;max-width:300px;box-shadow:0 4px 12px rgba(0,0,18,.16)}
+  .proto strong{display:block;margin-bottom:6px}
+  .proto fieldset{border:0;margin:0 0 8px;padding:0}
+  .proto legend{font-weight:700;padding:0;margin-bottom:2px;font-size:13px}
+  .proto label{display:inline-flex;gap:4px;align-items:center;margin-right:12px;cursor:pointer}
+  .proto .hide{background:none;border:0;padding:0;color:var(--text-action-high-blue-france);text-decoration:underline;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr" role="banner">
+    <div class="hdr-logo"><img src="ressources/jeveuxaider-logo-short.svg" alt="Logo de JeVeuxAider"></div>
+    <div>
+      <h1>Publier une mission</h1>
+      <div class="hdr-badges"><p class="fr-badge fr-badge--sm fr-badge--info">Brouillon</p><p class="fr-badge fr-badge--sm">Hors ligne</p></div>
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-close" type="button" title="Quitter"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg><span class="fr-sr-only">Quitter</span></button>
+    </div>
+  </header>
+  <div class="progress" role="progressbar" aria-label="Complétion du formulaire" aria-valuenow="12"><span></span></div>
+
+  <div class="body">
+    <aside class="side">
+      <div class="emoji" aria-hidden="true">✌️</div>
+      <h2>Vous êtes à deux doigts<br>de trouver vos bénévoles</h2>
+      <p>Vous êtes sur le point de créer une mission de bénévolat, quelle bonne nouvelle !<br>Le formulaire vous guidera étape par étape pour décrire votre mission. Plus vous serez précis, plus vos futurs bénévoles pourront se projeter.</p>
+      <p class="small">Les champs marqués par <span style="color:var(--text-default-error)">*</span> sont obligatoires</p>
+    </aside>
+
+    <div class="main">
+      <main id="content" role="main">
+        <div class="col">
+          <h2 class="h3 h3--tight">Comment voulez-vous créer votre mission ?</h2>
+          <div class="modes" role="radiogroup" aria-label="Mode de création">
+            <button type="button" class="mode" role="radio" aria-checked="false" data-mode="rediger">
+              <svg class="ri check" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z"/></svg>
+              <span class="em" aria-hidden="true">📝</span>
+              <strong>Rédiger ma mission</strong>
+              <span class="d">Tous les champs sont à rédiger. Un référent devra instruire la mission avant sa publication (7 jours de délai en moyenne).</span>
+            </button>
+            <button type="button" class="mode" role="radio" aria-checked="true" data-mode="modele">
+              <svg class="ri check" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z"/></svg>
+              <span class="em" aria-hidden="true">📋</span>
+              <strong>Partir d’un modèle</strong>
+              <span class="d">Le titre et la description sont déjà rédigés et ne sont pas modifiables. La mission est publiée dès que vous la validez.</span>
+            </button>
+          </div>
+
+          <!-- Parcours « Rédiger ma mission » : 1 ou 2 domaines (Figma 5882:14383).
+               Cartes : components/form/FormMissionDomains.vue (grille 2 colonnes, gap 16, emoji text-4xl),
+               en sélection multiple limitée à 2 au lieu d'un choix unique. -->
+          <section id="domaines" style="margin-top:56px" hidden>
+            <h2 class="h3" style="margin-bottom:8px">Quels sont les domaines d’action<br>de votre mission ?</h2>
+            <p class="count" id="domaines-aide" style="margin-bottom:32px">Choisissez 1 ou 2 domaines.</p>
+            <ul class="doms" role="group" aria-labelledby="domaines-aide"></ul>
+            <p class="doms-limit" id="domaines-limite" aria-live="polite"></p>
+          </section>
+
+          <section id="templates" style="margin-top:56px">
+            <h2 class="h3 h3--tight">Choisissez un modèle</h2>
+            <!-- Règle commune à tous les modèles, affichée une seule fois (Figma 5884:14863, composant « Alert » info). -->
+            <aside class="tips" role="note">
+              <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>
+              <p>Le titre, la présentation et les précisions des modèles ne sont pas modifiables.<br>Vous aurez la main pour ajouter des informations pratiques.</p>
+            </aside>
+            <ul class="tabs" role="tablist" aria-label="Origine des modèles">
+              <li role="presentation"><button class="tab" role="tab" id="tab-reseau" aria-controls="panel" aria-selected="true" data-tab="reseau">Restos du Cœur (3)</button></li>
+              <li role="presentation"><button class="tab" role="tab" id="tab-plateforme" aria-controls="panel" aria-selected="false" data-tab="plateforme">JeVeuxAider.gouv.fr (50)</button></li>
+            </ul>
+            <div class="panel stack" id="panel" role="tabpanel" aria-labelledby="tab-reseau"></div>
+          </section>
+        </div>
+      </main>
+      <footer class="footer"><button class="btn btn--primary" id="continue" type="button" disabled>Continuer</button></footer>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Variante A : DsfrModal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-scroll" id="modal-scroll">
+      <div class="modal-close"><button type="button" data-close aria-label="Fermer la modale">Fermer<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button></div>
+      <div data-pv-body></div>
+    </div>
+    <div class="pv-foot" data-pv-foot></div>
+  </div>
+</div>
+
+<!-- Variante B : BaseDrawer -->
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-scroll" id="drawer-scroll">
+    <button type="button" class="drawer-close" data-close title="Fermer le volet"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg><span class="fr-sr-only">Fermer le volet</span></button>
+    <div data-pv-body></div>
+  </div>
+  <div class="pv-foot" data-pv-foot></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="proto" id="proto">
+  <strong>Réglages du prototype</strong>
+  <fieldset><legend>Organisation</legend>
+    <label><input type="radio" name="org" value="reseau" checked> Membre d’un réseau</label>
+    <label><input type="radio" name="org" value="seule"> Sans réseau</label>
+  </fieldset>
+  <fieldset><legend>Aperçu d’un modèle</legend>
+    <label><input type="radio" name="pv" value="modal" checked> Modale</label>
+    <label><input type="radio" name="pv" value="drawer"> Panneau latéral</label>
+  </fieldset>
+  <button type="button" class="hide" id="proto-hide">Masquer ces réglages</button>
+</div>
+
+<script>
+const ICON = {
+  check:'<path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z"/>',
+  info:'<path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/>',
+  lock:'<path d="M6 8V7a6 6 0 1 1 12 0v1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2zm13 2H5v10h14V10zm-8 5.732a2 2 0 1 1 2 0V18h-2v-2.268zM8 8h8V7a4 4 0 1 0-8 0v1z"/>',
+  pencil:'<path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/>',
+  left:'<path d="M10.828 12l4.95 4.95-1.414 1.414L8 12l6.364-6.364 1.414 1.414z"/>',
+  right:'<path d="M13.172 12l-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/>',
+  search:'<path d="M18.031 16.617l4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15z"/>'
+};
+const svg = (k, cls='ri') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* Domaines : plugins/labels.ts (clé, libellé, emoji) */
+const DOM = {3:['Art et Culture pour tous','🎨','Art et Culture'],11:['Bénévolat de compétences','💼','Bénévolat de compétences'],6:['Coopération internationale','🌍','Coopération internationale'],9:['Éducation pour tous','📚','Éducation'],8:['Mémoire et citoyenneté','📯','Mémoire et citoyenneté'],2:['Prévention et protection','🚨','Prévention et protection'],10:['Protection de la nature','🌿','Protection de la nature'],1:['Santé pour tous','💊','Santé'],7:['Solidarité et Insertion','🍲','Solidarité et Insertion'],4:['Sport pour tous','🏀','Sport']};
+/* Visuels par domaine : public/images/domaines/card_domaine_*.jpg */
+const IMG = {3:'art',11:'benevolat_competences',6:'cooperation',9:'education',8:'memoire',2:'prevention',10:'nature',1:'sante',7:'solidarite',4:'sport'};
+const ORDER = [3,11,6,9,8,2,10,1,7,4];
+const ACT = {3:'Accueil du public',11:'Conseil et expertise',6:'Accueil et intégration',9:'Accompagnement scolaire',8:'Organisation d’événements',2:'Sensibilisation',10:'Ramassage de déchets',1:'Accompagnement des personnes',7:'Distribution alimentaire',4:'Encadrement sportif'};
+
+/* Modèles du réseau (Figma de Nicolas, 10/12/2026) */
+const RESEAU = [
+  {d:[7],t:'Je participe à la collecte les 5, 6 et 7 mars 2027 pour les Restos du Cœur 💗',img:'restos.webp',act:'Collecte de denrées'},
+  {d:[7],t:'Je réalise des paquets cadeaux au profit des Restos du Cœur',img:'solidarite.jpg',act:'Collecte de dons'},
+  {d:[7],t:'Je participe à une collecte départementale des Restos du Cœur',img:'solidarite.jpg',act:'Collecte de denrées',maj:1}
+];
+/* Modèles de la plateforme (50, fictifs sauf les 4 premiers « nature » repris de la prod) */
+const P = [
+ [10,'Je participe à une plantation citoyenne pour la forêt',1],[10,'Je participe à diverses activités de protection de la nature par le soin et la réintroduction d’animaux'],[10,'Je limite la pollution des milieux naturels en participant à des sessions de ramassage de déchets',1],[10,'Je rejoins l’équipe de sensibilisation au tri et collecte de déchets lors d’un festival/événement',1],
+ [10,'Je participe à un inventaire de la biodiversité dans ma commune'],[10,'J’entretiens un jardin partagé avec les habitants du quartier'],[10,'Je nettoie les berges d’une rivière avec une équipe de bénévoles',1],[10,'Je participe à un chantier de restauration d’un sentier de randonnée',1],[10,'Je participe au comptage des oiseaux des jardins'],[10,'J’anime un stand de sensibilisation aux éco-gestes'],[10,'Je répare des objets du quotidien dans un repair café',0,7],[10,'J’aide à arracher des plantes invasives sur un site naturel',1],[10,'Je participe à un chantier nature réservé aux jeunes de 16 et 17 ans',2],
+ [7,'Je participe à la distribution de colis alimentaires'],[7,'Je participe à une maraude auprès des personnes sans abri',1],[7,'J’accueille des personnes sans domicile dans un accueil de jour',1],[7,'Je trie et je distribue des vêtements dans une vestiboutique'],[7,'Je tiens la caisse d’une épicerie solidaire'],[7,'Je rends visite à des personnes âgées isolées'],[7,'J’accompagne des personnes dans leurs démarches administratives',1],[7,'J’accueille des personnes réfugiées à leur arrivée',1],[7,'Je participe à un repas solidaire de quartier'],[7,'Je participe à une collecte solidaire avec d’autres jeunes de mon lycée',2],
+ [9,'J’aide des enfants à faire leurs devoirs'],[9,'J’anime un atelier de lecture pour les enfants'],[9,'J’accompagne des adultes dans l’apprentissage de la lecture',1],[9,'J’anime des ateliers numériques pour débutants',0,7],[9,'J’aide des collégiens à préparer leur brevet',2],
+ [1,'J’accueille les donneurs lors d’une collecte de sang'],[1,'J’accompagne des patients hospitalisés',1],[1,'Je participe à une action de prévention santé'],
+ [2,'Je sensibilise à la sécurité routière'],[2,'J’apprends les gestes qui sauvent au grand public',1],[2,'Je renforce les équipes lors d’un épisode de canicule',1],
+ [3,'J’accueille le public lors d’un festival'],[3,'Je fais de la médiation culturelle dans un musée'],[3,'J’aide à l’organisation d’un atelier théâtre'],
+ [4,'J’encadre un événement sportif'],[4,'J’accompagne des personnes en situation de handicap dans leur pratique sportive',0,1],[4,'Je participe à l’organisation d’une course solidaire'],[4,'J’aide à animer un tournoi sportif pour les plus jeunes',2],
+ [8,'J’aide à l’organisation d’une cérémonie commémorative'],[8,'J’entretiens des tombes de soldats morts pour la France'],[8,'Je recueille des témoignages d’anciens combattants',1],
+ [6,'J’accueille des étudiants internationaux'],[6,'Je collecte du matériel pour un projet de solidarité internationale'],
+ [11,'J’aide une association à tenir sa comptabilité',1],[11,'Je refais le site internet d’une association',1],[11,'Je parraine une personne en recherche d’emploi',1],[11,'J’apporte un conseil juridique à une association',1]
+];
+const PLATEFORME = P.map(([d,t,maj,d2])=>({d:d2?[d,d2]:[d],t,maj:maj||0,img:`${IMG[d]}.jpg`,act:ACT[d]}));
+PLATEFORME[0].pres = '<p>Cette mission a pour objectif de rapprocher les citoyens de la forêt et de ceux qui en prennent soin au quotidien. En participant à cette mission, vous contribuez à :</p><ul><li>une action collective et solidaire de plantation en forêt</li><li>favoriser les rencontres entre différents publics</li><li>prendre soin de la forêt pour renforcer sa résilience face au changement climatique</li></ul><p><strong>Ensemble, agissons pour la forêt !</strong></p>';
+PLATEFORME[0].prec = '<p>Face au changement climatique, les forêts évoluent et doivent s’adapter à de nouveaux défis. Pour mieux comprendre ces enjeux, l’ONF propose au grand public de participer à une journée d’action collective en forêt.</p><p>À travers une <strong>plantation collective et solidaire encadrée par des forestiers</strong>, vous pourrez :</p><ul><li>découvrir les enjeux auxquels sont confrontées les forêts face au changement climatique</li><li>participer à la mise en terre de jeunes arbres en forêt (plantation) avec l’aide de professionnels</li><li>échanger avec les professionnels et les autres participants</li></ul><p>Le terrain et les conditions de plantation sont préparés en amont par des professionnels.</p><p>Prévoir des gants, une tenue et des chaussures adaptées à la marche en forêt.</p><p>Votre condition physique doit vous permettre de pouvoir marcher en forêt et de pouvoir vous agenouiller. Aucune compétence technique particulière n’est nécessaire.</p><p>Cette mission se déroule en pleine forêt. Pour des questions d’organisation, il est nécessaire d’être présent à l’heure du RDV.</p>';
+PLATEFORME[0].act = 'Plantation';
+const genPres = m => `<p>Texte du modèle (fictif dans ce prototype) : ${m.t.charAt(0).toLowerCase()+m.t.slice(1)}. La mission présente ce que font les bénévoles, à qui elle s’adresse et pourquoi elle compte.</p><ul><li>accueillir et orienter les personnes</li><li>participer à l’action avec l’équipe sur place</li><li>partager un moment utile et convivial</li></ul>`;
+const genPrec = () => `<p>Une personne de l’organisation accueille les bénévoles et présente la mission au début de chaque créneau.</p><p>Aucune compétence particulière n’est demandée. Prévoir une tenue adaptée.</p><p>Merci d’arriver à l’heure indiquée : l’équipe s’organise en fonction du nombre de bénévoles présents.</p>`;
+
+const state = {reseau:true, domsR:[], mode:'modele', tab:'reseau', doms:new Set(), q:'', page:1,  pv:'modal', current:null, chosen:null, visible:[]};
+const PER = 12; // Figma 5880:15945 : 12 modèles par page
+const $ = s => document.querySelector(s);
+
+function domTag(id, sm){const el=sm?'span':'p';return `<${el} class="tag tag--static${sm?' tag--sm':''}">${DOM[id][0]}</${el}>`;}
+function cardHTML(m, i){
+  return `<li><button type="button" class="card" data-i="${i}" aria-current="${state.chosen===m}">
+    ${svg('check','ri check')}
+    <span class="img"><img src="ressources/modeles/${m.img}" alt=""></span>
+    <span class="txt"><span class="tagrow">${m.d.map(d=>domTag(d,true)).join('')}</span><span class="ttl">${m.t}</span>
+    ${m.maj?`<span class="minor">${svg('info')}${m.maj===2?'Mission réservée aux bénévoles mineurs (16 et 17 ans)':'Mission réservée aux bénévoles majeurs (18 ans et plus)'}</span>`:''}</span></button></li>`;
+}
+function filtered(){
+  const src = state.tab==='reseau'?RESEAU:PLATEFORME;
+  const q = state.q.trim().toLowerCase();
+  return src.filter(m => (state.tab==='reseau' || !state.doms.size || m.d.some(d=>state.doms.has(d))) && (!q || m.t.toLowerCase().includes(q)));
+}
+function countText(n){
+  const s = n>1?'s':'';
+  if(state.tab==='reseau') return state.q?`${n} modèle${s} pour « ${state.q} »`:`${n} modèle${s} proposé${s} par les Restos du Cœur.`;
+  let t=`${n} modèle${s}`; if(state.q) t+=` pour « ${state.q} »`; return t;
+}
+function pagination(total){
+  const pages=Math.ceil(total/PER); if(pages<=1) return '';
+  const cur=state.page, first=cur===1, last=cur===pages;
+  // fenêtre de 5 pages autour de la page courante, + 1re et dernière page avec « … » (Pagination.vue)
+  let start=Math.max(1,Math.min(cur-2,pages-4)), end=Math.min(pages,start+4);
+  const link=(p,label,cls='',dis=false)=>`<li><button class="fr-pagination__link ${cls}" data-page="${p}" ${label?'':`title="Page ${p}"`} ${p===cur&&!cls?'aria-current="page"':''} ${dis?'aria-disabled="true" disabled':''}>${label||p}</button></li>`;
+  const dots='<li><span class="fr-pagination__link" aria-hidden="true">…</span></li>';
+  let h=`<nav class="fr-pagination" role="navigation" aria-label="Pagination"><ul class="fr-pagination__list">`;
+  h+=link(1,'Première page','fr-pagination__link--first',first);
+  h+=link(cur-1,'Précédent','fr-pagination__link--prev fr-pagination__link--lg-label',first);
+  if(start>1){h+=link(1); if(start>2) h+=dots;}
+  for(let p=start;p<=end;p++) h+=link(p);
+  if(end<pages){ if(end<pages-1) h+=dots; h+=link(pages);}
+  h+=link(cur+1,'Suivant','fr-pagination__link--next fr-pagination__link--lg-label',last);
+  h+=link(pages,'Dernière page','fr-pagination__link--last',last);
+  return h+'</ul></nav>';
+}
+function render(){
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked', b.dataset.mode===state.mode));
+  $('#templates').hidden = state.mode!=='modele';
+  $('#domaines').hidden = state.mode!=='rediger';
+  const full = state.domsR.length>=2;
+  $('.doms').innerHTML = ORDER.map(id=>{const on=state.domsR.includes(id);return `<li><button type="button" class="dom" role="checkbox" aria-checked="${on}" data-domr="${id}" ${full&&!on?'disabled':''}>${svg('check','ri check')}<span class="em" aria-hidden="true">${DOM[id][1]}</span><span class="lbl">${DOM[id][0]}</span></button></li>`;}).join('');
+  $('#domaines-limite').textContent = full ? '2 domaines choisis. Pour changer, désélectionnez-en un.' : '';
+  $('#continue').disabled = !((state.mode==='rediger' && state.domsR.length) || state.chosen);
+  $('.footer').hidden = state.mode==='modele'; // le choix se valide dans l'aperçu (« Utiliser ce modèle »)
+  if(!state.reseau) state.tab='plateforme';
+  $('.tabs').hidden = !state.reseau;
+  const panel=$('#panel'); panel.classList.toggle('panel--flat', !state.reseau);
+  if(state.reseau){panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+state.tab);} else {panel.removeAttribute('role');panel.removeAttribute('aria-labelledby');}
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===state.tab));
+  const all = filtered();
+  let items = all;
+  if(state.tab==='plateforme'){ items = all.slice((state.page-1)*PER, state.page*PER); }
+  state.visible = all;
+  let h='';
+  if(state.tab==='plateforme'){
+    h+=`<div><p class="count" id="filtre-label" style="margin-bottom:12px">Filtrer par domaine d’action</p><ul class="tags" aria-labelledby="filtre-label">${ORDER.map(id=>`<li><button type="button" class="tag" data-dom="${id}" aria-pressed="${state.doms.has(+id)}">${DOM[id][1]} ${DOM[id][2]}</button></li>`).join('')}</ul></div>`;
+  }
+  h+=`<p class="count" aria-live="polite">${countText(all.length)}</p>`;
+  h+=`<div class="search" role="search"><label class="fr-sr-only" for="q">Rechercher un modèle</label><input id="q" type="search" placeholder="Rechercher un modèle" value="${state.q.replace(/"/g,'&quot;')}"><span aria-hidden="true">${svg('search')}</span></div>`;
+  if(!all.length){
+    h+=`<div class="empty"><p>Aucun modèle ne correspond à votre recherche.</p><button type="button" class="linkbtn" data-reset>Effacer la recherche et les filtres</button> · <button type="button" class="linkbtn" data-rediger>Rédiger ma mission</button></div>`;
+  } else {
+    h+=`<ul class="list">${items.map(m=>cardHTML(m, all.indexOf(m))).join('')}</ul>`;
+  }
+  if(state.tab==='plateforme' && all.length){
+    h+=pagination(all.length);
+  }
+  const focusQ = document.activeElement && document.activeElement.id==='q';
+  const caret = focusQ ? document.activeElement.selectionStart : null;
+  $('#panel').innerHTML = h;
+  if(focusQ){const q=$('#q');q.focus();q.setSelectionRange(caret,caret);}
+}
+
+/* ---------- Aperçu ---------- */
+let opener=null;
+function pvHTML(m){
+  const id = state.pv==='modal'?'modal-title':'drawer-title';
+  return `<h3 class="pv-title" id="${id}">${m.t}</h3>
+  <div class="pv-meta">
+    <section class="pv-sec"><h4>Domaines d’action</h4><div class="pv-tags">${m.d.map(d=>domTag(d)).join('')}</div></section>
+    <section class="pv-sec"><h4>Activités</h4><div class="pv-tags"><p class="tag tag--static">${m.act}</p></div></section>
+  </div>
+  <section class="pv-sec"><h4>Présentation de la mission</h4>${m.pres||genPres(m)}</section>
+  <section class="pv-sec" style="margin-bottom:0"><h4>Précisions</h4>${m.prec||genPrec(m)}</section>`;
+}
+function footHTML(i,n){
+  return `<div class="pv-nav"><button type="button" class="btn btn--tertiary" data-step="-1" ${i===0?'disabled':''} title="Modèle précédent">${svg('left')}<span class="fr-sr-only">Modèle précédent</span></button><span>Modèle ${i+1} sur ${n}</span><button type="button" class="btn btn--tertiary" data-step="1" ${i===n-1?'disabled':''} title="Modèle suivant">${svg('right')}<span class="fr-sr-only">Modèle suivant</span></button></div>
+  <button type="button" class="btn btn--primary" data-use>Utiliser ce modèle</button>`;
+}
+function openPv(i){
+  state.current=i; const m=state.visible[i];
+  const box = state.pv==='modal'?$('#modal'):$('#drawer');
+  box.querySelector('[data-pv-body]').innerHTML = pvHTML(m);
+  box.querySelector('[data-pv-foot]').innerHTML = footHTML(i, state.visible.length);
+  (state.pv==='modal'?$('#modal-scroll'):$('#drawer-scroll')).scrollTop=0;
+  $('#overlay').classList.add('open'); box.classList.add('open');
+  document.body.style.overflow='hidden';
+  box.querySelector('[data-close]').focus();
+}
+function closePv(){
+  $('#modal').classList.remove('open');$('#drawer').classList.remove('open');$('#overlay').classList.remove('open');
+  document.body.style.overflow=''; state.current=null;
+  if(opener && document.body.contains(opener)) opener.focus();
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3500);}
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('button,input'); if(!t) { if(e.target.id==='overlay') closePv(); return; }
+  if(t.matches('.mode')){state.mode=t.dataset.mode;render();return;}
+  if(t.matches('[data-domr]')){const d=+t.dataset.domr,i=state.domsR.indexOf(d);if(i>-1)state.domsR.splice(i,1);else if(state.domsR.length<2)state.domsR.push(d);render();document.querySelector(`[data-domr="${d}"]`).focus();return;}
+  if(t.matches('.tab')){state.tab=t.dataset.tab;state.page=1;state.q='';render();return;}
+  if(t.matches('[data-dom]')){const d=+t.dataset.dom;state.doms.has(d)?state.doms.delete(d):state.doms.add(d);state.page=1;render();return;}
+  if(t.matches('[data-page]')){state.page=+t.dataset.page;render();$('#templates').scrollIntoView({behavior:'smooth'});return;}
+  if(t.matches('[data-reset]')){state.q='';state.doms.clear();render();return;}
+  if(t.matches('[data-rediger]')){state.mode='rediger';render();return;}
+  if(t.matches('.card')){opener=t;openPv(+t.dataset.i);return;}
+  if(t.matches('[data-close]')){closePv();return;}
+  if(t.matches('[data-step]')){openPv(state.current + +t.dataset.step);return;}
+  if(t.matches('[data-use]')){state.chosen=state.visible[state.current];closePv();render();toast('Prototype : la mission serait créée à partir de ce modèle, puis on passerait à l’étape « Pourquoi participer ? ».');return;}
+  if(t.id==='continue'){toast(state.mode==='rediger'?`Prototype : mission créée avec ${state.domsR.map(d=>DOM[d][0]).join(' et ')}, puis étape « En quoi consiste votre mission ? ».`:'Prototype : étape suivante du formulaire.');return;}
+  if(t.id==='proto-hide'){$('#proto').hidden=true;return;}
+});
+document.addEventListener('input', e=>{ if(e.target.id==='q'){state.q=e.target.value;state.page=1;render();} });
+document.addEventListener('change', e=>{
+  if(e.target.name==='pv'){state.pv=e.target.value;}
+  if(e.target.name==='org'){state.reseau=e.target.value==='reseau';state.tab=state.reseau?'reseau':'plateforme';state.page=1;state.q='';state.doms.clear();render();}
+});
+document.addEventListener('keydown', e=>{
+  if(state.current===null) return;
+  if(e.key==='Escape') closePv();
+  if(e.key==='Tab'){ // piège à focus simplifié (FocusTrap en prod)
+    const box=state.pv==='modal'?$('#modal'):$('#drawer');
+    const f=[...box.querySelectorAll('button:not([disabled])')]; const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
+render();
+</script>
+</body>
+</html>

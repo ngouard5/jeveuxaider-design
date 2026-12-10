@@ -47,6 +47,29 @@ pour que l'organisation relise exactement ce qu'elle a coché :
 plus) », « Mineurs uniquement (16 et 17 ans) ». Pas de « 16-17 ans » (lu
 « 16 tiret 17 » par les lecteurs d'écran), pas de « à tous ».
 
+**10/12/2026 — Création de mission : choisir d'abord « Rédiger ma mission »
+ou « Partir d'un modèle », à égalité.** Deux cartes de même poids, chacune
+avec ses faits, sans badge orange/vert qui favorise une option. « Personnalisez
+votre mission » n'est plus un modèle dans la liste. Pour une organisation d'un
+réseau, onglets « [Réseau] » (ouvert par défaut, non filtré par domaine) et
+« JeVeuxAider.gouv.fr » (filtre par domaines, recherche, pagination de 12). Sans réseau : pas d'onglets, la liste de la plateforme s'affiche directement, avec les mêmes filtres.
+Ce qu'un modèle fige et ce qui reste à compléter s'affiche une seule fois,
+en alerte info pleine largeur sous « Choisissez un modèle » (« Le titre, la
+présentation et les précisions des modèles ne sont pas modifiables. Vous
+aurez la main pour ajouter des informations pratiques. ») : c'est une
+règle commune à tous les modèles, la répéter dans chaque aperçu laissait
+croire qu'elle variait. Essayé puis écarté : un bloc à deux colonnes juste
+sous les cartes de choix, qui se lisait comme un 3e choix. L'aperçu ne
+le répète pas (ni bloc, ni cadenas) : titre, domaines d'action et activités
+en deux colonnes, présentation de la mission, précisions ; pas d'image ni de
+mention d'origine ; « ‹ Modèle n sur N › » pour parcourir sans fermer,
+« Utiliser ce modèle ». Pas de bouton « Continuer » en bas de page dans le
+parcours modèle : le choix se valide dans l'aperçu. Pas de bouton « Aperçu »
+dans l'en-tête à cette étape.
+Modale (DsfrModal) ou panneau latéral (BaseDrawer) : à valider avec les dev.
+Exemple : `prototypes/creation-mission-choix-modele.html` ; Figma, section
+« PROPOSITION — Modèle ou rédaction », node 5881:15427.
+
 **04/12/2026 — Recherche de missions : tags d'âge selon le profil.**
 
 | Tag sur la carte | Mineur connecté | Majeur connecté | Non connecté |

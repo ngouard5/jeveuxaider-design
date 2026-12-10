@@ -52,7 +52,7 @@ ou « Partir d'un modèle », à égalité.** Deux cartes de même poids, chacun
 avec ses faits, sans badge orange/vert qui favorise une option. « Personnalisez
 votre mission » n'est plus un modèle dans la liste. Pour une organisation d'un
 réseau, onglets « [Réseau] » (ouvert par défaut, non filtré par domaine) et
-« JeVeuxAider.gouv.fr » (filtre par domaines, recherche, pagination de 12). Sans réseau : pas d'onglets, la liste de la plateforme s'affiche directement, avec les mêmes filtres.
+« JeVeuxAider.gouv.fr » (filtre par domaines, recherche, pagination de 12). Sans réseau : pas d'onglets, la liste de la plateforme s'affiche directement, avec les mêmes filtres. Un modèle publié depuis moins d'un mois s'affiche en tête de liste (dans chaque onglet, après filtre et recherche) avec le badge DSFR « Nouveau ».
 Ce qu'un modèle fige et ce qui reste à compléter s'affiche une seule fois,
 en alerte info pleine largeur sous « Choisissez un modèle » (« Le titre, la
 présentation et les précisions des modèles ne sont pas modifiables. Vous

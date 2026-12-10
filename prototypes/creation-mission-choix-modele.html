@@ -126,7 +126,8 @@
   .card .ttl{font-size:16px;line-height:24px;font-weight:700;margin:16px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:48px;color:var(--text-title-grey)}
   .card .minor{font-size:12px;line-height:20px;color:var(--text-mention-grey);display:flex;gap:4px;align-items:center}
   .card .check{top:12px;right:12px}
-  .card .tagrow{display:flex;gap:8px;flex-wrap:wrap}
+  .card .img .fr-badge{position:absolute;top:8px;left:8px;z-index:1}
+  .card .tagrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   @media (max-width:640px){.card{flex-direction:column}.card .img{width:100%;height:150px}}
 
   /* Cartes domaine (FormMissionDomains.vue) */
@@ -340,7 +341,7 @@ const ACT = {3:'Accueil du public',11:'Conseil et expertise',6:'Accueil et inté
 /* Modèles du réseau (Figma de Nicolas, 10/12/2026) */
 const RESEAU = [
   {d:[7],t:'Je participe à la collecte les 5, 6 et 7 mars 2027 pour les Restos du Cœur 💗',img:'restos.webp',act:'Collecte de denrées'},
-  {d:[7],t:'Je réalise des paquets cadeaux au profit des Restos du Cœur',img:'solidarite.jpg',act:'Collecte de dons'},
+  {d:[7],t:'Je réalise des paquets cadeaux au profit des Restos du Cœur',img:'solidarite.jpg',act:'Collecte de dons',nouv:1},
   {d:[7],t:'Je participe à une collecte départementale des Restos du Cœur',img:'solidarite.jpg',act:'Collecte de denrées',maj:1}
 ];
 /* Modèles de la plateforme (50, fictifs sauf les 4 premiers « nature » repris de la prod) */
@@ -358,6 +359,8 @@ const P = [
  [11,'J’aide une association à tenir sa comptabilité',1],[11,'Je refais le site internet d’une association',1],[11,'Je parraine une personne en recherche d’emploi',1],[11,'J’apporte un conseil juridique à une association',1]
 ];
 const PLATEFORME = P.map(([d,t,maj,d2])=>({d:d2?[d,d2]:[d],t,maj:maj||0,img:`${IMG[d]}.jpg`,act:ACT[d]}));
+/* Modèles publiés il y a moins d’un mois : affichés en premier avec le badge « Nouveau » */
+['Je participe au comptage des oiseaux des jardins','J’accompagne des personnes dans leurs démarches administratives','J’apprends les gestes qui sauvent au grand public'].forEach(t=>{PLATEFORME.find(m=>m.t===t).nouv=1;});
 PLATEFORME[0].pres = '<p>Cette mission a pour objectif de rapprocher les citoyens de la forêt et de ceux qui en prennent soin au quotidien. En participant à cette mission, vous contribuez à :</p><ul><li>une action collective et solidaire de plantation en forêt</li><li>favoriser les rencontres entre différents publics</li><li>prendre soin de la forêt pour renforcer sa résilience face au changement climatique</li></ul><p><strong>Ensemble, agissons pour la forêt !</strong></p>';
 PLATEFORME[0].prec = '<p>Face au changement climatique, les forêts évoluent et doivent s’adapter à de nouveaux défis. Pour mieux comprendre ces enjeux, l’ONF propose au grand public de participer à une journée d’action collective en forêt.</p><p>À travers une <strong>plantation collective et solidaire encadrée par des forestiers</strong>, vous pourrez :</p><ul><li>découvrir les enjeux auxquels sont confrontées les forêts face au changement climatique</li><li>participer à la mise en terre de jeunes arbres en forêt (plantation) avec l’aide de professionnels</li><li>échanger avec les professionnels et les autres participants</li></ul><p>Le terrain et les conditions de plantation sont préparés en amont par des professionnels.</p><p>Prévoir des gants, une tenue et des chaussures adaptées à la marche en forêt.</p><p>Votre condition physique doit vous permettre de pouvoir marcher en forêt et de pouvoir vous agenouiller. Aucune compétence technique particulière n’est nécessaire.</p><p>Cette mission se déroule en pleine forêt. Pour des questions d’organisation, il est nécessaire d’être présent à l’heure du RDV.</p>';
 PLATEFORME[0].act = 'Plantation';
@@ -372,14 +375,15 @@ function domTag(id, sm){const el=sm?'span':'p';return `<${el} class="tag tag--st
 function cardHTML(m, i){
   return `<li><button type="button" class="card" data-i="${i}" aria-current="${state.chosen===m}">
     ${svg('check','ri check')}
-    <span class="img"><img src="ressources/modeles/${m.img}" alt=""></span>
+    <span class="img"><img src="ressources/modeles/${m.img}" alt="">${m.nouv?'<span class="fr-badge fr-badge--sm fr-badge--new fr-badge--no-icon">Nouveau</span>':''}</span>
     <span class="txt"><span class="tagrow">${m.d.map(d=>domTag(d,true)).join('')}</span><span class="ttl">${m.t}</span>
     ${m.maj?`<span class="minor">${svg('info')}${m.maj===2?'Mission réservée aux bénévoles mineurs (16 et 17 ans)':'Mission réservée aux bénévoles majeurs (18 ans et plus)'}</span>`:''}</span></button></li>`;
 }
 function filtered(){
   const src = state.tab==='reseau'?RESEAU:PLATEFORME;
   const q = state.q.trim().toLowerCase();
-  return src.filter(m => (state.tab==='reseau' || !state.doms.size || m.d.some(d=>state.doms.has(d))) && (!q || m.t.toLowerCase().includes(q)));
+  const list = src.filter(m => (state.tab==='reseau' || !state.doms.size || m.d.some(d=>state.doms.has(d))) && (!q || m.t.toLowerCase().includes(q)));
+  return [...list.filter(m=>m.nouv), ...list.filter(m=>!m.nouv)]; // nouveaux (publiés depuis moins d’un mois) en premier
 }
 function countText(n){
   const s = n>1?'s':'';

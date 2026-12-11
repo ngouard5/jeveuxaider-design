@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Fiche mission (back-office), version D : dossier de relecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  /* Cascade layers — voir design-system/GUIDE-PROTOTYPAGE.md. */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  /* Fond blanc : plus de cartes posées sur un fond beige, la page elle-même est la surface de lecture */
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-default-grey);color:var(--text-default-grey);font-synthesis:none}
+  a{color:inherit}
+  button{font-family:inherit}
+  svg.ri{fill:currentColor;flex:none}
+  [hidden]{display:none !important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* ==========================================================================
+     VERSION D — « dossier de relecture » (11/12/2026)
+     Mêmes contenus, mêmes rôles et statuts que prototypes/fiche-mission-admin.html,
+     mise en page repensée :
+     - plus de copie de la vue bénévole : le contenu se lit comme un texte à relire,
+       une colonne de lecture (~70 caractères), et « Voir comme un bénévole » pour le rendu ;
+     - plus de cartes (ni ombre, ni bordure) : des sections séparées par un filet.
+       Un seul élément en relief : la barre de décision, collée en bas de l'écran ;
+     - plus de grille 2/3 + 1/3 : les faits clés en bandeau sous l'en-tête,
+       un sommaire à gauche, la lecture au centre ;
+     - notes et historique dans un volet latéral (BaseDrawer), ouvrable depuis
+       n'importe où, sans quitter le texte.
+     Composants réels : en-tête et pied de page JVA, DsfrBadge, DsfrButton, DsfrTag,
+     BaseAvatar, BaseDrawer, BaseAlertDialog, DropdownMenu (voir commentaires).
+     ========================================================================== */
+
+    /* ---------- header (copie de fusion-doublons-organisations.html) ---------- */
+  .jva-header{background:var(--background-default-grey);box-shadow:0 2px 3px rgba(0,0,18,.16);position:relative;z-index:30}
+  .jva-header__row{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:12px 24px;flex-wrap:wrap;border-bottom:1px solid var(--border-default-grey)}
+  @media (min-width:1024px){.jva-header__row{gap:40px;padding:12px 120px 12px 104px;flex-wrap:nowrap}}
+  .jva-header__brand{display:flex;align-items:center;gap:16px;flex:none}
+  .jva-header__rf{height:48px;width:auto;flex:none}
+  .jva-header__logo{height:40px;width:auto;flex:none}
+  .jva-header__tools{display:flex;align-items:center;gap:16px;flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap}
+  @media (min-width:1024px){.jva-header__tools{gap:24px}}
+  .jva-header__quick{display:flex;align-items:center;gap:8px}
+  .jva-header__tool-link{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;font-size:14px;font-weight:500;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;white-space:nowrap}
+  .jva-header__tool-link:hover{background:var(--background-default-grey-hover)}
+  .jva-header__icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:var(--text-action-high-blue-france);cursor:pointer;padding:0}
+  .jva-header__icon-btn:hover{background:var(--background-default-grey-hover)}
+  .jva-header__dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--background-flat-error)}
+  .jva-header__profile{display:inline-flex;align-items:center;gap:12px;border:none;background:none;cursor:pointer;padding:0;font-family:inherit;color:var(--text-title-grey)}
+  .jva-header__avatar{width:40px;height:40px;border-radius:50%;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;flex:none}
+  .jva-header__profile-text{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;line-height:20px}
+  .jva-header__profile-text strong{color:var(--text-title-grey);font-weight:700}
+  .jva-header__profile-text span{color:var(--text-mention-grey)}
+  .jva-header__menu{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px}
+  @media (min-width:1024px){.jva-header__menu{padding:0 104px}}
+  .jva-header__menu .fr-nav{flex:1;min-width:0}
+  .jva-header__menu .fr-nav__list{overflow-x:auto}
+  .jva-header__menu .fr-nav__item--end{margin-left:auto}
+  .jva-header__menu .fr-nav__link{display:inline-flex;align-items:center;gap:8px}
+  /* Sélecteur de rôle (capture) : « Modérateur » + chevron, à gauche du menu */
+  .role-switch{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-width:160px;padding:8px 16px 8px 0;border:0;border-right:1px solid var(--border-default-grey);background:none;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey);cursor:pointer}
+  .role-switch svg{width:16px;height:16px}
+
+
+    /* DsfrBadge size="sm" (components/dsfr/Badge.vue) : px-[6px] text-xs
+     (12px / 20px, tailwind.config), rounded, bold, uppercase ; icône w-3 h-3
+     mr-1 ml-[-2px]. Couleurs : type gray #3A3A3A/#EEEEEE, type warning
+     #B34000/#FFE9E6 → tokens DSFR équivalents pour le dark mode.
+     Utilisé dans l'en-tête ET dans l'historique des statuts. */
+  .badge{display:inline-flex;align-items:center;max-width:100%;padding:0 6px;border-radius:4px;font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;background:var(--background-contrast-grey);color:var(--text-default-grey)}
+  .badge svg{width:12px;height:12px;margin:0 4px 0 -2px;flex:none}
+  .badge--warning{color:var(--text-default-warning);background:var(--background-contrast-warning)}
+  .badge__dot{width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--background-flat-error)}
+
+  /* ---------- DsfrButton ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;font-weight:500;cursor:pointer;text-decoration:none;background-image:none;white-space:nowrap;padding:8px 16px;font-size:16px;line-height:24px;min-height:40px;font-family:inherit}
+  .btn:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .btn svg{width:16px;height:16px}
+  .btn--sm{min-height:32px;padding:4px 12px;font-size:14px;line-height:24px}
+  .btn--primary{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .btn--primary:hover{background:var(--background-action-high-blue-france-hover)}
+  .btn--tertiary{background:var(--background-default-grey);color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
+  .btn--tertiary:hover{background:var(--background-default-grey-hover)}
+  .btn--secondary{background:transparent;color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france)}
+  .btn--secondary:hover{background:var(--background-default-grey-hover)}
+  .btn--select{gap:24px}
+  .btn--icon{padding:8px 12px}
+  .btn--tertiary-no-outline{background:transparent;color:var(--text-action-high-blue-france)}
+  .btn--tertiary-no-outline:hover{background:var(--background-default-grey-hover)}
+  .btn--danger{background:transparent;color:var(--text-default-error);box-shadow:inset 0 0 0 1px var(--border-plain-error)}
+  .btn--danger:hover{background:var(--background-default-grey-hover)}
+  .btn--xs-icon{min-height:32px;width:32px;padding:0}
+  .btn--xs-icon .ri{width:16px;height:16px}
+  .badge--success{color:var(--text-default-success);background:var(--background-contrast-success)}
+  .badge--error{color:var(--text-default-error);background:var(--background-contrast-error)}
+  .badge--info{color:var(--text-default-info);background:var(--background-contrast-info)}
+  .badge__dot--on{background:var(--background-flat-success)}
+
+    .modal{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,22,22,.64)}
+  .modal__box{width:100%;max-width:792px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--background-lifted-grey);box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .modal__scroll{overflow-y:auto;padding:16px 16px 32px}
+  @media (min-width:768px){.modal__scroll{padding:32px 32px 40px}}
+  .modal__close-row{display:flex;justify-content:flex-end}
+  .modal__close{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 8px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);cursor:pointer}
+  .modal__close:hover{background:var(--background-default-grey-hover)}
+  .modal__close svg{width:16px;height:16px}
+  .modal__title{margin:16px 0 0;font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
+  .modal__title:focus{outline:none}
+  .modal__meta{margin:4px 0 24px;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .dialog-quote{margin:0 0 16px;padding:16px;border-left:4px solid var(--border-default-grey);background:var(--background-alt-grey);font-size:16px;line-height:24px;color:var(--text-default-grey)}
+  .fr-footer{background:var(--background-default-grey)}
+
+  /* Contrôles du prototype (hors page simulée) */
+  .demo-bar{background:var(--background-alt-grey);border-bottom:1px dashed var(--border-default-grey);font-size:14px;line-height:24px}
+  .demo-bar__in{box-sizing:border-box;max-width:1344px;margin:0 auto;padding:8px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+  .demo-bar__title{font-weight:700;color:var(--text-mention-grey);text-transform:uppercase;font-size:12px}
+  .demo-bar label{display:inline-flex;align-items:center;gap:8px;color:var(--text-title-grey)}
+  .demo-bar select{font:inherit;padding:4px 8px;border:0;box-shadow:inset 0 -2px 0 var(--border-plain-grey);background:var(--background-contrast-grey);color:var(--text-default-grey)}
+
+  /* Menus « … » (DropdownMenu de section/mission/Actions.vue et mission/ResponsableListItem.vue) */
+  .has-menu{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:260px;margin:0;padding:8px 0;list-style:none;background:var(--background-overlap-grey);box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .menu li{padding:0}
+  .menu li::marker{content:none}
+  .menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 16px;font-size:14px;line-height:24px;color:var(--text-default-grey);cursor:pointer}
+  .menu button:hover,.menu button:focus-visible{background:var(--background-default-grey-hover)}
+  .menu hr{border:0;border-top:1px solid var(--border-default-grey);margin:8px 0;padding:0;height:0}
+
+  /* ---------- grille ---------- */
+  .container{box-sizing:border-box;max-width:1344px;margin:0 auto;padding:0 16px}
+  @media (min-width:640px){.container{padding:0 24px}}
+  @media (min-width:1280px){.container{padding:0 32px}}
+  .fr-breadcrumb{margin:24px 0 24px}
+
+  /* ---------- En-tête : le titre de la mission, pas son numéro ---------- */
+  .head{display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
+  @media (min-width:1024px){.head{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:48px}}
+  .head h1{margin:0;max-width:820px;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  .head__meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .head__meta a{color:var(--text-action-high-blue-france);text-underline-offset:3px}
+  .head__actions{display:flex;flex-wrap:wrap;gap:12px;flex:none}
+
+  /* ---------- Bandeau des faits : ce qu'on vérifie et ce qu'on modifie le plus ---------- */
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--border-default-grey);border-bottom:1px solid var(--border-default-grey)}
+  .fact{padding:16px 24px 16px 0;min-width:0}
+  @media (min-width:768px){.fact + .fact{padding-left:24px;border-left:1px solid var(--border-default-grey)}}
+  .fact__label{margin:0;font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;color:var(--text-mention-grey)}
+  .fact__value{margin:4px 0 0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .fact__sub{margin:0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .fact__value--todo{color:var(--text-action-high-blue-france)}
+  .fact__edit{display:inline-block;margin-top:4px;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-underline-offset:3px}
+  .person{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .person__txt{flex:1;min-width:0}
+  .person__txt .fact__value{margin:0}
+  .person__txt .fact__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* BaseAvatar size="sm" : initiales sur fond bleu France */
+  .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+
+  /* ---------- Sommaire + colonne de lecture ---------- */
+  .layout{display:block;padding:40px 0 64px}
+  @media (min-width:1024px){.layout{display:grid;grid-template-columns:220px minmax(0,720px);gap:64px}}
+  .toc{margin-bottom:32px}
+  @media (min-width:1024px){.toc{position:sticky;top:24px;align-self:start;margin-bottom:0}}
+  @media (max-width:1023px){.toc__title,.toc ol{display:none}.toc__tools{margin-top:0;padding-top:0;border-top:0;flex-direction:row;gap:16px}}
+  .toc__title{margin:0 0 8px;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{padding:0}
+  .toc li::marker{content:none}
+  .toc a{display:block;padding:4px 0 4px 12px;border-left:2px solid var(--border-default-grey);font-size:14px;line-height:24px;color:var(--text-default-grey);text-decoration:none;background-image:none}
+  .toc a:hover{color:var(--text-title-grey);border-left-color:var(--border-plain-grey)}
+  .toc a[aria-current="true"]{color:var(--text-active-blue-france);border-left-color:var(--border-active-blue-france);font-weight:500}
+  .toc__tools{margin-top:24px;padding-top:16px;border-top:1px solid var(--border-default-grey);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .toc__tools .btn{padding-left:0;padding-right:8px}
+  .toc__tools .btn:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+  .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:12px;line-height:20px;font-weight:700;background:var(--background-contrast-grey);color:var(--text-title-grey)}
+
+  /* Sections : pas de carte, un filet et de l'espace */
+  .read{min-width:0}
+  .sec{padding:32px 0;border-top:1px solid var(--border-default-grey);scroll-margin-top:16px}
+  .sec:first-child{padding-top:0;border-top:0}
+  .sec h2{margin:0 0 16px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .sec h3{margin:24px 0 8px;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .sec p,.sec li{font-size:16px;line-height:28px;color:var(--text-default-grey)}
+  .sec p{margin:0 0 16px}
+  .sec ul,.sec ol{margin:0 0 16px;padding-left:24px}
+  .sec > :last-child{margin-bottom:0}
+  .lead{font-size:20px !important;line-height:32px !important;color:var(--text-title-grey) !important}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 !important;padding:0 !important;list-style:none}
+  .tags li{padding:0}
+  .tags li::marker{content:none}
+  /* DsfrTag (components/dsfr/Tag.vue) */
+  .tag{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 12px;border-radius:16px;font-size:14px;line-height:24px;background:var(--background-contrast-grey);color:var(--text-default-grey)}
+  .tag--sm{min-height:24px;padding:2px 8px;border-radius:12px;font-size:12px;line-height:16px}
+  .dl{display:grid;grid-template-columns:200px 1fr;gap:8px 24px;margin:0}
+  .dl dt{font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .dl dd{margin:0;font-size:14px;line-height:24px;color:var(--text-title-grey);font-weight:500}
+  .visual{display:block;width:240px;max-width:100%;height:auto;aspect-ratio:761/363;object-fit:cover}
+
+  /* Alertes de l'outil posées sur le texte : surligneur jaune tournesol (comme les ajouts de l'historique) */
+  mark.flag{padding:0 2px;background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol);box-shadow:inset 0 -2px 0 var(--border-default-yellow-tournesol)}
+  /* Section « Relevé par l'outil » (BoxAideModeration.vue : vignette 🧞‍♂️, puis la liste) */
+  :root{--moder-ico-bg:#E9F7FF;--moder-ico-border:#CCE0EB}
+  [data-fr-theme=dark]{--moder-ico-bg:#1A2A33;--moder-ico-border:#2E4654}
+  .tool__head{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .tool__head h2{margin:0}
+  .tool__ico{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--moder-ico-border);background:var(--moder-ico-bg);font-size:22px;line-height:1}
+  .checks{list-style:none;margin:0 !important;padding:0 !important}
+  .checks > li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border-default-grey)}
+  .checks > li::marker{content:none}
+  .checks > li:first-child{border-top:0;padding-top:0}
+  .checks svg{width:20px;height:20px;margin-top:4px}
+  .checks .is-warn svg{color:var(--text-default-warning)}
+  .checks .is-ok svg{color:var(--text-default-success)}
+  .checks strong{display:block;font-size:16px;line-height:28px;color:var(--text-title-grey)}
+  .checks span{display:block;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .checks a{color:var(--text-action-high-blue-france);text-underline-offset:3px}
+
+  /* ---------- Barre de décision : le seul élément en relief, collée en bas ---------- */
+  @media (max-width:1023px){.decide{position:static !important}}
+  .decide{position:sticky;bottom:0;z-index:45;background:var(--background-default-grey);border-top:1px solid var(--border-default-grey);box-shadow:0 -6px 18px rgba(0,0,18,.10)}
+  .decide__in{display:flex;flex-direction:column;gap:12px;padding-top:16px;padding-bottom:16px}
+  @media (min-width:1024px){.decide__in{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}}
+  .decide__txt{min-width:0}
+  .decide__title{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .decide__sub{margin:0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .decide__note{all:unset;cursor:pointer;display:inline;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:underline;text-underline-offset:3px}
+  .decide__note:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .decide__btns{display:flex;flex-wrap:wrap;gap:8px;flex:none}
+
+  /* ---------- Volet latéral (BaseDrawer : max-w-md, fond blanc, shadow-xl, bouton rond « Fermer le volet ») ---------- */
+  .drawer-bg{position:fixed;inset:0;z-index:60;background:rgba(22,22,22,.32)}
+  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(448px,100vw);display:flex;flex-direction:column;background:var(--background-lifted-grey);box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+  .drawer__scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 32px}
+  .drawer__close{position:sticky;top:0;float:right;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-default-grey);background:var(--background-default-grey);color:var(--text-mention-grey);cursor:pointer;z-index:1}
+  .drawer__close:hover{background:var(--background-default-grey-hover);color:var(--text-action-high-blue-france)}
+  .drawer__close svg{width:28px;height:28px}
+  .drawer h2{margin:6px 0 4px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .drawer h2:focus{outline:none}
+  .drawer__intro{clear:both;margin:0 0 16px;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .note-form textarea{min-height:96px}
+  .note-form .btn{margin-top:8px}
+  .note{padding:16px 0;border-top:1px solid var(--border-default-grey)}
+  .note__head{display:flex;align-items:center;gap:12px}
+  .note__head h3{margin:0;font-size:14px;line-height:20px;font-weight:700;color:var(--text-title-grey)}
+  .note__head p{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .note__kind{margin:12px 0 0;font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;color:var(--text-mention-grey)}
+  .note__body{margin:4px 0 0;font-size:14px;line-height:24px;font-style:italic;color:var(--text-default-grey)}
+  .note__head + .note__body{margin-top:12px}
+  .h-states{list-style:none;margin:0;padding:0}
+  .h-states > li{position:relative;padding:0 0 24px 28px}
+  .h-states > li::marker{content:none}
+  .h-states > li:last-child{padding-bottom:0}
+  .h-states > li:not(:last-child)::before{content:"";position:absolute;left:5px;top:14px;bottom:-4px;width:1px;background:var(--border-default-grey)}
+  .h-dot{position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--border-default-grey);background:var(--background-default-grey)}
+  .h-dot--current{border-color:var(--background-flat-warning);background:var(--background-flat-warning)}
+  .h-who{display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:var(--text-default-grey)}
+  .h-when{display:block;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .drawer__sub{margin:32px 0 12px;font-size:14px;line-height:24px;font-weight:700;text-transform:uppercase;color:var(--text-mention-grey)}
+  .modal .fr-checkbox-group{margin-top:16px}
+  .modal__btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+</style>
+</head>
+<body>
+
+<!-- Contrôles du prototype : hors de la page simulée. -->
+<div class="demo-bar" role="region" aria-label="Contrôles du prototype">
+  <div class="demo-bar__in">
+    <span class="demo-bar__title">Prototype</span>
+    <label>Rôle
+      <select id="demo-role">
+        <option value="referent">Référent</option>
+        <option value="admin">Admin (modérateur)</option>
+        <option value="responsable">Responsable</option>
+      </select>
+    </label>
+    <label>Statut
+      <select id="demo-state">
+        <option>Brouillon</option>
+        <option selected>En attente de validation</option>
+        <option>En cours de traitement</option>
+        <option>Validée</option>
+        <option>Terminée</option>
+        <option>Refusée</option>
+        <option>Annulée</option>
+      </select>
+    </label>
+    <label>Participations à traiter
+      <select id="demo-todo">
+        <option value="3" selected>3</option>
+        <option value="0">0</option>
+      </select>
+    </label>
+    <label>Le responsable a répondu
+      <select id="demo-reply">
+        <option value="0" selected>Non</option>
+        <option value="1">Oui</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<header class="jva-header">
+  <div class="jva-header__row">
+    <div class="jva-header__brand">
+      <img src="ressources/rf.svg" alt="République Française" class="jva-header__rf">
+      <img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr — Par la réserve civique" class="jva-header__logo">
+    </div>
+    <div class="jva-header__tools">
+      <div class="jva-header__quick">
+        <a href="#" class="jva-header__tool-link"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.031 16.617l4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15z"/></svg>Trouver une mission</a>
+        <button type="button" class="jva-header__icon-btn" aria-label="Messagerie"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm17 4.238l-7.928 7.1L4 7.216V19h16V7.238zM4.511 5l7.55 6.662L19.502 5H4.511z"/></svg></button>
+        <button type="button" class="jva-header__icon-btn" aria-label="Notifications, nouvelles notifications"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 17h2v2H2v-2h2v-7a8 8 0 1 1 16 0v7zm-2 0v-7a6 6 0 1 0-12 0v7h12zm-9 4h6v2H9v-2z"/></svg><span class="jva-header__dot" aria-hidden="true"></span></button>
+      </div>
+      <button type="button" class="jva-header__profile">
+        <span class="jva-header__avatar" aria-hidden="true" id="me-initials">Cl</span>
+        <span class="jva-header__profile-text"><strong id="me-name">Claire</strong><span id="me-role">Référente</span></span>
+        <svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="jva-header__menu">
+    <button type="button" class="role-switch" id="role-switch"><span>Référent</span> <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg></button>
+    <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+      <ul class="fr-nav__list" id="main-nav"></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <div class="container">
+    <nav role="navigation" class="fr-breadcrumb" aria-label="Vous êtes ici :">
+      <div class="fr-collapse fr-collapse--expanded">
+        <ol class="fr-breadcrumb__list">
+          <li><a class="fr-breadcrumb__link" href="#">Tableau de bord</a></li>
+          <li><a class="fr-breadcrumb__link" href="#">Missions</a></li>
+          <li><a class="fr-breadcrumb__link" aria-current="page">Mission #28319</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- En-tête : le titre de la mission est le titre de la page ; le numéro passe en métadonnée -->
+    <div class="head">
+      <div>
+        <h1 id="mission-title">J'aide des patients à l'hôpital dans leurs démarches administratives</h1>
+        <p class="head__meta"><span id="head-badges"></span><span>Mission #28319</span><span aria-hidden="true">·</span><a href="#">Voir comme un bénévole</a></p>
+      </div>
+      <div class="head__actions has-menu">
+        <a class="btn btn--tertiary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
+        <button type="button" class="btn btn--tertiary btn--icon" id="btn-more" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+        <ul class="menu" id="more-menu" role="menu" hidden></ul>
+      </div>
+    </div>
+
+    <!-- Bandeau des faits : dates et nombre de bénévoles (les champs les plus modifiés) avec leur lien « Modifier »,
+         puis les personnes. Remplace la colonne d'encadrés de droite. -->
+    <section class="facts" id="facts" aria-label="L'essentiel"></section>
+
+    <div class="layout">
+      <nav class="toc" aria-labelledby="toc-title">
+        <p class="toc__title" id="toc-title">Sur cette page</p>
+        <ol id="toc"></ol>
+        <div class="toc__tools" id="toc-tools"></div>
+      </nav>
+      <div class="read" id="read"></div>
+    </div>
+  </div>
+
+  <!-- Barre de décision : seulement si le rôle a quelque chose à faire avec ce statut -->
+  <div class="decide" id="decide" hidden>
+    <div class="container decide__in" id="decide-in"></div>
+  </div>
+</main>
+
+<!-- Volet latéral (BaseDrawer) : notes ou historique -->
+<div class="drawer-bg" id="drawer-bg" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer__scroll">
+    <button type="button" class="drawer__close" id="drawer-close" title="Fermer le volet"><span class="sr-only">Fermer le volet</span><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
+    <div id="drawer-body"></div>
+  </div>
+</aside>
+
+<div class="modal" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+  <div class="modal__box">
+    <div class="modal__scroll">
+      <div class="modal__close-row">
+        <button type="button" class="modal__close" data-close>Fermer <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
+      </div>
+      <h2 class="modal__title" id="dialog-title" tabindex="-1"></h2>
+      <div id="dialog-body" class="dialog-body"></div>
+      <div class="modal__btns">
+        <button type="button" class="btn btn--secondary" data-close>Annuler</button>
+        <button type="button" class="btn btn--primary" id="dialog-confirm"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pied de page : fr-footer DSFR, repris de modele-mission-organisations.html
+     (la grille de liens du haut — activités, villes, organisations — n'est pas reproduite). -->
+<footer class="fr-footer" role="contentinfo" id="pied-de-page" tabindex="-1">
+  <div class="fr-container">
+    <div class="fr-footer__body">
+      <div class="fr-footer__brand fr-enlarge-link">
+        <a href="homepage.html" title="Accueil - JeVeuxAider.gouv.fr"><p class="fr-logo">République<br>Française</p></a>
+      </div>
+      <div class="fr-footer__content">
+        <p class="fr-footer__content-desc">Trouvez une mission d'intérêt général auprès d'un organisme public ou associatif et faites vivre les valeurs de la République.</p>
+        <ul class="fr-footer__content-list">
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="legifrance.gouv.fr - nouvelle fenêtre" href="https://legifrance.gouv.fr">legifrance.gouv.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="gouvernement.fr - nouvelle fenêtre" href="https://gouvernement.fr">gouvernement.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="service-public.fr - nouvelle fenêtre" href="https://service-public.fr">service-public.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="data.gouv.fr - nouvelle fenêtre" href="https://www.data.gouv.fr">data.gouv.fr</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fr-footer__bottom">
+      <ul class="fr-footer__bottom-list">
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Accessibilité : totalement conforme</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Données personnelles</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Mentions légales</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">CGU</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Plan du site</a></li>
+        <li class="fr-footer__bottom-item"><button type="button" class="fr-footer__bottom-link">Gestion des cookies</button></li>
+      </ul>
+      <div class="fr-footer__bottom-copy">
+        <p>Sauf mention contraire, tous les textes de ce site sont sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener" title="licence etalab-2.0 - nouvelle fenêtre">licence etalab-2.0</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICON = {
+  right: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.172 12l-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/></svg>',
+  warning: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.866 3l9.526 16.5a1 1 0 0 1-.866 1.5H2.474a1 1 0 0 1-.866-1.5L11.134 3a1 1 0 0 1 1.732 0zM11 16v2h2v-2h-2zm0-7v5h2V9h-2z"/></svg>',
+  success: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z"/></svg>',
+  error: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-11.414L9.172 7.757 7.757 9.172 10.586 12l-2.829 2.828 1.415 1.415L12 13.414l2.828 2.829 1.415-1.415L13.414 12l2.829-2.828-1.415-1.415L12 10.586z"/></svg>',
+  info: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/></svg>',
+  dots: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+};
+
+/* ---------- Rôles et statuts (repris de fiche-mission-admin.html) ---------- */
+const ROLES = {
+  referent:    { label: "Référent", me: ["Cl", "Claire Robin", "Référente · Charente-Maritime"], mod: true,
+                 nav: ["Tableau de bord", "Organisations", "Missions", "Participations", "Utilisateurs", "Support"] },
+  admin:       { label: "Modérateur", me: ["Ni", "Nicolas", "Modérateur"], mod: true,
+                 nav: ["Tableau de bord", "Organisations", "Missions", "Participations", "Utilisateurs", "Administration", "Support"] },
+  responsable: { label: "Responsable", me: ["Nv", "Nicolas V.", "Codeconut"], mod: false,
+                 nav: ["Tableau de bord", "Missions", "Participations", "Mon organisation", "Support"] },
+};
+const STATES = {
+  "Brouillon":                { tone: "info",    to: { admin: ["En attente de validation"] } },
+  "En attente de validation": { tone: "warning", to: { admin: ["En cours de traitement", "Validée", "Refusée"], referent: ["En cours de traitement", "Validée", "Refusée"] } },
+  "En cours de traitement":   { tone: "warning", to: { admin: ["Validée", "Refusée"], referent: ["Validée", "Refusée"] } },
+  "Validée":                  { tone: "success", to: { admin: ["Terminée", "Refusée", "Annulée"], referent: ["Terminée", "Refusée", "Annulée"], responsable: ["Terminée", "Annulée"] } },
+  "Terminée":                 { tone: "info",    to: { admin: ["Validée", "Annulée"] } },
+  "Refusée":                  { tone: "error",   to: { admin: ["Annulée"] } },
+  "Annulée":                  { tone: "error",   to: { admin: ["Refusée"] } },
+};
+const S = { role: "referent", state: "En attente de validation", todo: 3, replied: false, sent: [] };
+const mod = () => ROLES[S.role].mod;
+const pending = () => ["En attente de validation", "En cours de traitement"].includes(S.state);
+const isPublished = () => ["Validée", "Terminée"].includes(S.state);
+const badge = (state) => `<span class="badge badge--${STATES[state].tone}">${ICON[STATES[state].tone]}${esc(state)}</span>`;
+
+/* ---------- Données de la mission ---------- */
+const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre", ago: "il y a 6 jours", msg: true,
+  text: "Bonjour, la mission est indiquée « engagement régulier », mais les dates vont du 26 décembre au 30 juin sans fréquence précisée. Pouvez-vous indiquer le nombre d’heures par semaine ? La deuxième adresse (28 rue Saint-Yon) est-elle bien un lieu de mission ?" };
+const NOTES = [
+  { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:14", text: "Appelé l’organisation : le permis B n’est pas obligatoire, ils vont corriger les pré-requis." },
+  { who: "Nicolas", ini: "Ni", when: "04/12/2026 - 15:02", text: "Deuxième adresse à vérifier (même rue qu’une autre mission refusée en octobre)." },
+];
+const exchange = () => S.state === "En cours de traitement" || (S.state === "En attente de validation" && S.replied);
+const allNotes = () => S.state === "Brouillon" ? [] : [...S.sent, ...(exchange() && !S.sent.some((n) => n.msg) ? [REQUEST] : []), ...NOTES];
+const lastRequest = () => { const n = S.sent.find((x) => x.msg); return n ? { who: n.who, since: "aujourd’hui" } : { who: REQUEST.who, since: `le ${REQUEST.date}, ${REQUEST.ago}` }; };
+
+/* ---------- Bandeau des faits ---------- */
+function fact(label, value, { sub = "", edit = false, todo = false } = {}) {
+  return `<div class="fact"><p class="fact__label">${label}</p><p class="fact__value${todo ? " fact__value--todo" : ""}">${value}</p>` +
+    (sub ? `<p class="fact__sub">${sub}</p>` : "") +
+    (edit && S.state !== "Terminée" ? `<a class="fact__edit" href="#">Modifier<span class="sr-only"> ${label.toLowerCase()}</span></a>` : "") + "</div>";
+}
+function renderFacts() {
+  const out = [
+    fact("Dates", "26 déc. 2026 → 30 juin 2027", { sub: "Engagement régulier", edit: true }),
+    fact("Bénévoles recherchés", "5", { sub: "Majeurs uniquement", edit: true }),
+    fact("Lieu", "La Rochelle (17)", { sub: "En présentiel · 2 adresses" }),
+  ];
+  if (isPublished()) out.push(fact("Participations", S.todo ? `${S.todo} à traiter` : "Aucune à traiter",
+    { sub: "12 au total · <a href=\"#\" data-do=\"parts\">Voir la liste</a>", todo: S.todo > 0 }));
+  const actions = mod()
+    ? `<div class="has-menu"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-person" aria-label="Actions sur le responsable" aria-haspopup="menu" aria-expanded="false" aria-controls="person-menu">${ICON.dots}</button>` +
+      `<ul class="menu" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
+      (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem">Prendre sa place</button></li>` : "") +
+      "</ul></div>" : "";
+  out.push(`<div class="fact"><p class="fact__label">Responsable</p><div class="person"><span class="avatar" aria-hidden="true">NV</span>` +
+    `<div class="person__txt"><p class="fact__value">Nicolas Vaissaud</p><p class="fact__sub">Codeconut · Association</p></div>${actions}</div></div>`);
+  $("facts").innerHTML = out.join("");
+}
+
+/* ---------- Colonne de lecture ---------- */
+function sections() {
+  const list = [];
+  if (mod() && pending()) list.push({ id: "outil", title: "Relevé par l’outil", html:
+    `<div class="tool__head"><span class="tool__ico" aria-hidden="true">🧞‍♂️</span><h2 id="h-outil">Relevé par l’outil</h2></div>` +
+    `<ul class="checks">` +
+    `<li class="is-warn">${ICON.warning}<div><strong>1 mot à vérifier : « stage »</strong><span>Surligné dans la présentation. Une mission ne doit pas remplacer un stage ou un emploi. <a href="#presentation">Voir le passage</a></span></div></li>` +
+    `<li class="is-ok">${ICON.success}<div><strong>Titre conforme</strong><span>À la première personne, comme demandé.</span></div></li>` +
+    `<li class="is-ok">${ICON.success}<div><strong>Pas de doublon repéré</strong><span>Aucune mission proche dans le département.</span></div></li>` +
+    `</ul>`, raw: true });
+  list.push({ id: "presentation", title: "Présentation", html:
+    `<p class="lead">L’objectif de la mission est d’apporter votre aide aux patients qui rencontrent des difficultés administratives.</p>` +
+    `<p>Les hospitalisations, de courte ou de longue durée, demandent souvent de nombreuses déclarations. Vous interviendrez en présentiel ou à distance pour :</p>` +
+    `<ul><li>aider à compléter des papiers et des déclarations ;</li><li>accompagner une démarche ;</li><li>conseiller sur la démarche à adopter.</li></ul>` +
+    `<p>Les étudiants en droit peuvent valider cette expérience comme ${mod() && pending() ? '<mark class="flag"><span class="sr-only">Mot à vérifier : </span>stage</mark>' : "stage"} auprès de leur faculté.</p>` });
+  list.push({ id: "conditions", title: "Conditions", html:
+    `<h3>Pré-requis</h3><ul><li>Avoir un moyen de déplacement</li><li>Certifications demandées : <span class="tag tag--sm">BAFA</span> <span class="tag tag--sm">Permis B</span> <span class="tag tag--sm">PSE1</span></li></ul>` +
+    `<h3>Qui peut proposer son aide</h3><p>Majeurs uniquement (18 ans et plus)</p>` +
+    `<h3>Public aidé</h3><ul class="tags"><li><span class="tag">Tous publics</span></li></ul>` });
+  list.push({ id: "competences", title: "Domaine et compétences", html:
+    `<ul class="tags"><li><span class="tag">Prévention et protection</span></li><li><span class="tag">Services à la personne</span></li></ul>` +
+    `<h3>Compétences liées</h3><ul class="tags"><li><span class="tag">Être à l’écoute, faire preuve d’empathie</span></li><li><span class="tag">Informer, accompagner un patient</span></li><li><span class="tag">Accomplir des formalités administratives</span></li></ul>` });
+  list.push({ id: "lieu", title: "Lieu", html:
+    `<p>Mission sur le terrain, à deux adresses :</p><ul><li>7 rue Fleuriau, 17000 La Rochelle</li><li>28 rue Saint-Yon, 17000 La Rochelle</li></ul>` });
+  list.push({ id: "visuel", title: "Visuel", html:
+    `<img class="visual" src="ressources/mission-visuel-2_1.jpg" alt="Visuel de la mission" width="761" height="363"><p style="margin-top:8px;font-size:14px;line-height:24px;color:var(--text-mention-grey)">Affiché sur la fiche et la carte de la mission.</p>` });
+  list.push({ id: "infos", title: "Informations", html:
+    `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd>` +
+    `<dt>Mot de motivation</dt><dd>Obligatoire</dd>${isPublished() ? "<dt>Consultations</dt><dd>248 depuis la mise en ligne</dd>" : ""}<dt>Tags</dt><dd>-</dd></dl>` });
+  return list;
+}
+function renderRead() {
+  const list = sections();
+  $("read").innerHTML = list.map((s) => `<section class="sec" id="${s.id}" aria-labelledby="h-${s.id}">` +
+    (s.raw ? s.html : `<h2 id="h-${s.id}">${s.title}</h2>${s.html}`) + "</section>").join("");
+  $("toc").innerHTML = list.map((s, i) => `<li><a href="#${s.id}"${i ? "" : ' aria-current="true"'}>${s.title}</a></li>`).join("");
+  const n = allNotes().length;
+  $("toc-tools").innerHTML = (mod() ? `<button type="button" class="btn btn--tertiary-no-outline btn--sm" data-do="notes">Notes internes <span class="count">${n}</span></button>` : "") +
+    `<button type="button" class="btn btn--tertiary-no-outline btn--sm" data-do="history">Historique</button>`;
+}
+
+/* ---------- Barre de décision ---------- */
+const BTN = {
+  validate: '<button type="button" class="btn btn--primary" data-do="validate">Valider la mission</button>',
+  message: '<button type="button" class="btn btn--secondary" data-do="message">Envoyer un message au responsable</button>',
+  remind: '<button type="button" class="btn btn--secondary" data-do="remind">Relancer le responsable</button>',
+  reply: '<button type="button" class="btn btn--secondary" data-do="reply">Lire sa réponse</button>',
+  refuse: '<button type="button" class="btn btn--danger" data-do="refuse">Refuser</button>',
+  publish: '<button type="button" class="btn btn--primary" data-do="publish">Publier la mission</button>',
+  parts: '<button type="button" class="btn btn--primary" data-do="parts">Voir les participations</button>',
+};
+function decision() {
+  const n = allNotes()[0];
+  const noteLink = n ? ` <button type="button" class="decide__note" data-do="notes">Dernière note : ${esc(n.who)}, ${n.when.split(" - ")[0]}</button>` : "";
+  if (mod() && S.state === "En attente de validation" && S.replied) return {
+    title: "Le responsable a répondu à la demande de modération",
+    sub: "La mission est revenue en attente de validation aujourd’hui." + noteLink, btns: BTN.validate + BTN.reply + BTN.refuse };
+  if (mod() && S.state === "En attente de validation") return {
+    title: "Cette mission attend votre validation",
+    sub: "Une information incohérente ou manquante ? Écrivez au responsable : la mission passera en cours de traitement." + noteLink,
+    btns: BTN.validate + BTN.message + BTN.refuse };
+  if (mod() && S.state === "En cours de traitement") return {
+    title: "En attente de la réponse du responsable",
+    sub: `Demande envoyée par ${esc(lastRequest().who)} ${lastRequest().since}.` + noteLink, btns: BTN.validate + BTN.remind + BTN.refuse };
+  if (!mod() && S.state === "Brouillon") return {
+    title: "Votre mission n’est pas encore publiée",
+    sub: "Une fois publiée, elle sera vérifiée par le référent de votre département.", btns: BTN.publish };
+  if (!mod() && pending()) return {
+    title: "Votre mission est en cours de validation",
+    sub: "Le référent de votre département la vérifie. Vous recevrez un e-mail dès qu’elle sera validée." };
+  if (!mod() && S.state === "Validée" && S.todo > 0) return {
+    title: `${S.todo} participation${S.todo > 1 ? "s" : ""} à traiter`,
+    sub: "Répondez rapidement : sans nouvelles, les bénévoles s’engagent ailleurs.", btns: BTN.parts };
+  return null;
+}
+function renderDecision() {
+  const d = decision();
+  $("decide").hidden = !d;
+  if (d) $("decide-in").innerHTML = `<div class="decide__txt"><p class="decide__title">${d.title}</p><p class="decide__sub">${d.sub}</p></div>` +
+    (d.btns ? `<div class="decide__btns">${d.btns}</div>` : "");
+}
+
+/* ---------- Menu « … » de l'en-tête (changements de statut rares, actions secondaires) ---------- */
+function moreItems() {
+  const r = S.role, st = S.state, items = [];
+  const to = (STATES[st].to[r] || []).filter((s) => !(mod() && ["Validée", "Refusée"].includes(s) && pending()) && !(s === "En cours de traitement"));
+  if (to.length) items.push(["status", "Changer le statut"], "hr");
+  if (st === "Validée") items.push(["", "Mettre en pause les inscriptions"]);
+  if (r !== "referent") items.push(["", "Dupliquer"]);
+  if (r === "admin") items.push(["", "Analyse AI"], ["", "Gérer les tags"]);
+  if (r !== "referent" && st !== "Terminée") items.push(["", "Supprimer"]);
+  return items.map((i) => i === "hr" ? '<li role="none"><hr></li>' :
+    `<li role="none"><button type="button" role="menuitem" data-do="${i[0]}">${esc(i[1])}</button></li>`).join("");
+}
+
+/* ---------- Volet : notes et historique ---------- */
+let drawerOpener = null;
+function openDrawer(kind) {
+  drawerOpener = document.activeElement;
+  const notes = allNotes();
+  $("drawer-body").innerHTML = kind === "notes"
+    ? `<h2 id="drawer-title" tabindex="-1">Notes internes</h2><p class="drawer__intro">Visibles par les référents et les modérateurs, jamais par l’organisation.</p>` +
+      `<div class="note-form"><label class="fr-label" for="new-note">Ajouter une note</label><textarea class="fr-input" id="new-note" rows="3"></textarea>` +
+      `<button type="button" class="btn btn--secondary btn--sm" data-do="add-note">Ajouter la note</button></div>` +
+      `<div style="margin-top:24px">${notes.length ? notes.map((n) =>
+        `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h3>${esc(n.who)}</h3><p>${n.when}</p></div></div>` +
+        (n.msg ? '<p class="note__kind">Message envoyé au responsable</p>' : "") + `<p class="note__body">${esc(n.text)}</p></article>`).join("")
+        : '<p class="drawer__intro">Aucune note pour le moment.</p>'}</div>`
+    : `<h2 id="drawer-title" tabindex="-1">Historique</h2><p class="drawer__intro">Changements de statut et modifications de la mission.</p>` +
+      `<p class="drawer__sub">Évolution des statuts</p><ol class="h-states">${statesHistory().map((h) =>
+        `<li><span class="h-dot${h.current ? " h-dot--current" : ""}" aria-hidden="true"></span>${badge(h.state)}<span class="h-who">par <strong>${esc(h.who)}</strong></span><span class="h-when">${h.when}</span></li>`).join("")}</ol>` +
+      `<p class="drawer__sub">Modifications</p><ol class="h-states"><li><span class="h-dot" aria-hidden="true"></span><span class="h-who"><strong>Nicolas Vaissaud</strong> a modifié les certifications</span><span class="h-when">04/12/2026 à 12:20</span></li>` +
+      `<li><span class="h-dot" aria-hidden="true"></span><span class="h-who"><strong>Nicolas Vaissaud</strong> a modifié 4 champs</span><span class="h-when">04/12/2026 à 11:52</span></li></ol>`;
+  $("drawer").hidden = $("drawer-bg").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("drawer-title").focus();
+}
+function closeDrawer() {
+  $("drawer").hidden = $("drawer-bg").hidden = true;
+  document.body.style.overflow = "";
+  /* Le rendu a pu recréer le bouton d'ouverture : on rend le focus à son équivalent */
+  const back = drawerOpener && document.contains(drawerOpener) ? drawerOpener
+    : document.querySelector(`#toc-tools [data-do="${$("drawer-title")?.textContent === "Historique" ? "history" : "notes"}"]`);
+  if (back) back.focus();
+}
+function statesHistory() {
+  const ORDER = ["Brouillon", "En attente de validation", "En cours de traitement", "Validée", "Terminée"];
+  const path = ["Refusée", "Annulée"].includes(S.state) ? ["Brouillon", "En attente de validation", S.state] : ORDER.slice(0, ORDER.indexOf(S.state) + 1);
+  const when = ["04/12/2026 à 11:47", "04/12/2026 à 11:53", "05/12/2026 à 09:10", "05/12/2026 à 16:32", "15/06/2027 à 00:00"];
+  return path.map((s, i) => ({ state: s, who: i < 2 ? "Nicolas Vaissaud" : (s === "Terminée" ? "JeVeuxAider.gouv.fr" : "Claire Robin"), when: when[i], current: i === path.length - 1 })).reverse();
+}
+
+/* ---------- Rendu ---------- */
+function render() {
+  const R = ROLES[S.role];
+  $("role-switch").querySelector("span").textContent = R.label;
+  [$("me-initials").textContent, $("me-name").textContent, $("me-role").textContent] = [R.me[0], R.me[1].split(" ")[0], R.me[2]];
+  $("main-nav").innerHTML = R.nav.map((n) => `<li class="fr-nav__item"><a class="fr-nav__link" href="#"${n === "Missions" ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
+  $("head-badges").innerHTML = badge(S.state) + " " + (S.state === "Validée"
+    ? '<span class="badge"><span class="badge__dot badge__dot--on" aria-hidden="true"></span>En ligne</span>'
+    : '<span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>');
+  $("btn-edit").hidden = S.state === "Terminée";
+  $("more-menu").innerHTML = moreItems();
+  $("btn-more").hidden = !$("more-menu").innerHTML;
+  renderFacts(); renderRead(); renderDecision(); closeMenus();
+  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = String(S.todo); $("demo-reply").value = S.replied ? "1" : "0";
+}
+
+/* ---------- Modales ---------- */
+const dialog = $("dialog");
+let opener = null, onConfirm = null;
+function openDialog({ title, body, confirm, danger, run }) {
+  opener = document.activeElement;
+  $("dialog-title").textContent = title;
+  $("dialog-body").innerHTML = body;
+  const c = $("dialog-confirm");
+  c.textContent = confirm;
+  c.className = "btn " + (danger ? "btn--danger" : "btn--primary");
+  onConfirm = run;
+  dialog.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("dialog-title").focus();
+}
+function closeDialog() { dialog.hidden = true; document.body.style.overflow = ""; if (opener && document.contains(opener)) opener.focus(); }
+dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeDialog));
+dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
+$("dialog-confirm").addEventListener("click", () => { const f = onConfirm; closeDialog(); if (f) f(); });
+const setState = (s) => () => { S.state = s; S.replied = false; render(); };
+const now = () => { const d = new Date(), p = (x) => String(x).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${p(d.getMinutes())}`; };
+function sendMessage(remind) {
+  const auto = S.state === "En attente de validation";
+  openDialog({ title: remind ? "Relancer Nicolas Vaissaud" : "Envoyer un message à Nicolas Vaissaud", confirm: "Envoyer le message",
+    run: () => {
+      const text = ($("msg").value || "").trim() || (remind ? "Relance : avez-vous pu regarder ma demande ?" : "(message envoyé depuis le prototype)");
+      if ($("msg-note").checked) S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], msg: true, text, when: now() });
+      S.replied = false;
+      if (auto) setState("En cours de traitement")(); else render();
+    },
+    body: '<p class="modal__meta">Le message arrive dans la messagerie du responsable de la mission.' +
+      (auto ? " La mission passe en cours de traitement ; dès qu’il répondra, elle reviendra en attente de validation." : "") + '</p>' +
+      '<label class="fr-label" for="msg">Votre message</label><textarea class="fr-input" id="msg" rows="5"></textarea>' +
+      '<div class="fr-checkbox-group"><input type="checkbox" id="msg-note" checked><label class="fr-label" for="msg-note">Ajouter ce message aux notes' +
+      '<span class="fr-hint-text">Les autres référents et modérateurs verront ce qui a été demandé.</span></label></div>' });
+}
+const DO = {
+  validate: () => openDialog({ title: "Valider la mission", confirm: "Valider la mission", run: setState("Validée"),
+    body: '<p class="modal__meta">La mission sera publiée sur JeVeuxAider.gouv.fr. L’organisation reçoit un e-mail. (Contenu réel : ModalMissionValidate.)</p>' }),
+  refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: setState("Refusée"),
+    body: '<p class="modal__meta">L’organisation reçoit le motif par e-mail. (Contenu réel : ModalMissionRefuse.)</p><label class="fr-label" for="motif">Motif du refus</label><textarea class="fr-input" id="motif" rows="3"></textarea>' }),
+  message: () => sendMessage(false),
+  remind: () => sendMessage(true),
+  reply: () => openDialog({ title: "Réponse de Nicolas Vaissaud", confirm: "Ouvrir la conversation", run: null,
+    body: '<p class="modal__meta">Reçue aujourd’hui à 8:42, dans la messagerie de la plateforme.</p>' +
+      '<p class="dialog-quote">Bonjour, c’est 2 heures par semaine, le mercredi après-midi : j’ai ajouté la fréquence. La rue Saint-Yon est notre deuxième accueil, les bénévoles peuvent choisir. Merci !</p>' }),
+  publish: () => openDialog({ title: "Publier la mission", confirm: "Publier la mission", run: setState("En attente de validation"),
+    body: '<p class="modal__meta">Le référent de votre département va la vérifier avant qu’elle apparaisse sur le site. (Contenu réel : ModalMissionPublish.)</p>' }),
+  parts: () => openDialog({ title: "Vers la liste des participations", confirm: "OK", run: null,
+    body: '<p class="modal__meta">Dans l’app : la liste des participations existante, filtrée sur cette mission.</p>' }),
+  status: () => {
+    const to = STATES[S.state].to[S.role] || [];
+    openDialog({ title: "Changer le statut", confirm: "Changer le statut",
+      run: () => { const c = document.querySelector('input[name="new-state"]:checked'); if (c) setState(c.value)(); },
+      body: `<p class="modal__meta">Statut actuel : ${esc(S.state)}</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Nouveau statut</legend>` +
+        to.map((s, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="ns-${i}" name="new-state" value="${esc(s)}"${i ? "" : " checked"}><label class="fr-label" for="ns-${i}">${esc(s)}</label></div></div>`).join("") + "</fieldset>" });
+  },
+  notes: () => openDrawer("notes"),
+  history: () => openDrawer("history"),
+  "add-note": () => {
+    const t = ($("new-note").value || "").trim();
+    if (!t) { $("new-note").focus(); return; }
+    S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], text: t, when: now() });
+    render(); openDrawer("notes");
+  },
+};
+
+/* ---------- Interactions ---------- */
+function closeMenus() {
+  document.querySelectorAll('[aria-haspopup="menu"]').forEach((t) => { t.setAttribute("aria-expanded", "false"); const m = $(t.getAttribute("aria-controls")); if (m) m.hidden = true; });
+}
+document.addEventListener("click", (e) => {
+  const d = e.target.closest("[data-do]");
+  if (d && DO[d.dataset.do]) { e.preventDefault(); closeMenus(); DO[d.dataset.do](); return; }
+  const trig = e.target.closest('[aria-haspopup="menu"]');
+  if (trig) {
+    const m = $(trig.getAttribute("aria-controls")), open = m.hidden;
+    closeMenus(); m.hidden = !open; trig.setAttribute("aria-expanded", open);
+    if (open) m.querySelector("button")?.focus();
+    return;
+  }
+  if (!e.target.closest(".menu") || e.target.closest('.menu [role="menuitem"]')) closeMenus();
+});
+$("drawer-close").addEventListener("click", closeDrawer);
+$("drawer-bg").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!dialog.hidden) closeDialog();
+  else if (!$("drawer").hidden) closeDrawer();
+  else { const t = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if (t) { closeMenus(); t.focus(); } }
+});
+/* Sommaire : la section en cours de lecture est marquée */
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    document.querySelectorAll("#toc a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id));
+    document.querySelectorAll("#toc a[aria-current]").forEach((a) => a.setAttribute("aria-current", "true"));
+  });
+}, { rootMargin: "-20% 0px -70% 0px" });
+const observe = () => { spy.disconnect(); document.querySelectorAll(".sec").forEach((s) => spy.observe(s)); };
+
+/* Contrôles du prototype (et ?role=…&state=… dans l'URL) */
+const qs = new URLSearchParams(location.search);
+if (ROLES[qs.get("role")]) S.role = qs.get("role");
+if (STATES[qs.get("state")]) S.state = qs.get("state");
+$("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); observe(); });
+$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; render(); observe(); });
+$("demo-todo").addEventListener("change", (e) => { S.todo = +e.target.value; render(); });
+$("demo-reply").addEventListener("change", (e) => { S.replied = e.target.value === "1"; if (S.replied) S.state = "En attente de validation"; render(); observe(); });
+render(); observe();
+</script>
+</body>
+</html>

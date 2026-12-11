@@ -169,8 +169,9 @@
      tokens DSFR : variables locales avec une valeur sombre, pour que le thème sombre suive. */
   :root{--alert-info-bg:#F5F7FF;--alert-info-border:#DBE4FF}
   [data-fr-theme=dark]{--alert-info-bg:#1B1F2E;--alert-info-border:#2F3A5C}
-  .tips{display:flex;gap:16px;align-items:center;margin:0 0 24px;padding:24px;border:1px solid var(--alert-info-border);border-radius:4px;background:var(--alert-info-bg);color:var(--text-title-grey)}
-  .tips > svg{width:32px;height:32px;color:var(--text-default-info)}
+  /* DsfrAlert taille SM (produit/decisions.md, 11/12/2026) : padding 16, icône 24, texte 14/24, sans titre ni bouton */
+  .tips{display:flex;gap:12px;align-items:center;margin:0 0 24px;padding:16px;border:1px solid var(--alert-info-border);border-radius:4px;background:var(--alert-info-bg);color:var(--text-title-grey)}
+  .tips > svg{flex:none;width:24px;height:24px;color:var(--text-default-info)}
   .tips p{margin:0;font-size:14px;line-height:24px} /* dsfr.min.css met les <p> à 16px : à fixer sur le p lui-même */
   .pv-sec{margin:0 0 32px}
   .pv-age{display:flex;gap:4px;align-items:center;margin:0 0 32px;font-size:12px;line-height:20px;color:var(--text-mention-grey)} /* Figma 5884:15598 : sous le titre, comme sur la carte */

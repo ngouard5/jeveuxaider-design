@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Fiche organisation (back-office), selon le rôle et le statut</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  /* Cascade layers — voir design-system/GUIDE-PROTOTYPAGE.md. Ordre : reset
+     Tailwind < dsfr-base < utilitaires Tailwind < patches < nos styles (hors
+     couche, toujours gagnants). */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-warm-neutral);color:var(--text-default-grey);font-synthesis:none}
+  a{color:inherit}
+  button{font-family:inherit}
+  svg.ri{fill:currentColor;flex:none}
+  [hidden]{display:none !important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* Fiche mission selon le rôle et le statut (07/12/2026) — spec :
+     docs/superpowers/specs/2026-12-07-fiche-mission-par-role-design.md.
+     Gabarit, en-tête et historique repris de mission-moderation-historique.html,
+     dont les sources sont listées ci-dessous.
+     Sources de ce prototype
+     - Capture de la page de prod/recette fournie le 04/12/2026 (modérateur,
+       mission #28319 en attente de validation, onglet Historique).
+     - Page réelle : pages/admin/missions/[id]/index.vue — grille lg 5 colonnes
+       (3 + 2), gap-8 ; colonne gauche : Presentation, BoxNotes,
+       PresentielOrDistance, Details ; colonne droite : BaseTabs
+       Informations / Historique.
+     - En-tête : components/section/mission/HeaderActions.vue (titre
+       « Mission #id », badges, lien « Voir la mission », Modifier,
+       SelectMissionState, Actions « … »).
+     - Bandeau : NoticeEndOfYearModerationDelays.vue (Tips variant infos).
+     - Le bloc Historique de la capture est PLUS RÉCENT que le code local
+       (HistoryStateChanges.vue / History.vue + DisclosureActivityLogItems.vue
+       montrent encore « a passé le statut à » et des blocs Avant/Après) :
+       ce prototype suit la capture, c'est la base des itérations.
+     - En-tête connecté et pied de page repris de
+       fusion-doublons-organisations.html et modele-mission-organisations.html. */
+
+  /* ---------- header (copie de fusion-doublons-organisations.html) ---------- */
+  .jva-header{background:var(--background-default-grey);box-shadow:0 2px 3px rgba(0,0,18,.16);position:relative;z-index:30}
+  .jva-header__row{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:12px 24px;flex-wrap:wrap;border-bottom:1px solid var(--border-default-grey)}
+  @media (min-width:1024px){.jva-header__row{gap:40px;padding:12px 120px 12px 104px;flex-wrap:nowrap}}
+  .jva-header__brand{display:flex;align-items:center;gap:16px;flex:none}
+  .jva-header__rf{height:48px;width:auto;flex:none}
+  .jva-header__logo{height:40px;width:auto;flex:none}
+  .jva-header__tools{display:flex;align-items:center;gap:16px;flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap}
+  @media (min-width:1024px){.jva-header__tools{gap:24px}}
+  .jva-header__quick{display:flex;align-items:center;gap:8px}
+  .jva-header__tool-link{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;font-size:14px;font-weight:500;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;white-space:nowrap}
+  .jva-header__tool-link:hover{background:var(--background-default-grey-hover)}
+  .jva-header__icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:var(--text-action-high-blue-france);cursor:pointer;padding:0}
+  .jva-header__icon-btn:hover{background:var(--background-default-grey-hover)}
+  .jva-header__dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--background-flat-error)}
+  .jva-header__profile{display:inline-flex;align-items:center;gap:12px;border:none;background:none;cursor:pointer;padding:0;font-family:inherit;color:var(--text-title-grey)}
+  .jva-header__avatar{width:40px;height:40px;border-radius:50%;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;flex:none}
+  .jva-header__profile-text{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;line-height:20px}
+  .jva-header__profile-text strong{color:var(--text-title-grey);font-weight:700}
+  .jva-header__profile-text span{color:var(--text-mention-grey)}
+  .jva-header__menu{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px}
+  @media (min-width:1024px){.jva-header__menu{padding:0 104px}}
+  .jva-header__menu .fr-nav{flex:1;min-width:0}
+  .jva-header__menu .fr-nav__list{overflow-x:auto}
+  .jva-header__menu .fr-nav__item--end{margin-left:auto}
+  .jva-header__menu .fr-nav__link{display:inline-flex;align-items:center;gap:8px}
+  /* Sélecteur de rôle (capture) : « Modérateur » + chevron, à gauche du menu */
+  .role-switch{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-width:160px;padding:8px 16px 8px 0;border:0;border-right:1px solid var(--border-default-grey);background:none;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey);cursor:pointer}
+  .role-switch svg{width:16px;height:16px}
+
+  /* ---------- page ---------- */
+  /* Même grille que la prod : .container Tailwind (tailwind.config.ts), contenu de 1280px
+     (mesuré sur la prod) ; marges 16px, 24px dès 640px, 32px dès 1280px */
+  .container{box-sizing:border-box;max-width:1344px;margin:0 auto;padding:0 16px}
+  @media (min-width:640px){.container{padding:0 24px}}
+  @media (min-width:1280px){.container{padding:0 32px}}
+  .fr-breadcrumb{margin:32px 0 32px}
+  /* Tips variant infos (NoticeEndOfYearModerationDelays) */
+  .tips{display:flex;align-items:flex-start;gap:16px;padding:24px;border:1px solid var(--border-default-blue-france);border-radius:4px;background:var(--background-alt-blue-france);margin-bottom:40px}
+  .tips svg{width:32px;height:32px;color:var(--text-default-info)}
+  .tips p{margin:0;font-size:14px;line-height:24px;color:var(--text-default-grey)}
+  .tips strong{color:var(--text-title-grey)}
+
+  /* ---------- HeaderActions ---------- */
+  .page-head{display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+  @media (min-width:1024px){.page-head{flex-direction:row;align-items:flex-start}}
+  .page-head{margin-bottom:32px}
+  /* En-tête collant, comme HeaderActions.vue : sticky top-0 py-4 -mt-4 ; épinglé : fond blanc, shadow-lg,
+     titre en text-2xl, titre + badges + lien sur une ligne, badges masqués sous 1280px */
+  .page-head{position:sticky;top:0;z-index:50;padding:16px 0;margin-top:-16px}
+  .page-head.is-pinned::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--background-default-grey);box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+  .page-head.is-pinned{align-items:center}
+  .page-head.is-pinned .page-head__title{display:flex;align-items:center;gap:12px}
+  .page-head.is-pinned h1{flex:0 1 auto;min-width:0;font-size:20px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-head.is-pinned .page-head__id{display:none}
+  /* Épinglé : titre tronqué qui prend la place restante ; badges, lien et boutons sur une ligne */
+  .page-head.is-pinned .page-head__title{flex:1 1 auto;min-width:0}
+  .page-head.is-pinned .page-head__meta{flex:none}
+  .page-head.is-pinned #head-badges{display:inline-flex;gap:8px;white-space:nowrap}
+  .page-head.is-pinned .page-head__link{white-space:nowrap}
+  .page-head.is-pinned .page-head__actions{flex:none;flex-wrap:nowrap}
+  .page-head.is-pinned .page-head__meta{margin-top:0;flex-wrap:nowrap}
+  @media (max-width:1279px){.page-head.is-pinned #head-badges{display:none}}
+  .page-head__quick{display:contents}
+  .page-head:not(.is-pinned) .page-head__quick{display:none}
+  /* Le titre de la page est le titre de la mission (version D) ; le numéro passe dans la ligne des badges */
+  .page-head h1{margin:0;max-width:900px;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  .page-head__title{min-width:0}
+  .page-head__id{font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .page-head h1 span{font-weight:400;color:var(--text-mention-grey)}
+  .page-head__meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:8px}
+  .page-head__link{font-size:12px;line-height:20px;color:var(--text-title-grey)}
+  .page-head__actions{display:flex;flex-wrap:wrap;gap:12px}
+
+  /* DsfrBadge size="sm" (components/dsfr/Badge.vue) : px-[6px] text-xs
+     (12px / 20px, tailwind.config), rounded, bold, uppercase ; icône w-3 h-3
+     mr-1 ml-[-2px]. Couleurs : type gray #3A3A3A/#EEEEEE, type warning
+     #B34000/#FFE9E6 → tokens DSFR équivalents pour le dark mode.
+     Utilisé dans l'en-tête ET dans l'historique des statuts. */
+  .badge{display:inline-flex;align-items:center;max-width:100%;padding:0 6px;border-radius:4px;font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;background:var(--background-contrast-grey);color:var(--text-default-grey)}
+  .badge svg{width:12px;height:12px;margin:0 4px 0 -2px;flex:none}
+  .badge--warning{color:var(--text-default-warning);background:var(--background-contrast-warning)}
+  .badge__dot{width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--background-flat-error)}
+
+  /* ---------- DsfrButton ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;font-weight:500;cursor:pointer;text-decoration:none;background-image:none;white-space:nowrap;padding:8px 16px;font-size:16px;line-height:24px;min-height:40px;font-family:inherit}
+  .btn:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .btn svg{width:16px;height:16px}
+  .btn--sm{min-height:32px;padding:4px 12px;font-size:14px;line-height:24px}
+  .btn--primary{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .btn--primary:hover{background:var(--background-action-high-blue-france-hover)}
+  .btn--tertiary{background:var(--background-default-grey);color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
+  .btn--tertiary:hover{background:var(--background-default-grey-hover)}
+  .btn--secondary{background:transparent;color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france)}
+  .btn--secondary:hover{background:var(--background-default-grey-hover)}
+  .btn--select{gap:24px}
+  .btn--icon{padding:8px 12px}
+
+  /* ---------- grille de la page ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-bottom:48px}
+  @media (min-width:1024px){.grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+  .col{display:flex;flex-direction:column;gap:24px;min-width:0}
+  .col--side{gap:32px}
+
+  /* BaseBox variant shadow, padding lg (p-6 sm:p-8 lg:p-10 xl:p-12) */
+  .box{background:var(--background-default-grey);box-shadow:0 4px 12px rgba(0,0,18,.16);padding:24px}
+  @media (min-width:640px){.box{padding:32px}}
+  @media (min-width:1024px){.box{padding:40px}}
+  .box--flush{padding:0;overflow:hidden}
+
+  /* DsfrTag size md (px-3 py-1 text-sm h-8) */
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .tag{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 12px;border-radius:16px;font-size:14px;line-height:24px;background:var(--background-contrast-grey);color:var(--text-label-grey);text-decoration:none;background-image:none}
+  .tag--link{background:var(--background-open-blue-france);color:var(--text-action-high-blue-france)}
+  .tag--link:hover{background:var(--background-open-blue-france-hover)}
+  .tag--sm{min-height:24px;padding:2px 8px;border-radius:12px;font-size:12px;line-height:16px}
+
+  /* ---------- Presentation.vue ---------- */
+  .pres__top{display:flex;justify-content:space-between;gap:8px;margin-bottom:24px}
+  .fav{border:0;background:none;padding:4px;color:var(--text-mention-grey);cursor:pointer}
+  .fav svg{width:24px;height:24px}
+  .pres h2.title{margin:0;font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
+  .pres__by{margin:24px 0 0;color:var(--text-mention-grey)}
+  .pres__by span{color:var(--text-title-grey)}
+  .pres__by strong{color:var(--text-action-high-blue-france)}
+  .pres__groups{margin-top:0;display:flex;flex-direction:column;gap:24px}
+  /* DsfrSeparator lines="right" */
+  .sep{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .sep::after{content:"";flex:1;border-top:1px solid var(--border-default-grey)}
+  .sep h3{margin:0;font-size:14px;line-height:24px;font-weight:700;text-transform:uppercase;color:var(--text-mention-grey)}
+
+  /* ---------- BoxNotes ---------- */
+  .notes__head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .notes__head h2{margin:0;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .notes__empty{margin:40px 0 0;color:var(--text-mention-grey);font-size:14px}
+
+  /* ---------- PresentielOrDistance (carte remplacée par un aplat : pas de clé Google Maps) ---------- */
+  .map{height:190px;position:relative;background:
+      linear-gradient(90deg,var(--border-default-grey) 1px,transparent 1px) 0 0/48px 48px,
+      linear-gradient(0deg,var(--border-default-grey) 1px,transparent 1px) 0 0/48px 48px,
+      var(--background-alt-grey);display:flex;align-items:center;justify-content:center}
+  .map svg{width:32px;height:32px;color:var(--text-default-error)}
+  .map__label{position:absolute;left:8px;top:8px;padding:2px 8px;background:var(--background-default-grey);font-size:12px;color:var(--text-action-high-blue-france)}
+  .place{padding:24px;font-size:14px;line-height:24px}
+  @media (min-width:1280px){.place{padding:24px 64px}}
+  .place h2{margin:0;font-size:14px;line-height:24px;font-weight:700;text-transform:uppercase;color:var(--text-title-grey)}
+  .place p{margin:0;color:var(--text-mention-grey)}
+
+  /* ---------- Details.vue ---------- */
+  .details{display:flex;flex-direction:column;gap:48px}
+  .prereq{border:1px solid var(--border-default-grey);border-bottom:4px solid var(--border-active-blue-france);padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  @media (min-width:640px){.prereq{padding:32px;flex-wrap:nowrap;gap:32px}}
+  .prereq h3{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .prereq ol{margin:0;padding-left:24px;color:var(--text-default-grey)}
+  .prereq li{margin:4px 0}
+  .prereq .tag{margin-right:8px}
+  .details h2{margin:0 0 16px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .formatted p{margin:0 0 16px;color:var(--text-default-grey)}
+  .formatted ul{margin:0 0 16px;padding-left:24px}
+  /* DsfrCallout : fond bleu France clair, filet gauche (capture) */
+  .callout{border-left:4px solid var(--border-plain-blue-france);background:var(--background-alt-blue-france);padding:32px}
+  .callout h3{margin:0 0 16px;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .callout p,.callout ul{margin:0 0 16px}
+  .callout ul{padding-left:24px}
+  .callout > :last-child{margin-bottom:0}
+  .muted{color:var(--text-mention-grey);font-size:14px;line-height:24px;margin:16px 0 0}
+
+  /* ---------- BaseTabs (custom, pas fr-tabs) ---------- */
+  .tabs{display:flex;gap:32px;border-bottom:1px solid var(--border-default-grey)}
+  .tab{display:inline-flex;align-items:center;gap:8px;padding:16px 4px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;font-size:16px;line-height:24px;font-weight:500;color:var(--text-mention-grey);cursor:pointer;font-family:inherit}
+  .tab svg{width:20px;height:20px}
+  .tab:hover{color:var(--text-title-grey);border-bottom-color:var(--border-default-grey)}
+  .tab[aria-selected="true"]{font-weight:700;color:var(--text-active-blue-france);border-bottom-color:var(--border-active-blue-france)}
+  .tab:focus-visible{outline:2px solid #0a76f6;outline-offset:-3px}
+  .panel{display:flex;flex-direction:column;gap:32px}
+  .panel__placeholder{padding:24px;border:1px dashed var(--border-default-grey);color:var(--text-mention-grey);font-size:14px}
+
+  /* ==========================================================================
+     HISTORIQUE — zone d'itération. Tout le rendu vient des données
+     STATES / LOGS en bas de page : changer ici le style, là-bas le contenu.
+     ========================================================================== */
+  /* Titre dans le cadre, comme les encadrés de la colonne de droite */
+  .h-section__title{margin:0 0 16px;padding:0;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .h-section__title--pad{margin:0;padding:16px 16px 8px}
+  @media (min-width:1024px){.h-section__title--pad{padding:24px 24px 8px}}
+  /* BaseBox variant flat, padding xs (bordure, p-4 lg:p-6) */
+  .h-box{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:16px}
+  @media (min-width:1024px){.h-box{padding:24px}}
+
+  /* dsfr.min.css numérote les <ol> et met des puces aux <ul> via ::marker :
+     on les retire sur les listes de l'historique. */
+  .h-list,.diff-tags{list-style:none;margin:0;padding:0}
+  .h-list > li::marker,.diff-tags > li::marker{content:none}
+  .h-list > li{padding:0}
+  /* Évolution des statuts : frise (point par entrée, trait entre les points).
+     Le statut actuel a un point plein orange, les anciens un point gris vide. */
+  .h-list--states > li{position:relative;padding:0 0 24px 28px}
+  .h-list--states > li:last-child{padding-bottom:0}
+  .h-list--states > li:not(:last-child)::before{content:"";position:absolute;left:5px;top:14px;bottom:-4px;width:1px;background:var(--border-default-grey)}
+  .h-dot{position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--border-default-grey);background:var(--background-default-grey)}
+  .h-dot--current{border-color:var(--background-flat-warning);background:var(--background-flat-warning)}
+  .h-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  /* L'auteur est le titre de l'entrée (une mission est modifiée par les
+     responsables, les référents, les admins ou le système : « qui a changé
+     ça ? » est la question du modérateur) ; la date passe dessous en mention.
+     Ligne d'en-tête : « **Nicolas Vaissaud** a modifié 4 champs ». */
+  .h-who{display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:var(--text-default-grey)}
+  /* Auteur en medium (pas en gras) : moins « journal brut » */
+  .h-who strong{font-weight:500;color:var(--text-title-grey)}
+  .h-when{display:block;margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+
+  /* Modifications : un seul cadre (BaseBox flat) ; chaque modification est
+     séparée de la suivante par un filet pleine largeur, pas encadrée.
+     Fermé : date, auteur, liste verticale des champs modifiés.
+     Ouvert : tous les champs avec leurs valeurs, séparés par de l'espace
+     seulement (pas de filet, pour ne pas les confondre avec la séparation
+     entre deux modifications). */
+  /* Pas de padding sur le cadre : chaque modification prend toute la
+     largeur, pour que le survol colore tout le bloc. */
+  .h-box--logs{padding:0}
+  .log + .log{border-top:1px solid var(--border-default-grey)}
+  .log__toggle{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;width:100%;padding:16px;cursor:pointer}
+  @media (min-width:1024px){.log__toggle{padding:16px 24px}}
+  /* Survol sur tout le bloc (en-tête + détail s'il est ouvert) */
+  .log:hover{background:var(--background-default-grey-hover)}
+  .log__toggle:focus-visible{outline:2px solid #0a76f6;outline-offset:-2px}
+  .log__toggle .h-who{margin:0}
+  .log__main{flex:1;min-width:0;display:block}
+  .log__toggle > svg{width:16px;height:16px;margin-top:2px;color:var(--text-title-grey);transition:transform .15s}
+  .log__toggle[aria-expanded="true"] > svg{transform:rotate(180deg)}
+  .log__summary{display:block;margin-top:8px}
+  /* Noms de champ en medium gris foncé : l'auteur (medium, --text-title-grey)
+     reste le titre de l'entrée */
+  .log__summary span{display:block;font-size:14px;line-height:24px;font-weight:500;color:var(--text-default-grey)}
+  /* Ouvert : la liste des champs est remplacée par leur détail */
+  .log__toggle[aria-expanded="true"] .log__summary{display:none}
+  .log__body{display:flex;flex-direction:column;gap:16px;padding:0 16px 16px}
+  @media (min-width:1024px){.log__body{padding:0 24px 16px}}
+  .log__field h4{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:500;color:var(--text-default-grey)}
+  .log__field p{margin:0;font-size:12px;line-height:20px}
+
+  /* Valeurs : inchangée / ajoutée / retirée */
+  .diff-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .diff-tags--stack{flex-direction:column;align-items:flex-start}
+  /* DsfrTag size="sm" (px-2 py-0.5 text-xs h-6), sans bordure :
+     inchangé = gris habituel, retiré = gris disabled barré, ajouté = jaune. */
+  .diff-tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border-radius:12px;background:var(--background-contrast-grey);color:var(--text-label-grey);font-size:12px;line-height:16px}
+  /* Mise en avant des ajouts : jaune tournesol DSFR (= DsfrBadge type
+     yellow, #716043 sur #FEECC2), effet « surligneur », plutôt que le bleu
+     qui se confond avec les liens et les actions. */
+  .diff-tag--add{background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol)}
+  .diff-tag--del{background:var(--background-disabled-grey);color:var(--text-disabled-grey);text-decoration:line-through}
+  .diff-change{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .diff-change del{color:var(--text-disabled-grey)}
+  .diff-change svg{width:12px;height:12px;color:var(--text-mention-grey)}
+  .diff-change ins,.diff-text ins{text-decoration:none;padding:0 4px;background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol)}
+  .diff-text p{margin:0;color:var(--text-default-grey)}
+  .diff-text del{color:var(--text-disabled-grey)}
+  .diff-text__more{display:inline-flex;margin-top:8px;border:0;padding:0;background:none;font-size:12px;line-height:20px;color:var(--text-action-high-blue-france);text-decoration:underline;cursor:pointer}
+
+  /* ---------- Modale « Voir les modifications » (texte long) ----------
+     Gabarit BaseAlertDialog repris de fusion-doublons-organisations.html :
+     792px, « Fermer » en haut à droite. Contenu d'après la capture du
+     04/12/2026, avec deux changements : surlignage jaune (comme le reste de
+     l'historique) et plus de compteur « +9 mots / −0 mot ». */
+  .modal{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(22,22,22,.64)}
+  .modal__box{width:100%;max-width:792px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--background-lifted-grey);box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .modal__scroll{overflow-y:auto;padding:16px 16px 32px}
+  @media (min-width:768px){.modal__scroll{padding:32px 32px 40px}}
+  .modal__close-row{display:flex;justify-content:flex-end}
+  .modal__close{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 8px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);cursor:pointer}
+  .modal__close:hover{background:var(--background-default-grey-hover)}
+  .modal__close svg{width:16px;height:16px}
+  .modal__title{margin:16px 0 0;font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
+  .modal__title:focus{outline:none}
+  .modal__meta{margin:4px 0 24px;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .dialog-quote{margin:0 0 16px;padding:16px;border-left:4px solid var(--border-default-grey);background:var(--background-alt-grey);font-size:16px;line-height:24px;color:var(--text-default-grey)}
+
+  /* Sélecteur de vue (capture) : contrôle segmenté. Le fr-segmented du DSFR
+     n'est pas dans notre bundle : reproduit à la main, bordure grise, vue
+     active encadrée en bleu. */
+  .segmented{display:inline-flex;border:1px solid var(--border-default-grey);margin-bottom:16px}
+  .segmented button{border:0;background:none;padding:6px 16px;font-size:16px;line-height:24px;font-family:inherit;color:var(--text-title-grey);cursor:pointer}
+  .segmented button:hover{background:var(--background-default-grey-hover)}
+  .segmented button[aria-pressed="true"]{color:var(--text-active-blue-france);box-shadow:inset 0 0 0 1px var(--border-active-blue-france)}
+  .segmented button:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+
+  /* Comparaison ligne à ligne : ajout = filet + fond jaune et « + »,
+     retrait = fond gris désactivé, texte barré et « − » */
+  .compare{border:1px solid var(--border-default-grey);padding:12px 0;background:var(--background-default-grey)}
+  .compare p{position:relative;margin:0;padding:4px 16px 4px 40px;font-size:16px;line-height:24px;color:var(--text-default-grey)}
+  .compare p.is-add{background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol);box-shadow:inset 4px 0 0 var(--border-default-yellow-tournesol)}
+  .compare p.is-del{background:var(--background-disabled-grey);color:var(--text-disabled-grey);text-decoration:line-through;box-shadow:inset 4px 0 0 var(--border-default-grey)}
+  .compare p.is-add::before,.compare p.is-del::before{position:absolute;left:16px;top:4px;text-decoration:none}
+  .compare p.is-add::before{content:"+"}
+  .compare p.is-del::before{content:"−"}
+
+  /* Pagination (DsfrPagination simplifiée, comme sur la capture) */
+  .h-pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:14px}
+  .h-pagination a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 8px;text-decoration:none;background-image:none;color:var(--text-title-grey)}
+  .h-pagination a[aria-current]{color:var(--text-active-blue-france);box-shadow:inset 0 2px 0 var(--border-active-blue-france)}
+  .h-pagination a:hover{background:var(--background-default-grey-hover)}
+  .h-pagination .next{margin-left:auto;gap:4px;color:var(--text-mention-grey)}
+  .h-pagination .next svg{width:16px;height:16px}
+
+  /* fr-footer n'a pas de fond propre : sans ça il hérite du fond beige de la page. */
+  .fr-footer{background:var(--background-default-grey)}
+
+  /* ==========================================================================
+     FICHE MISSION PAR RÔLE — ajouts au gabarit de mission-moderation-historique.html
+     Spec : docs/superpowers/specs/2026-12-07-fiche-mission-par-role-design.md
+     ========================================================================== */
+
+  /* Contrôles du prototype (hors page simulée) */
+  .demo-bar{background:var(--background-alt-grey);border-bottom:1px dashed var(--border-default-grey);font-size:14px;line-height:24px}
+  .demo-bar__in{box-sizing:border-box;max-width:1344px;margin:0 auto;padding:8px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+  .demo-bar__title{font-weight:700;color:var(--text-mention-grey);text-transform:uppercase;font-size:12px}
+  .demo-bar label{display:inline-flex;align-items:center;gap:8px;color:var(--text-title-grey)}
+  .demo-bar select{font:inherit;padding:4px 8px;border:0;box-shadow:inset 0 -2px 0 var(--border-plain-grey);background:var(--background-contrast-grey);color:var(--text-default-grey)}
+
+  /* Badges de statut (DsfrBadge via UiBadgeState) */
+  .badge--success{color:var(--text-default-success);background:var(--background-contrast-success)}
+  .badge--error{color:var(--text-default-error);background:var(--background-contrast-error)}
+  .badge--info{color:var(--text-default-info);background:var(--background-contrast-info)}
+  .badge__dot--on{background:var(--background-flat-success)}
+  .page-head__actions{position:relative}
+
+  /* Menu « … » (DropdownMenu de section/mission/Actions.vue) */
+  .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:260px;margin:0;padding:8px 0;list-style:none;background:var(--background-overlap-grey);box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .menu li::marker{content:none}
+  .menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 16px;font-size:14px;line-height:24px;color:var(--text-default-grey);cursor:pointer}
+  .menu button:hover,.menu button:focus-visible{background:var(--background-default-grey-hover)}
+  .menu hr{border:0;border-top:1px solid var(--border-default-grey);margin:8px 0;padding:0;height:0}
+
+  /* Bloc d'action : DsfrCallout (components/dsfr/Callout.vue : border-l-4
+     #6A6AF4, fond #F5F5FE, p-6 md:p-8, titre 22px bold) + groupe de boutons.
+     Il n'apparaît que si le rôle a quelque chose à faire avec ce statut. */
+  /* Bloc d'action : DsfrAlert variant « info » (components/dsfr/Alert.vue) — p-6 flex items-start gap-4 border rounded,
+     bg #F5F7FF, border #CACAFB, icône RiInformationLine size-8 #0063CB, texte #161616. Titre et boutons dans le slot. */
+  .action{display:flex;align-items:flex-start;gap:16px;padding:24px;margin-bottom:32px;border:1px solid var(--blue-france-850-200);border-radius:4px;background:var(--background-alt-blue-france);color:var(--text-title-grey)}
+  .action__icon{flex:none;width:32px;height:32px;fill:var(--text-default-info)}
+  .action__body{flex:1;min-width:0}
+  .action h2{margin:0;font-size:18px;line-height:28px;font-weight:700;color:inherit}
+  .action p{margin:4px 0 0;font-size:16px;line-height:24px;color:inherit}
+  .action__btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  /* Dernière note dans le bloc d'action : ce qu'on a demandé au responsable, pour qui reprend la modération */
+  .action__note{margin-top:16px;padding:16px;background:var(--background-default-grey);border:1px solid var(--border-default-grey)}
+  .action p.action__note-head{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .action p.action__note-body{margin:4px 0 0;font-size:14px;line-height:24px;font-style:italic;color:var(--text-default-grey)}
+  .link-btn{all:unset;cursor:pointer;margin-top:8px;display:inline-block;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:underline;text-underline-offset:3px}
+  .link-btn:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .note__kind{margin:12px 0 0;font-size:12px;line-height:20px;font-weight:700;color:var(--text-mention-grey);text-transform:uppercase}
+  .note__kind + .note__body{margin-top:4px}
+  .modal .fr-checkbox-group{margin-top:16px}
+  .btn--danger{background:transparent;color:var(--text-default-error);box-shadow:inset 0 0 0 1px var(--border-plain-error)}
+  .btn--danger:hover{background:var(--background-default-grey-hover)}
+
+  /* Onglets en pleine largeur (BaseTabs) : compteur dans l'onglet */
+  .tabs--page{margin-bottom:32px}
+  .tab__count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:12px;line-height:20px;font-weight:700;background:var(--background-contrast-grey);color:var(--text-default-grey)}
+  .tab[aria-selected="true"] .tab__count{background:var(--background-action-low-blue-france);color:var(--text-action-high-blue-france)}
+
+  /* Onglet Mission : deux tiers / un tiers. La colonne de droite n'a que
+     des encadrés simples (jamais d'onglets) : titre uppercase gris + lien à
+     droite, BaseBox flat dessous (BoxDates, BoxOrganisation, PanelResponsables). */
+  .grid--mission{grid-template-columns:minmax(0,1fr)}
+  @media (min-width:1024px){.grid--mission{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}}
+  .aside{display:flex;flex-direction:column;gap:32px;min-width:0}
+  .aside{gap:24px !important}
+  .aside-box__head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;line-height:24px}
+  /* Même style que les titres du contenu (« Présentation de la mission » : .details h2) */
+  .aside-box__head h3{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .aside-box__head a{display:inline-flex;align-items:center;gap:2px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;font-weight:500}
+  .aside-box__head a:hover{text-decoration:underline}
+  .aside-box__head a svg{width:16px;height:16px}
+  .flat{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:24px;font-size:14px;line-height:24px}
+  .flat p{margin:0;font-size:14px;line-height:24px}
+  .flat .strong{font-weight:700;color:var(--text-title-grey)}
+  .flat .mention{color:var(--text-mention-grey)}
+  .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+  .dl dt{color:var(--text-mention-grey)}
+  .dl dd{margin:0;color:var(--text-title-grey);font-weight:700}
+  .dl{gap:8px 16px}
+  /* Encadré Organisation : logo (comme CardOrganisationWithLogo), nom + badge de statut, type juridique */
+  /* Encadré « Dates » : mêmes styles que le bloc de la fiche front (text-center, divide-y, py-6,
+     surtitres uppercase text-xs #666 semibold, valeurs text-black font-bold) */
+  .front__sec{padding:20px 0;text-align:left}
+  .aside-box__head + .front > .front__sec:first-child{padding-top:0}
+  .front > .front__sec:last-child{padding-bottom:0}
+  .front__sec + .front__sec{border-top:1px solid var(--border-default-grey)}
+  .flat .front__over{font-size:12px;line-height:20px;font-weight:600;text-transform:uppercase;color:var(--text-mention-grey)}
+  .flat .front__strong{font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .front__strong span{font-weight:400}
+  .front__dates{display:flex;gap:24px}
+  .front__dates dl{margin:0;padding:0}
+  .front__dates dl:first-child{padding-right:24px;border-right:1px solid var(--border-default-grey)}
+  .front__dates dl:last-child{text-align:left}
+  .front__dates dd{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .front .mention b{font-weight:700;color:var(--text-title-grey)}
+  /* Encadré « Places » (BoxPlace.vue) + encart marketplace : bg #F5F5FE p-8 border-b/l/r, titre text-lg bold */
+  /* Typo de BoxPlace : chiffre text-4xl, libellés en 16px */
+  .kpi--lg .kpi__n{font-size:40px;line-height:48px}
+  .kpi--lg .strong{font-size:16px;line-height:24px}
+  .market{padding:32px;text-align:center;background:var(--background-alt-blue-france);border:1px solid var(--border-default-grey);border-top:0}
+  .market p{margin:0;font-size:18px;line-height:28px}
+  .market__title{font-weight:700;color:var(--text-title-grey)}
+  .market__sub{color:var(--text-mention-grey)}
+  .market img{display:block;margin:24px auto;max-width:100%;height:auto}
+  .visual-row{display:flex;align-items:center;gap:16px}
+  .visual{display:block;flex:none;width:160px;height:auto;aspect-ratio:761/363;object-fit:cover;object-position:top}
+  .org{display:flex;align-items:center;gap:12px}
+  .org__logo{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff;border:1px solid var(--border-default-grey)}
+  .org__logo svg,.org__logo img{width:100%;height:100%;object-fit:contain}
+  .org__txt{min-width:0}
+  .org__name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+  /* Aide à la modération (BoxAideModeration.vue) : vignette 56px bg #E9F7FF border #CCE0EB (pas de token DSFR : variables locales + valeur sombre),
+     titre text-lg bold, sous-titre text-sm gray-600, filet gray-100, texte text-sm gray-500 */
+  :root{--moder-ico-bg:#E9F7FF;--moder-ico-border:#CCE0EB}
+  [data-fr-theme=dark]{--moder-ico-bg:#1A2A33;--moder-ico-border:#2E4654}
+  .moder__head{display:flex;gap:24px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--border-default-grey)}
+  .moder__ico{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:1px solid var(--moder-ico-border);background:var(--moder-ico-bg);font-size:30px;line-height:1}
+  /* Mot à risque : surligné dans le texte seulement pour un modérateur, sur une mission à modérer */
+  .flag.flag--on{padding:0 2px;background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol);box-shadow:inset 0 -2px 0 var(--border-default-yellow-tournesol);scroll-margin-top:160px}
+  .risk{margin-top:16px}
+  .flat .risk__t{display:flex;align-items:center;gap:8px;font-size:14px;line-height:24px;font-weight:600;color:var(--text-title-grey)}
+  .risk__t svg{width:20px;height:20px;color:var(--text-default-error)}
+  .flat .risk__x{margin:8px 0 0 28px;font-style:italic;color:var(--text-mention-grey)}
+  .risk__link{display:inline-block;margin:4px 0 0 28px;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-underline-offset:3px}
+  .flat .moder__t{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .moder__s{margin:0;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
+  .person{display:flex;align-items:center;gap:12px}
+  .person--sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
+  /* Avatar (32px) centré dans la largeur du logo (56px) : noms alignés */
+  .org + .person .avatar{margin:0 12px}
+  .org__link{font-weight:700;color:var(--text-title-grey);text-underline-offset:3px}
+  .org__link:hover{color:var(--text-action-high-blue-france)}
+  .person + .person{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
+  .person__txt{flex:1;min-width:0}
+  .person__more{position:relative;flex:none}
+  .btn--xs-icon{min-height:32px;width:32px;padding:0}
+  .btn--xs-icon .ri{width:16px;height:16px}
+  .menu--sm{min-width:240px}
+  .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  /* Chiffre clé (BoxVisitsStatistics : 28px bold + libellé) */
+  .kpi{display:flex;align-items:center;gap:16px}
+  .kpi__n{font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
+  .kpi__n--todo{color:var(--text-action-high-blue-france)}
+  aside .kpi__n{min-width:40px} /* libellés alignés entre places et participations */
+  .kpi + .kpi{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
+  .flat .box-link{display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .flat .box-link:hover{text-decoration:underline}
+  .flat .box-link svg{width:16px;height:16px;fill:currentColor}
+
+  /* Onglet Notes (BoxNotes / CardNote) — pleine largeur */
+  .notes-tab{max-width:800px}
+  .notes-tab .notes__head{margin-bottom:8px}
+  .note{margin-top:16px;padding:24px;background:var(--background-default-grey);border:1px solid var(--border-default-grey)}
+  .note__head{display:flex;align-items:center;gap:12px}
+  .note__head h4{margin:0;font-size:14px;line-height:20px;font-weight:700;color:var(--text-title-grey)}
+  .note__head p{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .note__body{margin:12px 0 0;font-style:italic;color:var(--text-mention-grey)}
+  .history-tab{display:flex;flex-direction:column;gap:32px;max-width:800px}
+  .panel-wrap{padding-bottom:48px}
+
+  /* ===== Échelle typographique unique de la page =====
+     Titre de bloc : 22 px (contenu et onglets) / 18 px (colonne, sous-titres, bloc d'action)
+     Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
+     Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, Informations)
+     Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
+  .place h2{font-size:18px;line-height:28px;text-transform:none}
+  .prereq h3{font-size:18px;line-height:28px}
+  .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
+  .flat .front__strong,.front__dates dd,.kpi--lg .strong{font-size:14px;line-height:24px}
+  .kpi .strong{font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .kpi .mention{font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  #infos .dl{font-size:14px;line-height:24px}
+  .dl__note{display:block;font-weight:400;color:var(--text-mention-grey)}
+  .note__body{font-size:14px;line-height:24px}
+  .log__toggle,.log__main,.log__body,.h-head{font-size:14px;line-height:24px}
+  .h-who{line-height:24px}
+
+  /* ===== Spécifique à la fiche organisation ===== */
+  .pres__intro{margin:0 0 24px;color:var(--text-mention-grey)}
+  .pres__intro .strong{font-weight:400;color:var(--text-title-grey)}
+  .social{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+  .social li{margin:0;padding:0}
+  .social a{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border-action-high-grey);border-radius:50%;color:var(--text-title-grey);background-image:none}
+  .social a:hover{background-color:var(--background-default-grey-hover)}
+  .social svg{width:20px;height:20px;fill:currentColor}
+  .org__logo--lg{width:80px;height:80px}
+  aside .kpi__n{min-width:64px}
+  .flat .box-links{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}
+  .infos__p{margin:0 0 16px;font-size:14px;line-height:24px}
+  .resp{padding:16px 0}
+  .resp + .resp{margin-top:0;padding-top:16px}
+  .flat .notes__head{margin-bottom:8px}
+  .flat .h-section__title{margin-bottom:16px}
+  .flat .notes__head .h-section__title{margin:0}
+  .resp__dl{flex:none;width:280px;display:grid;grid-template-columns:72px 1fr;gap:0 12px;margin:0 16px 0 0;font-size:14px;line-height:24px}
+  .resp__dl dt{color:var(--text-mention-grey)}
+  .resp__dl dd{margin:0;font-weight:700;color:var(--text-title-grey)}
+  .gauge{position:relative;max-width:240px;margin:0 auto;text-align:center}
+  .gauge svg{display:block;width:100%;height:auto;fill:none;stroke-width:16;stroke-linecap:round}
+  .gauge__bg{stroke:var(--background-contrast-grey)}
+  .gauge__val{stroke:var(--background-action-high-blue-france)}
+  .flat .gauge__n{margin:-56px 0 0;font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey)}
+  .gauge__n span{font-size:16px;font-weight:400;color:var(--text-mention-grey)}
+  .flat .gauge__l{margin:4px 0 0;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .dl--main{font-size:14px;line-height:24px}
+  .avatar--ghost{background:var(--background-contrast-grey);color:var(--text-mention-grey)}
+</style>
+</head>
+<body>
+
+<!-- Contrôles du prototype : hors de la page simulée. -->
+<div class="demo-bar" role="region" aria-label="Contrôles du prototype">
+  <div class="demo-bar__in">
+    <span class="demo-bar__title">Prototype</span>
+    <label>Rôle
+      <select id="demo-role">
+        <option value="referent">Référent</option>
+        <option value="admin">Admin (modérateur)</option>
+        <option value="responsable">Responsable</option>
+      </select>
+    </label>
+    <label>Statut
+      <select id="demo-state">
+        <option selected>En attente de validation</option>
+        <option>En cours de traitement</option>
+        <option>Validée</option>
+        <option>Refusée</option>
+        <option>Désinscrite</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<header class="jva-header">
+  <div class="jva-header__row">
+    <div class="jva-header__brand">
+      <img src="ressources/rf.svg" alt="République Française" class="jva-header__rf">
+      <img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr — Par la réserve civique" class="jva-header__logo">
+    </div>
+    <div class="jva-header__tools">
+      <div class="jva-header__quick">
+        <a href="#" class="jva-header__tool-link"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.031 16.617l4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15z"/></svg>Trouver une mission</a>
+        <button type="button" class="jva-header__icon-btn" aria-label="Messagerie"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm17 4.238l-7.928 7.1L4 7.216V19h16V7.238zM4.511 5l7.55 6.662L19.502 5H4.511z"/></svg></button>
+        <button type="button" class="jva-header__icon-btn" aria-label="Notifications, nouvelles notifications"><svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 17h2v2H2v-2h2v-7a8 8 0 1 1 16 0v7zm-2 0v-7a6 6 0 1 0-12 0v7h12zm-9 4h6v2H9v-2z"/></svg><span class="jva-header__dot" aria-hidden="true"></span></button>
+      </div>
+      <button type="button" class="jva-header__profile">
+        <span class="jva-header__avatar" aria-hidden="true" id="me-initials">Cl</span>
+        <span class="jva-header__profile-text"><strong id="me-name">Claire</strong><span id="me-role">Référente</span></span>
+        <svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="jva-header__menu">
+    <button type="button" class="role-switch" id="role-switch"><span>Référent</span> <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg></button>
+    <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+      <ul class="fr-nav__list" id="main-nav"></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <div class="container">
+    <nav role="navigation" class="fr-breadcrumb" aria-label="Vous êtes ici :">
+      <div class="fr-collapse fr-collapse--expanded">
+        <ol class="fr-breadcrumb__list">
+          <li><a class="fr-breadcrumb__link" href="#">Tableau de bord</a></li>
+          <li><a class="fr-breadcrumb__link" href="#" id="crumb-list">Organisations</a></li>
+          <li><a class="fr-breadcrumb__link" aria-current="page">Organisation #39399</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- En-tête : même structure que la fiche mission. Le nom de l'organisation est le titre (au lieu de « Organisation #39399 ») -->
+    <div id="head-sentinel" aria-hidden="true"></div>
+    <div class="page-head" id="page-head">
+      <div class="page-head__title">
+        <h1>Codeconut</h1>
+        <div class="page-head__meta">
+          <span id="head-badges"></span>
+          <span class="page-head__id">Organisation #39399</span>
+          <a class="page-head__link" href="#" id="head-public">Voir l’organisation</a>
+        </div>
+      </div>
+      <div class="page-head__actions">
+        <span class="page-head__quick" id="head-quick"></span>
+        <a class="btn btn--primary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
+        <button type="button" class="btn btn--tertiary btn--icon" id="btn-more" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+        <ul class="menu" id="more-menu" role="menu" hidden></ul>
+      </div>
+    </div>
+
+    <!-- Bloc d'action : remplace le menu déroulant de statut (SelectOrganisationState) pour les cas courants -->
+    <section class="action" id="action" aria-labelledby="action-title" hidden></section>
+
+    <!-- Onglets en pleine largeur (avant : onglets Informations / Responsables / Historique dans la colonne de droite) -->
+    <div class="tabs tabs--page" role="tablist" aria-label="Fiche organisation">
+      <button type="button" class="tab" role="tab" id="tab-orga" aria-controls="panel-orga" aria-selected="true">
+        Organisation</button>
+      <button type="button" class="tab" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1">
+        Notes <span class="tab__count" id="notes-count">2</span></button>
+      <button type="button" class="tab" role="tab" id="tab-resp" aria-controls="panel-resp" aria-selected="false" tabindex="-1">
+        Responsables <span class="tab__count">2</span></button>
+      <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
+        Historique</button>
+      <button type="button" class="tab" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="false" tabindex="-1">
+        Diffusion</button>
+    </div>
+
+    <!-- ===== Onglet Organisation : contenu 2/3 + encadrés 1/3 ===== -->
+    <div class="panel-wrap" id="panel-orga" role="tabpanel" aria-labelledby="tab-orga">
+      <div class="grid grid--mission">
+        <div class="col">
+          <!-- section/organisation/BoxPresentation.vue, sans le logo ni le nom (passés dans la colonne et l'en-tête) -->
+          <section class="box pres" aria-label="Présentation de l’organisation">
+            <p class="pres__intro"><span class="strong">Association</span> inscrite le <span class="strong">12 mars 2021</span></p>
+            <div class="pres__groups">
+              <div><div class="sep"><h3>Causes défendues</h3></div><ul class="tags"><li><span class="tag">Solidarité et insertion</span></li><li><span class="tag">Santé pour tous</span></li></ul></div>
+              <div><div class="sep"><h3>Publics aidés</h3></div><ul class="tags"><li><span class="tag">Personnes en situation de précarité</span></li><li><span class="tag">Personnes âgées</span></li></ul></div>
+              <div><div class="sep"><h3>En savoir plus</h3></div>
+                <ul class="social">
+                  <li><a href="#" title="Site web de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.364 15.536L16.95 14.12l1.414-1.414a5 5 0 1 0-7.071-7.071L9.879 7.05 8.464 5.636 9.88 4.222a7 7 0 0 1 9.9 9.9l-1.415 1.414zm-2.828 2.828l-1.415 1.414a7 7 0 0 1-9.9-9.9l1.415-1.414L7.05 9.88l-1.414 1.414a5 5 0 1 0 7.071 7.071l1.414-1.414 1.415 1.414zm-.708-10.607l1.415 1.415-7.071 7.07-1.415-1.414 7.071-7.07z"/></svg><span class="sr-only">Site web de l’organisation</span></a></li>
+                  <li><a href="#" title="Page Facebook de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z"/></svg><span class="sr-only">Page Facebook de l’organisation</span></a></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- section/organisation/BoxInformations.vue : remonté dans l'onglet principal (SIRET, RNA… servent à la modération) -->
+          <section class="box details" aria-labelledby="h-infos"><div><h2 id="h-infos">Informations</h2><div id="infos-box"></div></div></section>
+
+          <section class="box box--flush" aria-labelledby="place-title">
+            <div class="map" aria-hidden="true">
+              <span class="map__label">Maps</span>
+              <svg class="ri" viewBox="0 0 24 24"><path d="M18.364 17.364L12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+            </div>
+            <div class="place">
+              <h2 id="place-title">Siège de l’organisation</h2>
+              <p><span aria-hidden="true">📍</span> 12 Rue des Merciers 17000 La Rochelle</p>
+            </div>
+          </section>
+
+          <!-- section/organisation/BoxDetails.vue -->
+          <section class="box details">
+            <div>
+              <h2>Présentation de l’organisation</h2>
+              <div class="formatted">
+                <p>Codeconut accompagne les habitants de La Rochelle éloignés du numérique : aide aux démarches en ligne, ateliers d’initiation, prêt de matériel reconditionné.</p>
+                <p>Nos bénévoles interviennent dans deux lieux d’accueil et à domicile pour les personnes qui ne peuvent pas se déplacer. Nous accueillons aussi des étudiants en <span class="flag" id="flag-stage">stage</span> chaque été.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="aside" id="aside" aria-label="Informations sur l’organisation"></aside>
+      </div>
+    </div>
+
+    <!-- ===== Onglet Notes (référent et admin) ===== -->
+    <div class="panel-wrap" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <section class="notes-tab" aria-labelledby="notes-title">
+        <div class="notes__head">
+          <h2 id="notes-title">Notes internes</h2>
+          <button type="button" class="btn btn--tertiary">Ajouter une note</button>
+        </div>
+        <p class="muted" style="margin-top:0">Visibles par les référents et les admins seulement, jamais par l’organisation.</p>
+        <div id="notes-list"></div>
+      </section>
+    </div>
+
+    <!-- ===== Onglet Responsables (organisation/PanelResponsables.vue + PanelInvitations) ===== -->
+    <div class="panel-wrap" id="panel-resp" role="tabpanel" aria-labelledby="tab-resp" hidden>
+      <div class="history-tab" id="resp"></div>
+    </div>
+
+    <!-- ===== Onglet Historique (HistoryStateChanges + History) ===== -->
+    <div class="panel-wrap" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="history-tab">
+        <section aria-labelledby="h-states">
+          <div class="h-box"><h2 class="h-section__title" id="h-states">Évolution des statuts</h2><ol class="h-list h-list--states" id="states"></ol></div>
+        </section>
+        <section aria-labelledby="h-logs">
+          <div class="h-box h-box--logs"><h2 class="h-section__title h-section__title--pad" id="h-logs">Modifications</h2><ol class="h-list" id="logs"></ol></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== Onglet Diffusion : BoxOrganisationPublishersSummary (organisation validée seulement) ===== -->
+    <div class="panel-wrap" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos" hidden>
+      <div class="history-tab" id="infos"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Modale générique (BaseAlertDialog) : Valider, Refuser, Publier, Changer le statut -->
+<div class="modal" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+  <div class="modal__box">
+    <div class="modal__scroll">
+      <div class="modal__close-row">
+        <button type="button" class="modal__close" data-close>Fermer <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
+      </div>
+      <h2 class="modal__title" id="dialog-title" tabindex="-1"></h2>
+      <div id="dialog-body" class="dialog-body"></div>
+      <div class="action__btns" style="justify-content:flex-end">
+        <button type="button" class="btn btn--secondary" data-close>Annuler</button>
+        <button type="button" class="btn btn--primary" id="dialog-confirm"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-title" hidden>
+  <div class="modal__box">
+    <div class="modal__scroll">
+      <div class="modal__close-row">
+        <button type="button" class="modal__close" id="compare-close">Fermer <svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
+      </div>
+      <h2 class="modal__title" id="compare-title" tabindex="-1"></h2>
+      <p class="modal__meta" id="compare-meta"></p>
+      <div class="segmented" role="group" aria-label="Affichage">
+        <button type="button" data-view="diff" aria-pressed="true">Modifications</button>
+        <button type="button" data-view="avant" aria-pressed="false">Avant</button>
+        <button type="button" data-view="apres" aria-pressed="false">Après</button>
+      </div>
+      <div class="compare" id="compare-body"></div>
+    </div>
+  </div>
+</div>
+<!-- Pied de page : fr-footer DSFR, repris de modele-mission-organisations.html
+     (la grille de liens du haut — activités, villes, organisations — n'est pas reproduite). -->
+<footer class="fr-footer" role="contentinfo" id="pied-de-page" tabindex="-1">
+  <div class="fr-container">
+    <div class="fr-footer__body">
+      <div class="fr-footer__brand fr-enlarge-link">
+        <a href="homepage.html" title="Accueil - JeVeuxAider.gouv.fr"><p class="fr-logo">République<br>Française</p></a>
+      </div>
+      <div class="fr-footer__content">
+        <p class="fr-footer__content-desc">Trouvez une mission d'intérêt général auprès d'un organisme public ou associatif et faites vivre les valeurs de la République.</p>
+        <ul class="fr-footer__content-list">
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="legifrance.gouv.fr - nouvelle fenêtre" href="https://legifrance.gouv.fr">legifrance.gouv.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="gouvernement.fr - nouvelle fenêtre" href="https://gouvernement.fr">gouvernement.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="service-public.fr - nouvelle fenêtre" href="https://service-public.fr">service-public.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" target="_blank" rel="noopener" title="data.gouv.fr - nouvelle fenêtre" href="https://www.data.gouv.fr">data.gouv.fr</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fr-footer__bottom">
+      <ul class="fr-footer__bottom-list">
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Accessibilité : totalement conforme</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Données personnelles</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Mentions légales</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">CGU</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Plan du site</a></li>
+        <li class="fr-footer__bottom-item"><button type="button" class="fr-footer__bottom-link">Gestion des cookies</button></li>
+      </ul>
+      <div class="fr-footer__bottom-copy">
+        <p>Sauf mention contraire, tous les textes de ce site sont sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener" title="licence etalab-2.0 - nouvelle fenêtre">licence etalab-2.0</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+/* ==========================================================================
+   FICHE ORGANISATION PAR RÔLE — même structure que fiche-mission-admin.html :
+   nom en titre, bloc d'action, onglets en pleine largeur, colonne d'encadrés.
+   Source : pages/admin/organisations/[id]/index.vue (lecture seule).
+   ========================================================================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICON = {
+  chevron: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg>',
+  right: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.172 12l-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/></svg>',
+  arrow: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"/></svg>',
+  warning: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.866 3l9.526 16.5a1 1 0 0 1-.866 1.5H2.474a1 1 0 0 1-.866-1.5L11.134 3a1 1 0 0 1 1.732 0zM11 16v2h2v-2h-2zm0-7v5h2V9h-2z"/></svg>',
+  success: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-.997-6l7.07-7.071-1.414-1.414-5.656 5.657-2.829-2.829-1.414 1.414L11.003 16z"/></svg>',
+  error: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-11.414L9.172 7.757 7.757 9.172 10.586 12l-2.829 2.828 1.415 1.415L12 13.414l2.828 2.829 1.415-1.415L13.414 12l2.829-2.828-1.415-1.415L12 10.586z"/></svg>',
+  info: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/></svg>',
+  dots: '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+};
+const LOGO = '<svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg>';
+
+/* ---------- Rôles ---------- */
+const ROLES = {
+  referent:    { label: "Référent", me: ["Cl", "Claire", "Référente · Charente-Maritime"], seesNotes: true,
+                 nav: ["Tableau de bord", "Organisations", "Missions", "Participations", "Utilisateurs", "Support"] },
+  admin:       { label: "Modérateur", me: ["Ni", "Nicolas", "Modérateur"], seesNotes: true,
+                 nav: ["Tableau de bord", "Organisations", "Missions", "Participations", "Utilisateurs", "Administration", "Support"] },
+  responsable: { label: "Responsable", me: ["Nv", "Nicolas V.", "Codeconut"], seesNotes: false,
+                 nav: ["Tableau de bord", "Missions", "Participations", "Mon organisation", "Support"] },
+};
+
+/* ---------- Statuts : plugins/labels.ts, structure_workflow_states. « to » = statuts accessibles ---------- */
+const STATES = {
+  "En attente de validation": { tone: "warning", to: { admin: ["En cours de traitement", "Validée", "Refusée"], referent: ["En cours de traitement", "Validée", "Refusée"] } },
+  "En cours de traitement":   { tone: "warning", to: { admin: ["Validée", "Refusée"], referent: ["Validée", "Refusée"] } },
+  "Validée":                  { tone: "success", to: { admin: ["En cours de traitement", "Refusée"], referent: ["En cours de traitement", "Refusée"] } },
+  "Refusée":                  { tone: "error",   to: { admin: ["En cours de traitement"] } },
+  "Désinscrite":              { tone: "error",   to: {} },
+};
+
+const S = { role: "referent", state: "En attente de validation", sent: [] };
+const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
+  text: "Bonjour, le numéro RNA indiqué correspond à une autre association de La Rochelle. Pouvez-vous vérifier le numéro et nous envoyer vos statuts ?" };
+const mod = () => S.role !== "responsable";
+const validated = () => S.state === "Validée";
+const pending = () => ["En attente de validation", "En cours de traitement"].includes(S.state);
+
+function badge(state) {
+  const t = STATES[state].tone;
+  return `<span class="badge badge--${t}">${ICON[t]}${esc(state)}</span>`;
+}
+
+/* ---------- Bloc d'action ---------- */
+const BTN = {
+  validate: '<button type="button" class="btn btn--primary" data-do="validate">Valider l’organisation</button>',
+  message: '<button type="button" class="btn btn--secondary" data-do="message">Envoyer un message au responsable</button>',
+  remind: '<button type="button" class="btn btn--secondary" data-do="remind">Relancer le responsable</button>',
+  refuse: '<button type="button" class="btn btn--danger" data-do="refuse">Refuser l’organisation</button>',
+};
+function actionBlock() {
+  if (mod() && S.state === "En attente de validation") return {
+    title: "Cette organisation attend votre validation",
+    text: "Vérifiez les informations ci-dessous. Si une information est incohérente ou manque, écrivez au responsable : l’organisation passera en cours de traitement.",
+    btns: BTN.validate + BTN.message + BTN.refuse };
+  if (mod() && S.state === "En cours de traitement") return {
+    title: "En attente de la réponse du responsable",
+    text: `Demande envoyée par ${lastRequest().who} ${lastRequest().since}. Dès que le responsable répondra, l’organisation reviendra en attente de validation et vous serez prévenu.`,
+    note: true, btns: BTN.validate + BTN.remind + BTN.refuse };
+  if (!mod() && pending()) return {
+    title: "Votre organisation est en cours de validation",
+    text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
+  return null;
+}
+
+/* ---------- Encadrés de la colonne de droite (même composant que la fiche mission) ---------- */
+function asideBox(title, body, link, after = "") {
+  return `<section><div class="flat">` + (title ? `<div class="aside-box__head"><h3>${title}</h3>${link ? `<a href="#">${link}${ICON.right}</a>` : ""}</div>` : "") +
+    `${body}</div>${after}</section>`;
+}
+const kpi = (n, label, sub, cls = "") => `<div class="kpi${cls}"><span class="kpi__n">${n}</span><span><span class="strong">${label}</span>${sub ? `<br><span class="mention">${sub}</span>` : ""}</span></div>`;
+function renderAside() {
+  const out = [];
+  /* section/organisation/BoxAideModeration.vue + DisclosureWarningWords.vue (mot aussi surligné dans le texte, comme sur la fiche mission) */
+  if (mod() && pending()) out.push(asideBox(null,
+    `<div class="moder__head"><span class="moder__ico" aria-hidden="true">🧞‍♂️</span><div><p class="moder__t">On peut vous aider à modérer ?</p>` +
+    `<p class="moder__s">Vérifiez les alertes remontées par l’outil <span aria-hidden="true">🔍</span></p></div></div>` +
+    `<div class="risk"><p class="risk__t">${ICON.warning}Le contenu présente un risque</p>` +
+    `<p class="risk__x">… aussi des étudiants en <mark class="flag flag--on">stage</mark> chaque été …</p>` +
+    `<a class="risk__link" href="#flag-stage">Voir dans la présentation</a></div>`));
+  /* organisation/PanelStatistics.vue (« Votre activité en chiffres ») : encadré de chiffres, comme « Places et participations » */
+  if (validated()) out.push(asideBox("Missions et participations",
+    kpi(12, "missions en ligne", "sur 18 missions") +
+    kpi(24, "bénévoles recherchés", "+6 places à venir") +
+    kpi(86, "participations validées", "sur 120 participations") +
+    kpi("78 %", "taux de remplissage") +
+    `<p class="box-links"><a class="box-link" href="#">Voir les missions${ICON.right}</a><a class="box-link" href="#">Voir les participations${ICON.right}</a></p>`));
+  /* Logo : sorti de BoxPresentation, comme le visuel de la mission */
+  out.push(asideBox("Logo", `<div class="visual-row"><span class="org__logo org__logo--lg">${LOGO}</span><p class="mention">Affiché sur la page publique et les cartes des missions</p></div>`,
+    S.state === "Désinscrite" ? "" : "Modifier"));
+  /* section/organisation/BoxScore.vue (« Votre visibilité ») : la jauge devient un chiffre, le détail reste dans sa modale */
+  /* Responsable : la jauge de BoxScore.vue (GaugeChart), qui le motive à améliorer son score. Référent, admin : un simple chiffre. */
+  const gauge = `<div class="gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="gauge__bg" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>` +
+    `<path class="gauge__val" d="M16 100a84 84 0 0 1 168 0" pathLength="100" stroke-dasharray="72 100"/></svg>` +
+    `<p class="gauge__n">72<span> / 100</span></p><p class="gauge__l">Engagement et réactivité</p></div>`;
+  if (validated()) out.push(asideBox("Score d’engagement",
+    mod() ? kpi(72, "sur 100", "engagement et réactivité") : gauge,
+    "Voir le détail"));
+  /* section/organisation/BoxReseau.vue */
+  out.push(asideBox("Réseau", `<p class="strong">Réseau des épiceries solidaires</p>`, mod() ? "Consulter" : ""));
+  /* section/BoxReferents.vue (admin) */
+  if (S.role === "admin") out.push(asideBox("Référents du département",
+    `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span><span class="strong">Claire Robin</span><br><span class="mention">Charente-Maritime (17)</span></span></div>`, "Consulter"));
+  $("aside").innerHTML = out.join("");
+
+  /* BoxInformations.vue, dans l'onglet principal */
+  $("infos-box").innerHTML =
+    `<dl class="dl dl--main"><dt>Adresse</dt><dd>La Rochelle - 17000</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd>` +
+    `<dt>SIRET</dt><dd>812 345 678 00019</dd><dt>RNA</dt><dd>W173004512</dd>` +
+    `<dt>Statut juridique</dt><dd>Association</dd><dt>Agréments</dt><dd>Jeunesse et éducation populaire</dd>` +
+    `<dt>Créée le</dt><dd>12 mars 2021 à 14:05</dd><dt>Modifiée le</dt><dd>4 décembre 2026 à 11:52</dd>` +
+    (mod() ? `<dt>Taux de complétion</dt><dd>85 %</dd><dt>Champs manquants</dt><dd>Réseaux sociaux, Téléphone</dd>` : "") + `</dl>`;
+  /* Onglet « Diffusion » : BoxOrganisationPublishersSummary.vue, seulement une fois l'organisation validée */
+  $("tab-infos").hidden = !validated();
+  if (!validated() && $("tab-infos").getAttribute("aria-selected") === "true") selectTab($("tab-orga"), false);
+  $("infos").innerHTML = `<section aria-labelledby="h-diff"><div class="h-box"><h2 class="h-section__title" id="h-diff">Diffusion des missions</h2>` +
+      `<p class="infos__p">L’<strong>API Engagement</strong> diffuse les missions de l’organisation sur des plateformes partenaires.</p>` +
+      kpi(8, "plateformes actives", "sur 10 disponibles") + kpi("1 254", "redirections vers ses missions") +
+      `<p class="box-links"><a class="box-link" href="#">Gérer les diffusions${ICON.right}</a></p></div></section>`;
+}
+
+/* ---------- Onglet Responsables (organisation/ResponsableListItem.vue, PanelInvitations) ---------- */
+const RESP = [
+  { ini: "NV", name: "Nicolas Vaissaud", email: "nicolas.v@codeconut.fr", role: "Président", missions: 8 },
+  { ini: "AL", name: "Amandine Leroy", email: "amandine.leroy@codeconut.fr", role: "Coordinatrice des bénévoles", missions: 3 },
+];
+function renderResp() {
+  const canManage = true; /* canManageOrganisation : vrai pour les trois rôles du prototype */
+  const invite = S.role !== "referent" ? '<button type="button" class="btn btn--tertiary">Inviter un responsable</button>' : "";
+  $("resp").innerHTML =
+    `<section aria-labelledby="h-resp"><div class="flat"><div class="notes__head"><h2 class="h-section__title" id="h-resp">${RESP.length} responsables</h2>${invite}</div>` +
+    RESP.map((r, i) => {
+      const menu = canManage ? `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-resp-${i}" aria-label="Actions pour ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false" aria-controls="resp-menu-${i}">${ICON.dots}</button>` +
+        `<ul class="menu menu--sm" id="resp-menu-${i}" role="menu" hidden>` +
+        ["Voir ses missions", "Modifier le rôle"].map((x) => `<li role="none"><button type="button" role="menuitem" data-do="">${x}</button></li>`).join("") +
+        `<li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
+        `<li role="none"><button type="button" role="menuitem" data-do="">Retirer ce responsable</button></li>` +
+        (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
+        "</ul></div>" : "";
+      return `<div class="person resp"><span class="avatar" aria-hidden="true">${r.ini}</span><span class="person__txt"><span class="strong">${esc(r.name)}</span><br><span class="mention">${esc(r.email)}</span></span>` +
+        `<dl class="resp__dl"><dt>Rôle</dt><dd>${esc(r.role)}</dd><dt>Missions</dt><dd>${r.missions}</dd></dl>${menu}</div>`;
+    }).join("") + `</div></section>` +
+    `<section aria-labelledby="h-inv"><div class="flat"><h2 class="h-section__title" id="h-inv">1 invitation en attente</h2>` +
+    `<div class="person"><span class="avatar avatar--ghost" aria-hidden="true">JM</span><span class="person__txt"><span class="strong">julie.martin@codeconut.fr</span><br><span class="mention">Invitée le 3 décembre 2026</span></span></div></div></section>`;
+}
+
+/* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
+function otherStates() {
+  const inBlock = mod() && pending() ? ["En cours de traitement", "Validée", "Refusée"] : [];
+  return (STATES[S.state].to[S.role] || []).filter((x) => !inBlock.includes(x));
+}
+
+/* ---------- Menu « … » (section/organisation/Actions.vue + changement de statut) ---------- */
+function moreItems() {
+  const r = S.role, items = [];
+  const to = otherStates();
+  if (to.length) items.push(["status", "Changer le statut"], "hr");
+  items.push(["", "Voir les missions"], ["", "Voir les participations"]);
+  if (r !== "referent") items.push(["", "Inviter un responsable"]);
+  if (r === "admin") items.push(["", "Ajouter un responsable"]);
+  items.push(["", "Gérer les diffusions"]);
+  if (r === "admin") items.push(["", "Synchroniser recherche"], ["", "Supprimer"]);
+  return items.map((i) => i === "hr" ? '<li role="none"><hr></li>' :
+    `<li role="none"><button type="button" role="menuitem" data-do="${i[0]}">${esc(i[1])}</button></li>`).join("");
+}
+
+/* ---------- Notes ---------- */
+const NOTES = [
+  { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:14", text: "Appelé le président : l’association existe depuis 2019, l’ancien RNA a été remplacé lors d’un changement de siège." },
+  { who: "Nicolas", ini: "Ni", when: "04/12/2026 - 15:02", text: "Même adresse qu’une organisation désinscrite en 2024, à vérifier." },
+];
+const exchange = () => S.state === "En cours de traitement";
+function allNotes() { return [...S.sent, ...(exchange() && !S.sent.some((n) => n.msg) ? [REQUEST] : []), ...NOTES]; }
+function lastRequest() { const n = S.sent.find((x) => x.msg); return n ? { who: n.who, since: "aujourd’hui" } : { who: REQUEST.who, since: `le ${REQUEST.date} (${REQUEST.ago})` }; }
+function lastNote() {
+  const n = allNotes()[0], count = allNotes().length;
+  if (!n) return "";
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}${n.msg ? " · Message envoyé au responsable" : ""}</p>` +
+    `<p class="action__note-body">${esc(n.text)}</p>` +
+    (count > 1 ? `<button type="button" class="link-btn" data-do="notes">Voir les ${count} notes</button>` : "") + "</div>";
+}
+function renderNotes() {
+  const notes = allNotes();
+  $("notes-count").textContent = notes.length;
+  $("tab-notes").setAttribute("aria-label", `Notes, ${notes.length} note${notes.length > 1 ? "s" : ""}`);
+  $("notes-list").innerHTML = notes.map((n) =>
+    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div>${n.msg ? '<p class="note__kind">Message envoyé au responsable</p>' : ""}<p class="note__body">${esc(n.text)}</p></article>`).join("");
+}
+
+/* ---------- Historique ---------- */
+function statesHistory() {
+  const paths = {
+    "En attente de validation": ["En attente de validation"],
+    "En cours de traitement": ["En attente de validation", "En cours de traitement"],
+    "Validée": ["En attente de validation", "En cours de traitement", "Validée"],
+    "Refusée": ["En attente de validation", "En cours de traitement", "Refusée"],
+    "Désinscrite": ["En attente de validation", "En cours de traitement", "Validée", "Désinscrite"],
+  };
+  const path = paths[S.state];
+  const when = ["12/03/2021 à 14:05", "05/12/2026 à 09:10", "05/12/2026 à 16:32", "02/01/2027 à 10:00"];
+  return path.map((s, i) => ({ state: s, who: i === 0 || s === "Désinscrite" ? "Nicolas Vaissaud" : "Claire Robin", when: when[i], current: i === path.length - 1 })).reverse();
+}
+const LOGS = [
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:52", fields: [
+    { name: "RNA", type: "change", before: "W173001187", after: "W173004512" } ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:50", fields: [
+    { name: "Causes défendues", type: "tags", values: [{ v: "Solidarité et insertion" }, { v: "Santé pour tous", s: "add" }, { v: "Éducation pour tous", s: "del" }] } ]},
+  { who: "Nicolas Vaissaud", when: "04/12/2026 à 11:47", fields: [
+    { name: "Présentation", type: "text",
+      excerpt: "… aide aux démarches en ligne, ateliers d’initiation, <ins>prêt de matériel reconditionné</ins>.",
+      lines: [
+        { v: "Codeconut accompagne les habitants de La Rochelle éloignés du numérique : aide aux démarches en ligne, ateliers d’initiation." , s: "del" },
+        { v: "Codeconut accompagne les habitants de La Rochelle éloignés du numérique : aide aux démarches en ligne, ateliers d’initiation, prêt de matériel reconditionné.", s: "add" },
+        { v: "Nos bénévoles interviennent dans deux lieux d’accueil et à domicile." },
+      ] } ]},
+];
+const SR = { add: "ajouté : ", del: "retiré : " };
+const TEXT_FIELDS = [];
+function renderValue(f) {
+  if (f.type === "tags") return '<ul class="diff-tags">' + f.values.map((x) =>
+    `<li class="diff-tag${x.s ? " diff-tag--" + x.s : ""}">${x.s ? `<span class="sr-only">${SR[x.s]}</span>` : ""}${x.s === "add" ? "+ " : ""}${esc(x.v)}</li>`).join("") + "</ul>";
+  if (f.type === "change") return '<p class="diff-change">' +
+    (f.before ? `<del><span class="sr-only">avant : </span>${esc(f.before)}</del>${ICON.arrow}` : "") +
+    `<ins><span class="sr-only">après : </span>${esc(f.after)}</ins></p>`;
+  TEXT_FIELDS.push(f);
+  return `<div class="diff-text"><p>${f.excerpt}</p><button type="button" class="diff-text__more" aria-haspopup="dialog" data-text="${TEXT_FIELDS.length - 1}">Voir les modifications</button></div>`;
+}
+function renderHistory() {
+  $("states").innerHTML = statesHistory().map((s) => {
+    const t = STATES[s.state].tone;
+    return `<li><span class="h-dot${s.current ? " h-dot--current" : ""}" aria-hidden="true"></span><div class="h-head"><span class="badge${s.current ? " badge--" + t : ""}">${s.current ? ICON[t] : ""}${esc(s.state)}</span></div>` +
+      `<p class="h-who"><strong>${esc(s.who)}</strong></p><p class="h-when">${esc(s.when)}</p></li>`;
+  }).join("");
+}
+let uid = 0;
+$("logs").innerHTML = LOGS.map((l) => {
+  const id = "log-" + (++uid), n = l.fields.length;
+  return `<li class="log"><button type="button" class="log__toggle" aria-expanded="false" aria-controls="${id}">` +
+    `<span class="log__main"><span class="h-who"><strong>${esc(l.who)}</strong><span class="sr-only"> a modifié ${n} champ${n > 1 ? "s" : ""}</span></span>` +
+    `<span class="h-when">${esc(l.when)}</span><span class="log__summary">${l.fields.map((f) => `<span>${esc(f.name)}</span>`).join("")}</span></span>` +
+    ICON.chevron + `</button><div class="log__body" id="${id}" hidden>` +
+    l.fields.map((f) => `<div class="log__field"><h4>${esc(f.name)}</h4>${renderValue(f)}</div>`).join("") + `</div></li>`;
+}).join("");
+
+/* ---------- Rendu d'ensemble ---------- */
+function render() {
+  const R = ROLES[S.role];
+  $("role-switch").querySelector("span").textContent = R.label;
+  $("role-switch").setAttribute("aria-label", `Changer de rôle, rôle actuel : ${R.label}`);
+  [$("me-initials").textContent, $("me-name").textContent, $("me-role").textContent] = R.me;
+  const current = S.role === "responsable" ? "Mon organisation" : "Organisations";
+  $("main-nav").innerHTML = R.nav.map((n) => `<li class="fr-nav__item"><a class="fr-nav__link" href="#"${n === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
+  $("crumb-list").textContent = S.role === "responsable" ? "Mon organisation" : "Organisations";
+
+  /* Badges : statut + motif de refus (section/organisation/Badges.vue) */
+  $("head-badges").innerHTML = badge(S.state) + (S.state === "Refusée" ? ' <span class="badge">Informations insuffisantes</span>' : "");
+  $("head-public").hidden = !validated();
+
+  const a = actionBlock(), el = $("action");
+  el.hidden = !a;
+  if (a) {
+    el.innerHTML = '<svg class="action__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>' +
+      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.note ? lastNote() : "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
+  }
+  $("head-quick").innerHTML = a && a.btns ? a.btns.replace(/<button[^>]*data-do="(message|remind)"[^>]*>.*?<\/button>/, "") : "";
+
+  const edit = $("btn-edit");
+  edit.className = "btn " + (a && a.btns ? "btn--tertiary" : "btn--primary");
+  edit.style.display = S.state === "Désinscrite" ? "none" : "";
+
+  $("more-menu").innerHTML = moreItems();
+  $("more-menu").hidden = true;
+  $("btn-more").setAttribute("aria-expanded", "false");
+
+  $("tab-notes").hidden = !R.seesNotes;
+  if (!R.seesNotes && $("tab-notes").getAttribute("aria-selected") === "true") selectTab($("tab-orga"), false);
+
+  renderAside();
+  renderResp();
+  const flagOn = mod() && pending();
+  $("flag-stage").classList.toggle("flag--on", flagOn);
+  $("flag-stage").innerHTML = (flagOn ? '<span class="sr-only">Mot à risque : </span>' : "") + "stage";
+  renderNotes();
+  renderHistory();
+  $("demo-role").value = S.role; $("demo-state").value = S.state;
+}
+
+/* ---------- Onglets ---------- */
+const tabs = () => [...document.querySelectorAll('[role="tab"]')].filter((t) => !t.hidden);
+function selectTab(tab, focus = true) {
+  document.querySelectorAll('[role="tab"]').forEach((t) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  if (focus) tab.focus();
+}
+document.querySelectorAll('[role="tab"]').forEach((t) => {
+  t.addEventListener("click", () => selectTab(t));
+  t.addEventListener("keydown", (e) => {
+    const list = tabs(), i = list.indexOf(t);
+    if (e.key === "ArrowRight") selectTab(list[(i + 1) % list.length]);
+    if (e.key === "ArrowLeft") selectTab(list[(i - 1 + list.length) % list.length]);
+  });
+});
+
+/* ---------- Modales ---------- */
+const dialog = $("dialog");
+let opener = null, onConfirm = null;
+function openDialog({ title, body, confirm, danger, run }) {
+  opener = document.activeElement;
+  $("dialog-title").textContent = title;
+  $("dialog-body").innerHTML = body;
+  const c = $("dialog-confirm");
+  c.textContent = confirm;
+  c.className = "btn " + (danger ? "btn--danger" : "btn--primary");
+  onConfirm = run;
+  dialog.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("dialog-title").focus();
+}
+function closeDialog() {
+  dialog.hidden = true;
+  document.body.style.overflow = "";
+  if (opener) opener.focus();
+}
+dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeDialog));
+dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
+$("dialog-confirm").addEventListener("click", () => { const f = onConfirm; closeDialog(); if (f) f(); });
+const setState = (s) => () => { S.state = s; render(); $("action").hidden || $("action-title").focus?.(); };
+
+function sendMessage(remind) {
+  const auto = S.state === "En attente de validation";
+  openDialog({ title: remind ? "Relancer Nicolas Vaissaud" : "Envoyer un message à Nicolas Vaissaud", confirm: "Envoyer le message",
+    run: () => {
+      const text = ($("msg").value || "").trim() || (remind ? "Relance : avez-vous pu regarder ma demande ?" : "(message envoyé depuis le prototype)");
+      if ($("msg-note").checked) {
+        const d = new Date(), pad = (x) => String(x).padStart(2, "0");
+        S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], msg: true, text,
+          when: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${pad(d.getMinutes())}` });
+      }
+      if (auto) setState("En cours de traitement")(); else render();
+    },
+    body: '<p class="modal__meta">Le message arrive dans la messagerie du responsable de l’organisation.' +
+      (auto ? " L’organisation passe en cours de traitement ; dès qu’il répondra, elle reviendra en attente de validation." : "") + '</p>' +
+      '<label class="fr-label" for="msg">Votre message</label><textarea class="fr-input" id="msg" rows="5"></textarea>' +
+      '<div class="fr-checkbox-group"><input type="checkbox" id="msg-note" checked><label class="fr-label" for="msg-note">Ajouter ce message aux notes' +
+      '<span class="fr-hint-text">Les autres référents et modérateurs verront ce qui a été demandé.</span></label></div>' });
+}
+const DO = {
+  validate: () => openDialog({ title: "Valider l’organisation", confirm: "Valider l’organisation", run: setState("Validée"),
+    body: '<p class="modal__meta">L’organisation pourra publier des missions et aura une page publique. Ses responsables reçoivent un e-mail.</p>' }),
+  message: () => sendMessage(false),
+  remind: () => sendMessage(true),
+  notes: () => selectTab($("tab-notes")),
+  refuse: () => openDialog({ title: "Refuser l’organisation", confirm: "Refuser l’organisation", danger: true, run: setState("Refusée"),
+    body: '<p class="modal__meta">Les responsables reçoivent le motif par e-mail.</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Motif du refus</legend>' +
+      ["Informations insuffisantes", "Non conforme à la charte", "Autre"].map((m, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="rr-${i}" name="refus"${i ? "" : " checked"}><label class="fr-label" for="rr-${i}">${m}</label></div></div>`).join("") + "</fieldset>" }),
+  status: () => {
+    const to = otherStates();
+    openDialog({ title: "Changer le statut", confirm: "Changer le statut",
+      run: () => { const c = document.querySelector('input[name="new-state"]:checked'); if (c) setState(c.value)(); },
+      body: `<p class="modal__meta">Statut actuel : ${esc(S.state)}</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Nouveau statut</legend>` +
+        to.map((s, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="ns-${i}" name="new-state" value="${esc(s)}"${i ? "" : " checked"}><label class="fr-label" for="ns-${i}">${esc(s)}</label></div></div>`).join("") +
+        "</fieldset>" });
+  },
+};
+
+function closeMenus() {
+  document.querySelectorAll('[aria-haspopup="menu"]').forEach((t) => { t.setAttribute("aria-expanded", "false"); const m = $(t.getAttribute("aria-controls")); if (m) m.hidden = true; });
+}
+document.addEventListener("click", (e) => {
+  const d = e.target.closest("[data-do]");
+  if (d && DO[d.dataset.do]) { e.preventDefault(); closeMenus(); DO[d.dataset.do](); return; }
+  const trig = e.target.closest('[aria-haspopup="menu"]');
+  if (trig) {
+    const m = $(trig.getAttribute("aria-controls")), open = m.hidden;
+    closeMenus(); m.hidden = !open; trig.setAttribute("aria-expanded", open);
+    if (open) m.querySelector("button")?.focus();
+    return;
+  }
+  if (!e.target.closest(".menu")) closeMenus();
+  else if (e.target.closest('.menu [role="menuitem"]')) closeMenus();
+  const t = e.target.closest(".log__toggle");
+  if (t) {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", open);
+    $(t.getAttribute("aria-controls")).hidden = !open;
+    return;
+  }
+  const m = e.target.closest(".diff-text__more");
+  if (m) openCompare(m);
+});
+
+const cmodal = $("compare-modal");
+let compareField = null, compareOpener = null;
+function renderCompare(view) {
+  const lines = compareField.lines.filter((l) => view === "avant" ? l.s !== "add" : view === "apres" ? l.s !== "del" : true);
+  $("compare-body").innerHTML = lines.map((l) => {
+    const on = view === "diff" && l.s;
+    return `<p${on ? ` class="is-${l.s}"` : ""}>${on ? `<span class="sr-only">${SR[l.s]}</span>` : ""}${esc(l.v)}</p>`;
+  }).join("");
+  cmodal.querySelectorAll(".segmented button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view));
+}
+function openCompare(btn) {
+  compareField = TEXT_FIELDS[+btn.dataset.text];
+  const log = LOGS.find((l) => l.fields.includes(compareField));
+  compareOpener = btn;
+  $("compare-title").textContent = compareField.name;
+  $("compare-meta").textContent = `Modifié par ${log.who} le ${log.when}`;
+  renderCompare("diff");
+  cmodal.hidden = false; document.body.style.overflow = "hidden"; $("compare-title").focus();
+}
+function closeCompare() { cmodal.hidden = true; document.body.style.overflow = ""; compareOpener?.focus(); }
+cmodal.querySelectorAll(".segmented button").forEach((b) => b.addEventListener("click", () => renderCompare(b.dataset.view)));
+$("compare-close").addEventListener("click", closeCompare);
+cmodal.addEventListener("click", (e) => { if (e.target === cmodal) closeCompare(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!cmodal.hidden) closeCompare();
+  else if (!dialog.hidden) closeDialog();
+  else { const t = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if (t) { closeMenus(); t.focus(); } }
+});
+
+/* Contrôles du prototype (et ?role=…&state=… dans l'URL) */
+const qs = new URLSearchParams(location.search);
+if (ROLES[qs.get("role")]) S.role = qs.get("role");
+if (STATES[qs.get("state")]) S.state = qs.get("state");
+$("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); });
+$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; render(); });
+
+/* En-tête épinglé : même logique que la fiche mission (repère fixe + compensation de hauteur) */
+const head = $("page-head"), sentinel = $("head-sentinel");
+function pin() {
+  const pinned = sentinel.getBoundingClientRect().top < 0;
+  if (pinned === head.classList.contains("is-pinned")) return;
+  if (pinned) {
+    const full = head.offsetHeight;
+    head.classList.add("is-pinned");
+    head.style.marginBottom = `${32 + full - head.offsetHeight}px`;
+  } else {
+    head.classList.remove("is-pinned");
+    head.style.marginBottom = "";
+  }
+}
+window.addEventListener("scroll", pin, { passive: true });
+window.addEventListener("resize", () => { head.classList.remove("is-pinned"); head.style.marginBottom = ""; pin(); });
+render(); pin();
+</script>
+</body>
+</html>

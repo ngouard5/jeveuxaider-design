@@ -98,12 +98,22 @@
   .page-head.is-pinned::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--background-default-grey);box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
   .page-head.is-pinned{align-items:center}
   .page-head.is-pinned .page-head__title{display:flex;align-items:center;gap:12px}
-  .page-head.is-pinned h1{font-size:24px;line-height:32px;flex:none}
+  .page-head.is-pinned h1{flex:0 1 auto;min-width:0;font-size:20px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-head.is-pinned .page-head__id{display:none}
+  /* Épinglé : titre tronqué qui prend la place restante ; badges, lien et boutons sur une ligne */
+  .page-head.is-pinned .page-head__title{flex:1 1 auto;min-width:0}
+  .page-head.is-pinned .page-head__meta{flex:none}
+  .page-head.is-pinned #head-badges{display:inline-flex;gap:8px;white-space:nowrap}
+  .page-head.is-pinned .page-head__link{white-space:nowrap}
+  .page-head.is-pinned .page-head__actions{flex:none;flex-wrap:nowrap}
   .page-head.is-pinned .page-head__meta{margin-top:0;flex-wrap:nowrap}
   @media (max-width:1279px){.page-head.is-pinned #head-badges{display:none}}
   .page-head__quick{display:contents}
   .page-head:not(.is-pinned) .page-head__quick{display:none}
-  .page-head h1{margin:0;font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey)}
+  /* Le titre de la page est le titre de la mission (version D) ; le numéro passe dans la ligne des badges */
+  .page-head h1{margin:0;max-width:900px;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  .page-head__title{min-width:0}
+  .page-head__id{font-size:12px;line-height:20px;color:var(--text-mention-grey)}
   .page-head h1 span{font-weight:400;color:var(--text-mention-grey)}
   .page-head__meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:8px}
   .page-head__link{font-size:12px;line-height:20px;color:var(--text-title-grey)}
@@ -126,7 +136,7 @@
   .btn--sm{min-height:32px;padding:4px 12px;font-size:14px;line-height:24px}
   .btn--primary{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
   .btn--primary:hover{background:var(--background-action-high-blue-france-hover)}
-  .btn--tertiary{background:var(--background-default-grey);color:var(--text-title-grey);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
+  .btn--tertiary{background:var(--background-default-grey);color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-default-grey)}
   .btn--tertiary:hover{background:var(--background-default-grey-hover)}
   .btn--secondary{background:transparent;color:var(--text-action-high-blue-france);box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france)}
   .btn--secondary:hover{background:var(--background-default-grey-hover)}
@@ -160,7 +170,7 @@
   .pres__by{margin:24px 0 0;color:var(--text-mention-grey)}
   .pres__by span{color:var(--text-title-grey)}
   .pres__by strong{color:var(--text-action-high-blue-france)}
-  .pres__groups{margin-top:32px;display:flex;flex-direction:column;gap:24px}
+  .pres__groups{margin-top:0;display:flex;flex-direction:column;gap:24px}
   /* DsfrSeparator lines="right" */
   .sep{display:flex;align-items:center;gap:16px;margin-bottom:16px}
   .sep::after{content:"";flex:1;border-top:1px solid var(--border-default-grey)}
@@ -216,7 +226,10 @@
      HISTORIQUE — zone d'itération. Tout le rendu vient des données
      STATES / LOGS en bas de page : changer ici le style, là-bas le contenu.
      ========================================================================== */
-  .h-section__title{margin:0 0 8px;padding:0 8px;font-size:14px;line-height:24px;font-weight:600;text-transform:uppercase;color:var(--text-mention-grey)}
+  /* Titre dans le cadre, comme les encadrés de la colonne de droite */
+  .h-section__title{margin:0 0 16px;padding:0;font-size:22px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .h-section__title--pad{margin:0;padding:16px 16px 8px}
+  @media (min-width:1024px){.h-section__title--pad{padding:24px 24px 8px}}
   /* BaseBox variant flat, padding xs (bordure, p-4 lg:p-6) */
   .h-box{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:16px}
   @media (min-width:1024px){.h-box{padding:24px}}
@@ -308,6 +321,7 @@
   .modal__title{margin:16px 0 0;font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
   .modal__title:focus{outline:none}
   .modal__meta{margin:4px 0 24px;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .dialog-quote{margin:0 0 16px;padding:16px;border-left:4px solid var(--border-default-grey);background:var(--background-alt-grey);font-size:16px;line-height:24px;color:var(--text-default-grey)}
 
   /* Sélecteur de vue (capture) : contrôle segmenté. Le fr-segmented du DSFR
      n'est pas dans notre bundle : reproduit à la main, bordure grise, vue
@@ -376,6 +390,15 @@
   .action h2{margin:0;font-size:18px;line-height:28px;font-weight:700;color:inherit}
   .action p{margin:4px 0 0;font-size:16px;line-height:24px;color:inherit}
   .action__btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  /* Dernière note dans le bloc d'action : ce qu'on a demandé au responsable, pour qui reprend la modération */
+  .action__note{margin-top:16px;padding:16px;background:var(--background-default-grey);border:1px solid var(--border-default-grey)}
+  .action p.action__note-head{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  .action p.action__note-body{margin:4px 0 0;font-size:14px;line-height:24px;font-style:italic;color:var(--text-default-grey)}
+  .link-btn{all:unset;cursor:pointer;margin-top:8px;display:inline-block;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:underline;text-underline-offset:3px}
+  .link-btn:focus-visible{outline:2px solid #0a76f6;outline-offset:2px}
+  .note__kind{margin:12px 0 0;font-size:12px;line-height:20px;font-weight:700;color:var(--text-mention-grey);text-transform:uppercase}
+  .note__kind + .note__body{margin-top:4px}
+  .modal .fr-checkbox-group{margin-top:16px}
   .btn--danger{background:transparent;color:var(--text-default-error);box-shadow:inset 0 0 0 1px var(--border-plain-error)}
   .btn--danger:hover{background:var(--background-default-grey-hover)}
 
@@ -390,8 +413,10 @@
   .grid--mission{grid-template-columns:minmax(0,1fr)}
   @media (min-width:1024px){.grid--mission{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}}
   .aside{display:flex;flex-direction:column;gap:32px;min-width:0}
-  .aside-box__head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 8px;margin-bottom:8px;font-size:14px;line-height:24px}
-  .aside-box__head h3{margin:0;font-size:14px;line-height:24px;font-weight:600;text-transform:uppercase;color:var(--text-mention-grey)}
+  .aside{gap:24px !important}
+  .aside-box__head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;line-height:24px}
+  /* Même style que les titres du contenu (« Présentation de la mission » : .details h2) */
+  .aside-box__head h3{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
   .aside-box__head a{display:inline-flex;align-items:center;gap:2px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;font-weight:500}
   .aside-box__head a:hover{text-decoration:underline}
   .aside-box__head a svg{width:16px;height:16px}
@@ -406,21 +431,20 @@
   /* Encadré Organisation : logo (comme CardOrganisationWithLogo), nom + badge de statut, type juridique */
   /* Encadré « Dates » : mêmes styles que le bloc de la fiche front (text-center, divide-y, py-6,
      surtitres uppercase text-xs #666 semibold, valeurs text-black font-bold) */
-  .flat:has(> .front){padding:0 24px}
-  .front__sec{padding:20px 0;text-align:center}
+  .front__sec{padding:20px 0;text-align:left}
+  .aside-box__head + .front > .front__sec:first-child{padding-top:0}
+  .front > .front__sec:last-child{padding-bottom:0}
   .front__sec + .front__sec{border-top:1px solid var(--border-default-grey)}
   .flat .front__over{font-size:12px;line-height:20px;font-weight:600;text-transform:uppercase;color:var(--text-mention-grey)}
   .flat .front__strong{font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .front__strong span{font-weight:400}
-  .front__dates{display:grid;grid-template-columns:1fr 1fr}
-  .front__dates dl{margin:0;padding:0 12px}
-  .front__dates dl:first-child{text-align:right;border-right:1px solid var(--border-default-grey)}
+  .front__dates{display:flex;gap:24px}
+  .front__dates dl{margin:0;padding:0}
+  .front__dates dl:first-child{padding-right:24px;border-right:1px solid var(--border-default-grey)}
   .front__dates dl:last-child{text-align:left}
   .front__dates dd{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .front .mention b{font-weight:700;color:var(--text-title-grey)}
   /* Encadré « Places » (BoxPlace.vue) + encart marketplace : bg #F5F5FE p-8 border-b/l/r, titre text-lg bold */
-  .flat .places__resp{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey);font-size:14px;line-height:24px;color:var(--text-mention-grey)}
-  .places__resp b{font-weight:600}
   /* Typo de BoxPlace : chiffre text-4xl, libellés en 16px */
   .kpi--lg .kpi__n{font-size:40px;line-height:48px}
   .kpi--lg .strong{font-size:16px;line-height:24px}
@@ -436,15 +460,43 @@
   .org__logo svg,.org__logo img{width:100%;height:100%;object-fit:contain}
   .org__txt{min-width:0}
   .org__name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+  /* Aide à la modération (BoxAideModeration.vue) : vignette 56px bg #E9F7FF border #CCE0EB (pas de token DSFR : variables locales + valeur sombre),
+     titre text-lg bold, sous-titre text-sm gray-600, filet gray-100, texte text-sm gray-500 */
+  :root{--moder-ico-bg:#E9F7FF;--moder-ico-border:#CCE0EB}
+  [data-fr-theme=dark]{--moder-ico-bg:#1A2A33;--moder-ico-border:#2E4654}
+  .moder__head{display:flex;gap:24px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--border-default-grey)}
+  .moder__ico{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:1px solid var(--moder-ico-border);background:var(--moder-ico-bg);font-size:30px;line-height:1}
+  /* Mot à risque : surligné dans le texte seulement pour un modérateur, sur une mission à modérer */
+  .flag.flag--on{padding:0 2px;background:var(--background-contrast-yellow-tournesol);color:var(--text-label-yellow-tournesol);box-shadow:inset 0 -2px 0 var(--border-default-yellow-tournesol);scroll-margin-top:160px}
+  .risk{margin-top:16px}
+  .flat .risk__t{display:flex;align-items:center;gap:8px;font-size:14px;line-height:24px;font-weight:600;color:var(--text-title-grey)}
+  .risk__t svg{width:20px;height:20px;color:var(--text-default-error)}
+  .flat .risk__x{margin:8px 0 0 28px;font-style:italic;color:var(--text-mention-grey)}
+  .risk__link{display:inline-block;margin:4px 0 0 28px;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-underline-offset:3px}
+  .flat .moder__t{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .moder__s{margin:0;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
   .person{display:flex;align-items:center;gap:12px}
+  .person--sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
+  /* Avatar (32px) centré dans la largeur du logo (56px) : noms alignés */
+  .org + .person .avatar{margin:0 12px}
+  .org__link{font-weight:700;color:var(--text-title-grey);text-underline-offset:3px}
+  .org__link:hover{color:var(--text-action-high-blue-france)}
   .person + .person{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
-  .person__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
-  .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--background-contrast-grey);color:var(--text-title-grey)}
+  .person__txt{flex:1;min-width:0}
+  .person__more{position:relative;flex:none}
+  .btn--xs-icon{min-height:32px;width:32px;padding:0}
+  .btn--xs-icon .ri{width:16px;height:16px}
+  .menu--sm{min-width:240px}
+  .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
   /* Chiffre clé (BoxVisitsStatistics : 28px bold + libellé) */
   .kpi{display:flex;align-items:center;gap:16px}
   .kpi__n{font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
   .kpi__n--todo{color:var(--text-action-high-blue-france)}
+  aside .kpi__n{min-width:40px} /* libellés alignés entre places et participations */
   .kpi + .kpi{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
+  .flat .box-link{display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .flat .box-link:hover{text-decoration:underline}
+  .flat .box-link svg{width:16px;height:16px;fill:currentColor}
 
   /* Onglet Notes (BoxNotes / CardNote) — pleine largeur */
   .notes-tab{max-width:800px}
@@ -456,6 +508,23 @@
   .note__body{margin:12px 0 0;font-style:italic;color:var(--text-mention-grey)}
   .history-tab{display:flex;flex-direction:column;gap:32px;max-width:800px}
   .panel-wrap{padding-bottom:48px}
+
+  /* ===== Échelle typographique unique de la page =====
+     Titre de bloc : 22 px (contenu et onglets) / 18 px (colonne, sous-titres, bloc d'action)
+     Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
+     Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, Informations)
+     Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
+  .place h2{font-size:18px;line-height:28px;text-transform:none}
+  .prereq h3{font-size:18px;line-height:28px}
+  .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
+  .flat .front__strong,.front__dates dd,.kpi--lg .strong{font-size:14px;line-height:24px}
+  .kpi .strong{font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .kpi .mention{font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  #infos .dl{font-size:14px;line-height:24px}
+  .dl__note{display:block;font-weight:400;color:var(--text-mention-grey)}
+  .note__body{font-size:14px;line-height:24px}
+  .log__toggle,.log__main,.log__body,.h-head{font-size:14px;line-height:24px}
+  .h-who{line-height:24px}
 </style>
 </head>
 <body>
@@ -486,6 +555,12 @@
       <select id="demo-todo">
         <option value="3" selected>3</option>
         <option value="0">0</option>
+      </select>
+    </label>
+    <label>Le responsable a répondu
+      <select id="demo-reply">
+        <option value="0" selected>Non</option>
+        <option value="1">Oui</option>
       </select>
     </label>
   </div>
@@ -525,17 +600,20 @@
         <ol class="fr-breadcrumb__list">
           <li><a class="fr-breadcrumb__link" href="#">Tableau de bord</a></li>
           <li><a class="fr-breadcrumb__link" href="#">Missions</a></li>
-          <li><a class="fr-breadcrumb__link" aria-current="page">J'aide des patients à l'hôpital dans leurs démarches administratives</a></li>
+          <li><a class="fr-breadcrumb__link" aria-current="page">Mission #28319</a></li>
         </ol>
       </div>
     </nav>
 
     <!-- En-tête : identique pour tous les rôles (HeaderActions sans SelectMissionState) -->
+    <!-- Repère fixe : l'en-tête est épinglé dès que ce repère sort de l'écran (il ne bouge pas avec l'en-tête) -->
+    <div id="head-sentinel" aria-hidden="true"></div>
     <div class="page-head" id="page-head">
       <div class="page-head__title">
-        <h1>Mission <span>#28319</span></h1>
+        <h1>J'aide des patients à l'hôpital dans leurs démarches administratives</h1>
         <div class="page-head__meta">
           <span id="head-badges"></span>
+          <span class="page-head__id">Mission #28319</span>
           <a class="page-head__link" href="#">Voir la mission</a>
         </div>
       </div>
@@ -559,19 +637,17 @@
         Notes <span class="tab__count" id="notes-count">2</span></button>
       <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
         Historique</button>
+      <button type="button" class="tab" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="false" tabindex="-1">
+        Informations</button>
     </div>
 
     <!-- ===== Onglet Mission : contenu 2/3 + encadrés 1/3 ===== -->
     <div class="panel-wrap" id="panel-mission" role="tabpanel" aria-labelledby="tab-mission">
       <div class="grid grid--mission">
         <div class="col">
-          <section class="box pres" aria-labelledby="mission-title">
-            <div class="pres__top">
-              <ul class="tags"><li><a class="tag tag--link" href="#">Prévention et protection</a></li></ul>
-            </div>
-            <h2 class="title" id="mission-title">J'aide des patients à l'hôpital dans leurs démarches administratives</h2>
-            <p class="pres__by">Publié par <span>Nicolas V.</span> de l’organisation <strong>Codeconut</strong></p>
+          <section class="box pres" aria-label="Présentation de la mission">
             <div class="pres__groups">
+              <div><div class="sep"><h3>Domaine d’action</h3></div><ul class="tags"><li><a class="tag tag--link" href="#">Prévention et protection</a></li></ul></div>
               <div><div class="sep"><h3>Activité</h3></div><ul class="tags"><li><a class="tag tag--link" href="#">Services à la personne</a></li></ul></div>
               <div><div class="sep"><h3>Public aidé</h3></div><ul class="tags"><li><span class="tag">Tous publics</span></li></ul></div>
               <div><div class="sep"><h3>Qui peut proposer son aide</h3></div><ul class="tags"><li><span class="tag">Majeurs uniquement (18 ans et plus)</span></li></ul></div>
@@ -606,6 +682,7 @@
                 <p>L’objectif de la mission est d’apporter votre aide aux patients qui rencontrent des difficultés administratives. Les hospitalisations, de courte ou de longue durée, demandent souvent de nombreuses déclarations.</p>
                 <p>Vous interviendrez en présentiel ou à distance pour :</p>
                 <ul><li>aider à compléter des papiers et des déclarations</li><li>accompagner une démarche</li><li>conseiller sur la démarche à adopter</li></ul>
+                <p>Les étudiants en droit peuvent valider cette expérience comme <span class="flag" id="flag-stage">stage</span> auprès de leur faculté.</p>
               </div>
             </div>
             <div>
@@ -635,14 +712,16 @@
     <div class="panel-wrap" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
       <div class="history-tab">
         <section aria-labelledby="h-states">
-          <h2 class="h-section__title" id="h-states">Évolution des statuts</h2>
-          <div class="h-box"><ol class="h-list h-list--states" id="states"></ol></div>
+          <div class="h-box"><h2 class="h-section__title" id="h-states">Évolution des statuts</h2><ol class="h-list h-list--states" id="states"></ol></div>
         </section>
         <section aria-labelledby="h-logs">
-          <h2 class="h-section__title" id="h-logs">Modifications</h2>
-          <div class="h-box h-box--logs"><ol class="h-list" id="logs"></ol></div>
+          <div class="h-box h-box--logs"><h2 class="h-section__title h-section__title--pad" id="h-logs">Modifications</h2><ol class="h-list" id="logs"></ol></div>
         </section>
       </div>
+    </div>
+    <!-- ===== Onglet Informations : données de référence, sorties de la colonne de droite ===== -->
+    <div class="panel-wrap" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos" hidden>
+      <div class="history-tab" id="infos"></div>
     </div>
   </div>
 </main>
@@ -753,7 +832,11 @@ const STATES = {
   "Annulée":                  { tone: "error",   to: { admin: ["Refusée"] } },
 };
 
-const S = { role: "referent", state: "En attente de validation", todo: 3 };
+const S = { role: "referent", state: "En attente de validation", todo: 3, replied: false, sent: [] };
+/* Échange avec le responsable : la demande envoyée le 05/12 (note créée automatiquement avec le message) */
+const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
+  text: "Bonjour, la mission est indiquée « engagement régulier », mais les dates vont du 26 décembre au 30 juin sans fréquence précisée. Pouvez-vous indiquer le nombre d’heures par semaine ? La deuxième adresse (28 rue Saint-Yon) est-elle bien un lieu de mission ?" };
+const exchange = () => S.state === "En cours de traitement" || (S.state === "En attente de validation" && S.replied);
 const isPublished = () => ["Validée", "Terminée"].includes(S.state);
 
 function badge(state) {
@@ -763,29 +846,36 @@ function badge(state) {
 
 /* ---------- Bloc d'action (tableau de la spec) ---------- */
 const BTN = {
-  validate: '<button type="button" class="btn btn--sm btn--primary" data-do="validate">Valider la mission</button>',
-  message: '<button type="button" class="btn btn--sm btn--secondary" data-do="message">Envoyer un message au responsable</button>',
-  refuse: '<button type="button" class="btn btn--sm btn--danger" data-do="refuse">Refuser la mission</button>',
-  publish: '<button type="button" class="btn btn--sm btn--primary" data-do="publish">Publier la mission</button>',
-  parts: '<a class="btn btn--sm btn--primary" href="#" data-do="parts">Voir les participations' + ICON.right + "</a>",
+  validate: '<button type="button" class="btn btn--primary" data-do="validate">Valider la mission</button>',
+  message: '<button type="button" class="btn btn--secondary" data-do="message">Envoyer un message au responsable</button>',
+  refuse: '<button type="button" class="btn btn--danger" data-do="refuse">Refuser la mission</button>',
+  remind: '<button type="button" class="btn btn--secondary" data-do="remind">Relancer le responsable</button>',
+  reply: '<button type="button" class="btn btn--secondary" data-do="reply">Lire sa réponse</button>',
+  publish: '<button type="button" class="btn btn--primary" data-do="publish">Publier la mission</button>',
+  parts: '<a class="btn btn--primary" href="#" data-do="parts">Voir les participations' + ICON.right + "</a>",
 };
 function actionBlock() {
   const mod = S.role !== "responsable";
   if (mod && S.state === "En attente de validation") return {
     title: "Cette mission attend votre validation",
-    text: "Vérifiez le contenu ci-dessous. Si vous avez une question, écrivez au responsable : la mission passera automatiquement en cours de traitement.",
-    btns: BTN.validate + BTN.message + BTN.refuse };
+    ...(S.replied ? {
+      title: "Le responsable a répondu à la demande de modération",
+      text: "La mission est revenue en attente de validation aujourd’hui. Lisez sa réponse et vérifiez les modifications avant de décider.",
+      note: true, btns: BTN.validate + BTN.reply + BTN.refuse }
+    : {
+      text: "Vérifiez le contenu ci-dessous. Si une information est incohérente ou manque, écrivez au responsable : la mission passera en cours de traitement.",
+      btns: BTN.validate + BTN.message + BTN.refuse }) };
   if (mod && S.state === "En cours de traitement") return {
-    title: "Mission en cours de traitement",
-    text: "Validez-la ou refusez-la quand vous avez la réponse de l’organisation.",
-    btns: BTN.validate + BTN.refuse };
+    title: "En attente de la réponse du responsable",
+    text: `Demande envoyée par ${lastRequest().who} ${lastRequest().since}. Dès que le responsable répondra, la mission reviendra en attente de validation et vous serez prévenu.`,
+    note: true, btns: BTN.validate + BTN.remind + BTN.refuse };
   if (!mod && S.state === "Brouillon") return {
     title: "Votre mission n’est pas encore publiée",
     text: "Une fois publiée, elle sera vérifiée par le référent de votre département avant d’apparaître sur JeVeuxAider.gouv.fr.",
     btns: BTN.publish };
   if (!mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) return {
     title: "Votre mission est en cours de validation",
-    text: "Le référent de votre département la vérifie. Vous recevrez un e-mail dès qu’elle sera validée." };
+    text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
   if (!mod && S.state === "Validée" && S.todo > 0) return {
     title: `${S.todo} participation${S.todo > 1 ? "s" : ""} à traiter`,
     text: "Des bénévoles ont proposé leur aide sur cette mission. Répondez-leur rapidement : sans nouvelles, ils s’engagent ailleurs.",
@@ -793,55 +883,73 @@ function actionBlock() {
   return null;
 }
 
+
 /* ---------- Encadrés de la colonne de droite ---------- */
 function asideBox(title, body, link, after = "") {
-  return `<section><div class="aside-box__head"><h3>${title}</h3>${link ? `<a href="#">${link}${ICON.right}</a>` : ""}</div><div class="flat">${body}</div>${after}</section>`;
+  /* Titre DANS le bloc blanc (petit titre gras, sans capitales), lien sur la même ligne à droite */
+  return `<section><div class="flat">` + (title ? `<div class="aside-box__head"><h3>${title}</h3>${link ? `<a href="#">${link}${ICON.right}</a>` : ""}</div>` : "") +
+    `${body}</div>${after}</section>`;
 }
 function renderAside() {
   const mod = S.role !== "responsable";
   const out = [];
-  if (isPublished()) out.push(asideBox("Participations",
-    `<div class="kpi"><span class="kpi__n${S.todo ? " kpi__n--todo" : ""}">${S.todo}</span><span><span class="strong">à traiter</span><br><span class="mention">en attente d’une réponse</span></span></div>` +
-    `<div class="kpi"><span class="kpi__n">12</span><span><span class="strong">au total</span><br><span class="mention">dont 7 validées</span></span></div>`,
-    "Voir"));
-  if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox("Aide à la modération",
-    `<p class="strong">Aucune alerte remontée par l’outil</p><p class="mention">Mots à vérifier : 0 · Potentiel doublon : 0</p>`));
+  /* Places et participations : un seul encadré (BoxPlace.vue + bloc Participations). Les places restent modifiables
+     (« Modifier » absent sur un brouillon ou une mission terminée). Hors ligne : seulement les places. */
+  const locked = S.state === "Terminée";
+  const places = `<div class="kpi kpi--lg"><span class="kpi__n">3</span><span><span class="strong">places restantes</span><br><span class="mention">7 sur 10</span></span></div>`;
+  const parts = isPublished() ? `<div class="kpi"><span class="kpi__n${S.todo ? " kpi__n--todo" : ""}">${S.todo}</span><span><span class="strong">participations à traiter</span><br><span class="mention">en attente d’une réponse</span></span></div>` +
+    `<div class="kpi"><span class="kpi__n">12</span><span><span class="strong">participations au total</span><br><span class="mention">dont 7 validées</span></span></div>` +
+    `<a class="box-link" href="#">Voir les participations${ICON.right}</a>` : "";
+  /* Encart « Trouver des bénévoles » si useMarketplaceMission().canAccess (validée, en ligne, places restantes) — responsable seulement */
+  const market = S.state === "Validée" && !mod ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
+      `<img src="ressources/group-benevoles.svg" alt="" width="231" height="90"><a class="btn btn--secondary" href="#">Trouver des bénévoles</a></div>` : "";
+  const placesBox = asideBox(isPublished() ? "Places et participations" : "Places", places + parts,
+    S.state === "Brouillon" || locked ? "" : "Modifier", market);
+  /* En ligne : en tête (participations à traiter). Sinon : après « Rythme et dates », comme avant. */
+  if (isPublished()) out.push(placesBox);
+  if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox(null,
+    /* components/section/mission/BoxAideModeration.vue, état sans alerte */
+    `<div class="moder__head"><span class="moder__ico" aria-hidden="true">🧞‍♂️</span><div><p class="moder__t">On peut vous aider à modérer ?</p>` +
+    `<p class="moder__s">Vérifiez les alertes remontées par l’outil <span aria-hidden="true">🔍</span></p></div></div>` +
+    /* DisclosureWarningWords.vue : « Le contenu présente un risque » + extraits. Ajout : le mot est aussi surligné dans le texte */
+    `<div class="risk"><p class="risk__t">${ICON.warning}Le contenu présente un risque</p>` +
+    `<p class="risk__x">… comme <mark class="flag flag--on">stage</mark> auprès de leur faculté …</p>` +
+    `<a class="risk__link" href="#flag-stage">Voir dans la présentation</a></div>`));
   /* « Dates » : repris du bloc de la fiche front (pages/missions-benevolat/[id]/[slug].vue), sans visuel ni logo
      (déjà dans l'encadré Organisation) ni « Je propose mon aide » */
-  const locked = S.state === "Terminée";
-  out.push(asideBox("Dates",
-    `<div class="front"><div class="front__sec front__dates"><dl><dt class="front__over">À partir du</dt><dd>26 déc. 2026</dd></dl><dl><dt class="front__over">Jusqu’au</dt><dd>30 juin 2027</dd></dl></div>` +
-    `<div class="front__sec"><p class="front__over">Durée de la mission</p><p class="front__strong">Une demi-journée <span>par</span> semaine</p>` +
-    `<p class="mention">Le mardi ou le jeudi matin, selon le planning du service</p><p class="mention">Engagement souhaité : <b>6 mois min.</b></p></div></div>`,
+  /* Organisation et responsables : un seul encadré (au lieu de « Organisation » + « 1 responsable »), en haut de la colonne.
+     Responsables : components/mission/ResponsableListItem.vue (avatar, nom, e-mail, « … » avec ses actions) — gère plusieurs responsables. */
+  const respMenu = mod ? `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-person" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" aria-controls="person-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
+    `<ul class="menu menu--sm" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
+    (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="offline">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
+    "</ul></div>" : "";
+  out.push(asideBox(mod ? "Organisation et responsable" : "Responsable",
+    (mod ? `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
+      `<div class="org__txt"><p class="org__name"><a class="org__link" href="#">Codeconut</a>${badge("Validée")}</p><p class="mention">Association</p></div></div>` : "") +
+    `<div class="person${mod ? " person--sep" : ""}"><span class="avatar" aria-hidden="true">NV</span><span class="person__txt"><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span>${respMenu}</div>`));
+  /* « Rythme et dates » : liste libellé / valeur, même forme que l'onglet Informations (plus de copie du bloc front) */
+  out.push(asideBox("Rythme et dates",
+    `<dl class="dl dl--aside"><dt>Engagement</dt><dd>Régulier</dd>` +
+    `<dt>Dates</dt><dd>Du 26 déc. 2026 au 30 juin 2027</dd>` +
+    `<dt>Fréquence</dt><dd>Une demi-journée par semaine<span class="dl__note">Le mardi ou le jeudi matin, selon le planning du service</span></dd>` +
+    `<dt>Durée min.</dt><dd>6 mois</dd></dl>`,
     locked ? "" : "Modifier"));
-  /* « Places » : BoxPlace.vue. « Modifier » absent sur un brouillon ou une mission terminée ; encart
-     « Trouver des bénévoles » si useMarketplaceMission().canAccess (validée, en ligne, places restantes) */
-  out.push(asideBox("Places",
-    `<div class="kpi kpi--lg"><span class="kpi__n">3</span><span><span class="strong">places restantes</span><br><span class="mention">7 sur 10</span></span></div>` +
-    (isPublished() ? `<p class="places__resp"><b>Codeconut</b> répond généralement <b>en moins de 3 jours</b></p>` : ""),
-    S.state === "Brouillon" || locked ? "" : "Modifier",
-    S.state === "Validée" ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
-      `<img src="ressources/group-benevoles.svg" alt="" width="231" height="90"><a class="btn btn--secondary" href="#">Trouver des bénévoles</a></div>` : ""));
+  if (!isPublished()) out.push(placesBox);
   /* Visuel de la mission (étape « Visuel » du formulaire, pages/admin/missions/[id]/visuel.vue) : celui que les bénévoles voient en haut du bloc de la fiche front */
   out.push(asideBox("Visuel",
     `<div class="visual-row"><img class="visual" src="ressources/mission-visuel-2_1.jpg" alt="Visuel de la mission" width="761" height="363"><p class="mention">Affiché sur la fiche et la carte de la mission</p></div>`,
     S.state === "Terminée" ? "" : "Modifier"));
-  out.push(asideBox("Informations",
-    `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd>` +
-    `<dt>Type</dt><dd>Mission en présentiel</dd><dt>Rythme</dt><dd>Engagement régulier</dd><dt>Domaine</dt><dd>Prévention et protection</dd>` +
-    `<dt>Domaine secondaire</dt><dd>-</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd></dl>`));
-  if (isPublished()) out.push(asideBox("Visites",
-    `<div class="kpi"><span class="kpi__n">248</span><span><span class="strong">consultations</span><br><span class="mention">depuis sa mise en ligne</span></span></div>`));
-  if (S.role !== "responsable") out.push(asideBox("Organisation",
-    `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
-    `<div class="org__txt"><p class="org__name"><span class="strong">Codeconut</span>${badge("Validée")}</p><p class="mention">Association</p></div></div>`, "Consulter"));
-  out.push(asideBox("1 responsable",
-    `<div class="person"><span class="avatar" aria-hidden="true">NV</span><span><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span></div>` +
-    (mod ? `<div class="person__actions"><button type="button" class="btn btn--tertiary btn--sm" data-do="message">Envoyer un message</button>` +
-      (S.role === "admin" ? `<button type="button" class="btn btn--tertiary btn--sm" data-do="offline">Mettre hors ligne ses missions</button>` : "") + "</div>" : "")));
   if (S.role === "admin") out.push(asideBox("Référents du département",
     `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span><span class="strong">Claire Robin</span><br><span class="mention">Charente-Maritime (17)</span></span></div>`, "Consulter"));
   $("aside").innerHTML = out.join("");
+  /* Onglet « Informations » : données de référence consultées rarement (ex-encadrés « Informations » et « Visites ») */
+  $("infos").innerHTML =
+    `<section aria-labelledby="h-infos"><div class="h-box"><h2 class="h-section__title" id="h-infos">Informations</h2>` +
+    `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd>` +
+    `<dt>Type</dt><dd>Mission en présentiel</dd><dt>Domaine</dt><dd>Prévention et protection</dd>` +
+    `<dt>Domaine secondaire</dt><dd>-</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd></dl></div></section>` +
+    (isPublished() ? `<section aria-labelledby="h-visits"><div class="h-box"><h2 class="h-section__title" id="h-visits">Visites</h2>` +
+      `<div class="kpi"><span class="kpi__n">248</span><span><span class="strong">consultations</span><br><span class="mention">depuis sa mise en ligne</span></span></div></div></section>` : "");
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
@@ -874,12 +982,23 @@ const NOTES = [
   { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:14", text: "Appelé l’organisation : le permis B n’est pas obligatoire, ils vont corriger les pré-requis." },
   { who: "Nicolas", ini: "Ni", when: "04/12/2026 - 15:02", text: "Deuxième adresse à vérifier (même rue qu’une autre mission refusée en octobre)." },
 ];
+/* Notes : celles écrites dans le prototype, puis la demande au responsable si l'échange est en cours, puis les notes existantes */
+function allNotes() { return [...S.sent, ...(exchange() && !S.sent.some((n) => n.msg) ? [REQUEST] : []), ...NOTES]; }
+/* La dernière demande : celle envoyée dans le prototype, sinon celle d'exemple du 05/12 */
+function lastRequest() { const n = S.sent.find((x) => x.msg); return n ? { who: n.who, since: "aujourd’hui" } : { who: REQUEST.who, since: `le ${REQUEST.date} (${REQUEST.ago})` }; }
+function lastNote() {
+  const n = allNotes()[0], count = allNotes().length;
+  if (!n) return "";
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}${n.msg ? " · Message envoyé au responsable" : ""}</p>` +
+    `<p class="action__note-body">${esc(n.text)}</p>` +
+    (count > 1 ? `<button type="button" class="link-btn" data-do="notes">Voir les ${count} notes</button>` : "") + "</div>";
+}
 function renderNotes() {
-  const notes = S.state === "Brouillon" ? [] : NOTES;
+  const notes = S.state === "Brouillon" ? [] : allNotes();
   $("notes-count").textContent = notes.length;
   $("tab-notes").setAttribute("aria-label", `Notes, ${notes.length} note${notes.length > 1 ? "s" : ""}`);
   $("notes-list").innerHTML = notes.length ? notes.map((n) =>
-    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div><p class="note__body">${esc(n.text)}</p></article>`).join("")
+    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div>${n.msg ? '<p class="note__kind">Message envoyé au responsable</p>' : ""}<p class="note__body">${esc(n.text)}</p></article>`).join("")
     : '<p class="notes__empty">Aucune note pour le moment</p>';
 }
 
@@ -955,11 +1074,11 @@ function render() {
   el.hidden = !a;
   if (a) {
     el.innerHTML = '<svg class="action__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>' +
-      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
+      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.note ? lastNote() : "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
   }
 
   $("head-quick").innerHTML = a && a.btns
-    ? a.btns.replace(/<button[^>]*data-do="message"[^>]*>.*?<\/button>/, "").replace(/ btn--sm/g, "") : "";
+    ? a.btns.replace(/<button[^>]*data-do="(message|remind|reply)"[^>]*>.*?<\/button>/, "").replace(/ btn--sm/g, "") : "";
 
   /* « Modifier » est le bouton principal seulement quand le bloc d'action n'en a pas ; caché sur une mission terminée */
   const edit = $("btn-edit"), locked = S.state === "Terminée";
@@ -975,9 +1094,12 @@ function render() {
   if (!R.seesNotes && $("tab-notes").getAttribute("aria-selected") === "true") selectTab($("tab-mission"), false);
 
   renderAside();
+  const flagOn = S.role !== "responsable" && ["En attente de validation", "En cours de traitement"].includes(S.state);
+  $("flag-stage").classList.toggle("flag--on", flagOn);
+  $("flag-stage").innerHTML = (flagOn ? '<span class="sr-only">Mot à risque : </span>' : "") + "stage";
   renderNotes();
   renderHistory();
-  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = String(S.todo);
+  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = String(S.todo); $("demo-reply").value = S.replied ? "1" : "0";
 }
 
 /* ---------- Onglets ---------- */
@@ -1025,17 +1147,36 @@ dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog()
 $("dialog-confirm").addEventListener("click", () => { const f = onConfirm; closeDialog(); if (f) f(); });
 const setState = (s) => () => { S.state = s; render(); $("action").hidden || $("action-title").focus?.(); };
 
+/* Message au responsable : passe la mission en cours de traitement (si elle était en attente) et, par défaut, crée une note */
+function sendMessage(remind) {
+  const auto = S.state === "En attente de validation";
+  openDialog({ title: remind ? "Relancer Nicolas Vaissaud" : "Envoyer un message à Nicolas Vaissaud", confirm: "Envoyer le message",
+    run: () => {
+      const text = ($("msg").value || "").trim() || (remind ? "Relance : avez-vous pu regarder ma demande ?" : "(message envoyé depuis le prototype)");
+      if ($("msg-note").checked) {
+        const d = new Date(), pad = (x) => String(x).padStart(2, "0");
+        S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], msg: true, text,
+          when: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${pad(d.getMinutes())}` });
+      }
+      S.replied = false;
+      if (auto) setState("En cours de traitement")(); else render();
+    },
+    body: '<p class="modal__meta">Le message arrive dans la messagerie du responsable de la mission.' +
+      (auto ? " La mission passe en cours de traitement ; dès qu’il répondra, elle reviendra en attente de validation." : "") + '</p>' +
+      '<label class="fr-label" for="msg">Votre message</label><textarea class="fr-input" id="msg" rows="5"></textarea>' +
+      '<div class="fr-checkbox-group"><input type="checkbox" id="msg-note" checked><label class="fr-label" for="msg-note">Ajouter ce message aux notes' +
+      '<span class="fr-hint-text">Les autres référents et modérateurs verront ce qui a été demandé.</span></label></div>' });
+}
 const DO = {
   validate: () => openDialog({ title: "Valider la mission", confirm: "Valider la mission", run: setState("Validée"),
     body: '<p class="modal__meta">La mission sera publiée sur JeVeuxAider.gouv.fr. L’organisation reçoit un e-mail. (Contenu réel : ModalMissionValidate.)</p>' }),
-  message: () => {
-    const auto = S.state === "En attente de validation";
-    openDialog({ title: "Envoyer un message à Nicolas Vaissaud", confirm: "Envoyer le message",
-      run: auto ? setState("En cours de traitement") : null,
-      body: '<p class="modal__meta">Le message arrive dans la messagerie du responsable de la mission.' +
-        (auto ? " La mission passe automatiquement en cours de traitement." : "") + '</p>' +
-        '<label class="fr-label" for="msg">Votre message</label><textarea class="fr-input" id="msg" rows="4"></textarea>' });
-  },
+  message: () => sendMessage(false),
+  remind: () => sendMessage(true),
+  reply: () => openDialog({ title: "Réponse de Nicolas Vaissaud", confirm: "Ouvrir la conversation", run: null,
+    body: '<p class="modal__meta">Reçue aujourd’hui à 8:42, dans la messagerie de la plateforme.</p>' +
+      '<p class="dialog-quote">Bonjour, c’est 2 heures par semaine, le mercredi après-midi : j’ai ajouté la fréquence. La rue Saint-Yon est notre deuxième accueil, les bénévoles peuvent choisir. Merci !</p>' +
+      '<p class="modal__meta">Dans l’app : « Ouvrir la conversation » mène à la messagerie, où l’on peut répondre.</p>' }),
+  notes: () => selectTab($("tab-notes")),
   offline: () => openDialog({ title: "Mettre hors ligne les missions de Nicolas Vaissaud", confirm: "Mettre hors ligne", danger: true, run: null,
     body: '<p class="modal__meta">Toutes les missions dont il est responsable ne seront plus visibles sur JeVeuxAider.gouv.fr. Vous pourrez les remettre en ligne une par une.</p>' }),
   refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: setState("Refusée"),
@@ -1054,16 +1195,21 @@ const DO = {
     body: '<p class="modal__meta">Dans l’app : <code>/admin/participations?filter[mission.id]=28319</code> — la liste existante, filtrée sur cette mission.</p>' }),
 };
 
+function closeMenus() {
+  document.querySelectorAll('[aria-haspopup="menu"]').forEach((t) => { t.setAttribute("aria-expanded", "false"); const m = $(t.getAttribute("aria-controls")); if (m) m.hidden = true; });
+}
 document.addEventListener("click", (e) => {
   const d = e.target.closest("[data-do]");
-  if (d && DO[d.dataset.do]) { e.preventDefault(); $("more-menu").hidden = true; DO[d.dataset.do](); return; }
-  if (e.target.closest("#btn-more")) {
-    const m = $("more-menu"), open = m.hidden;
-    m.hidden = !open; $("btn-more").setAttribute("aria-expanded", open);
+  if (d && DO[d.dataset.do]) { e.preventDefault(); closeMenus(); DO[d.dataset.do](); return; }
+  const trig = e.target.closest('[aria-haspopup="menu"]');
+  if (trig) {
+    const m = $(trig.getAttribute("aria-controls")), open = m.hidden;
+    closeMenus(); m.hidden = !open; trig.setAttribute("aria-expanded", open);
     if (open) m.querySelector("button")?.focus();
     return;
   }
-  if (!e.target.closest("#more-menu")) { $("more-menu").hidden = true; $("btn-more").setAttribute("aria-expanded", "false"); }
+  if (!e.target.closest(".menu")) closeMenus();
+  else if (e.target.closest('.menu [role="menuitem"]')) closeMenus();
   const t = e.target.closest(".log__toggle");
   if (t) {
     const open = t.getAttribute("aria-expanded") !== "true";
@@ -1103,7 +1249,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!cmodal.hidden) closeCompare();
   else if (!dialog.hidden) closeDialog();
-  else if (!$("more-menu").hidden) { $("more-menu").hidden = true; $("btn-more").focus(); }
+  else { const t = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); if (t) { closeMenus(); t.focus(); } }
 });
 
 /* Contrôles du prototype (et ?role=…&state=… dans l'URL) */
@@ -1112,12 +1258,30 @@ if (ROLES[qs.get("role")]) S.role = qs.get("role");
 if (STATES[qs.get("state")]) S.state = qs.get("state");
 if (qs.get("todo") !== null) S.todo = +qs.get("todo");
 $("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); });
-$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; render(); });
+$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; render(); });
 $("demo-todo").addEventListener("change", (e) => { S.todo = +e.target.value; render(); });
+$("demo-reply").addEventListener("change", (e) => { S.replied = e.target.value === "1"; if (S.replied) S.state = "En attente de validation"; render(); });
 /* L'en-tête est « épinglé » dès qu'il colle en haut de la fenêtre */
 const head = $("page-head");
-const pin = () => head.classList.toggle("is-pinned", head.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+/* Épinglé, l'en-tête rétrécit (titre sur une ligne). Sans compensation, la page remonte d'autant,
+   l'en-tête quitte le haut de l'écran et clignote entre les deux états. On garde donc la place perdue
+   en marge sous l'en-tête, et on décide de l'état d'après un repère placé au-dessus, qui ne bouge pas. */
+const sentinel = $("head-sentinel");
+let headFullHeight = 0;
+function pin() {
+  const pinned = sentinel.getBoundingClientRect().top < 0;
+  if (pinned === head.classList.contains("is-pinned")) return;
+  if (pinned) {
+    headFullHeight = head.offsetHeight;
+    head.classList.add("is-pinned");
+    head.style.marginBottom = `${32 + headFullHeight - head.offsetHeight}px`;
+  } else {
+    head.classList.remove("is-pinned");
+    head.style.marginBottom = "";
+  }
+}
 window.addEventListener("scroll", pin, { passive: true });
+window.addEventListener("resize", () => { head.classList.remove("is-pinned"); head.style.marginBottom = ""; pin(); });
 render(); pin();
 </script>
 </body>

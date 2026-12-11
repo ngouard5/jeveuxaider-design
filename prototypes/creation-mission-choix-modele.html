@@ -146,8 +146,10 @@
   @media (max-width:1023px){.doms{grid-template-columns:1fr}}
   .count{font-size:16px;line-height:24px;color:var(--text-mention-grey);margin:0}
   .stack > * + *{margin-top:24px}
-  .empty{padding:24px;background:var(--background-alt-grey);text-align:center}
-  .empty p{margin:0 0 8px}
+  /* CustomEmptyState (components/custom/EmptyState.vue) + bouton secondaire */
+  .empty{display:flex;flex-direction:column;align-items:center;padding:24px 0;text-align:center} /* Figma 5894:15074 */
+  .empty svg{width:32px;height:32px;fill:var(--text-default-grey)}
+  .empty .empty-t{font-weight:700;margin:12px 0 16px}
   .linkbtn{background:none;border:0;padding:0;color:var(--text-action-high-blue-france);text-decoration:underline;cursor:pointer;font-size:inherit}
 
   /* fr-pagination (Pagination.vue) : classes DSFR réelles, chargées par dsfr.min.css */
@@ -158,6 +160,7 @@
   .overlay{position:fixed;inset:0;background:rgba(107,114,128,.75);z-index:60;display:none}
   .overlay.open{display:block}
   .pv-title{font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey);margin:0 0 32px}
+  .pv-title + .pv-age{margin-top:-24px}
   .pv-tags{display:flex;flex-wrap:wrap;gap:8px}
   .pv-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   /* CustomTips (Tips.vue) : border p-6 rounded max-w-600 mx-auto, icône 32px, texte 14px */
@@ -170,6 +173,8 @@
   .tips > svg{width:32px;height:32px;color:var(--text-default-info)}
   .tips p{margin:0;font-size:14px;line-height:24px} /* dsfr.min.css met les <p> à 16px : à fixer sur le p lui-même */
   .pv-sec{margin:0 0 32px}
+  .pv-age{display:flex;gap:4px;align-items:center;margin:0 0 32px;font-size:12px;line-height:20px;color:var(--text-mention-grey)} /* Figma 5884:15598 : sous le titre, comme sur la carte */
+  .pv-age svg{width:16px;height:16px;flex:none;fill:currentColor}
   .pv-sec h4{text-transform:uppercase;font-size:14px;line-height:24px;font-weight:700;color:var(--text-mention-grey);margin:0 0 8px}
   .pv-sec p,.pv-sec li{font-size:16px;line-height:24px}
   .pv-sec p{margin:0 0 12px}
@@ -372,12 +377,13 @@ const PER = 12; // Figma 5880:15945 : 12 modèles par page
 const $ = s => document.querySelector(s);
 
 function domTag(id, sm){const el=sm?'span':'p';return `<${el} class="tag tag--static${sm?' tag--sm':''}">${DOM[id][0]}</${el}>`;}
+function ageText(m){return m.maj===2?'Mission réservée aux bénévoles mineurs (16 et 17 ans)':'Mission réservée aux bénévoles majeurs (18 ans et plus)';}
 function cardHTML(m, i){
   return `<li><button type="button" class="card" data-i="${i}" aria-current="${state.chosen===m}">
     ${svg('check','ri check')}
     <span class="img"><img src="ressources/modeles/${m.img}" alt="">${m.nouv?'<span class="fr-badge fr-badge--sm fr-badge--new fr-badge--no-icon">Nouveau</span>':''}</span>
     <span class="txt"><span class="tagrow">${m.d.map(d=>domTag(d,true)).join('')}</span><span class="ttl">${m.t}</span>
-    ${m.maj?`<span class="minor">${svg('info')}${m.maj===2?'Mission réservée aux bénévoles mineurs (16 et 17 ans)':'Mission réservée aux bénévoles majeurs (18 ans et plus)'}</span>`:''}</span></button></li>`;
+    ${m.maj?`<span class="minor">${svg('info')}${ageText(m)}</span>`:''}</span></button></li>`;
 }
 function filtered(){
   const src = state.tab==='reseau'?RESEAU:PLATEFORME;
@@ -432,7 +438,7 @@ function render(){
   h+=`<p class="count" aria-live="polite">${countText(all.length)}</p>`;
   h+=`<div class="search" role="search"><label class="fr-sr-only" for="q">Rechercher un modèle</label><input id="q" type="search" placeholder="Rechercher un modèle" value="${state.q.replace(/"/g,'&quot;')}"><span aria-hidden="true">${svg('search')}</span></div>`;
   if(!all.length){
-    h+=`<div class="empty"><p>Aucun modèle ne correspond à votre recherche.</p><button type="button" class="linkbtn" data-reset>Effacer la recherche et les filtres</button> · <button type="button" class="linkbtn" data-rediger>Rédiger ma mission</button></div>`;
+    h+=`<div class="empty">${svg('search')}<p class="empty-t">Aucun modèle ne correspond à votre recherche</p><button type="button" class="btn btn--tertiary" data-reset>Effacer les filtres</button></div>`;
   } else {
     h+=`<ul class="list">${items.map(m=>cardHTML(m, all.indexOf(m))).join('')}</ul>`;
   }
@@ -450,6 +456,7 @@ let opener=null;
 function pvHTML(m){
   const id = state.pv==='modal'?'modal-title':'drawer-title';
   return `<h3 class="pv-title" id="${id}">${m.t}</h3>
+  ${m.maj?`<p class="pv-age">${svg('info')}${ageText(m)}</p>`:''}
   <div class="pv-meta">
     <section class="pv-sec"><h4>Domaines d’action</h4><div class="pv-tags">${m.d.map(d=>domTag(d)).join('')}</div></section>
     <section class="pv-sec"><h4>Activités</h4><div class="pv-tags"><p class="tag tag--static">${m.act}</p></div></section>
@@ -486,7 +493,6 @@ document.addEventListener('click', e=>{
   if(t.matches('[data-dom]')){const d=+t.dataset.dom;state.doms.has(d)?state.doms.delete(d):state.doms.add(d);state.page=1;render();return;}
   if(t.matches('[data-page]')){state.page=+t.dataset.page;render();$('#templates').scrollIntoView({behavior:'smooth'});return;}
   if(t.matches('[data-reset]')){state.q='';state.doms.clear();render();return;}
-  if(t.matches('[data-rediger]')){state.mode='rediger';render();return;}
   if(t.matches('.card')){opener=t;openPv(+t.dataset.i);return;}
   if(t.matches('[data-close]')){closePv();return;}
   if(t.matches('[data-step]')){openPv(state.current + +t.dataset.step);return;}

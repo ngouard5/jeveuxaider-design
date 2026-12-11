@@ -239,3 +239,12 @@ de marge intérieure.
 La page commence directement par le hero bleu (pas de bandeau
 JeVeuxAider.gouv.fr ni de navigation) ; les logos France.tv et
 JeVeuxAider.gouv.fr du hero et le footer DSFR suffisent à situer la page.
+
+**11/12/2026 — E-mail « participation validée » (bénévole) : dire de quelle organisation et de quelle mission il s'agit.**
+
+Retour d'un bénévole qui postule à plusieurs endroits : impossible de savoir de quelle association parle le mail avant d'avoir tout lu.
+- **Objet** : « Votre participation a été validée par [Organisation] » (préféré à « Participation validée par… », jugé froid).
+- **Texte d'aperçu** (preheader) : titre de la mission · date · ville, quand elles sont connues.
+- **Expéditeur** : inchangé (« JeVeuxAider.gouv.fr »).
+- On garde « Votre participation est validée » en titre : c'est l'information attendue.
+- Proposition en cours (Figma, fichier Emails, section « Participation validée ») : carte mission en haut (organisation, titre, quand, où), bloc « Et maintenant ? » avec un seul bouton principal « Écrire à [responsable] », bloc compétences rétrogradé en bouton secondaire, « Félicitations » réservé à la 1re participation.

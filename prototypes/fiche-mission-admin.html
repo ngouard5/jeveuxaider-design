@@ -448,6 +448,7 @@
   /* Typo de BoxPlace : chiffre text-4xl, libellés en 16px */
   .kpi--lg .kpi__n{font-size:40px;line-height:48px}
   .kpi--lg .strong{font-size:16px;line-height:24px}
+  aside .kpi--lg{gap:8px} aside .kpi--lg .kpi__n{min-width:0} /* chiffre collé à son libellé */
   .market{padding:32px;text-align:center;background:var(--background-alt-blue-france);border:1px solid var(--border-default-grey);border-top:0}
   .market p{margin:0;font-size:18px;line-height:28px}
   .market__title{font-weight:700;color:var(--text-title-grey)}
@@ -701,7 +702,7 @@
       <section class="notes-tab" aria-labelledby="notes-title">
         <div class="notes__head">
           <h2 id="notes-title">Notes internes</h2>
-          <button type="button" class="btn btn--tertiary">Ajouter une note</button>
+          <button type="button" class="btn btn--tertiary" data-do="note">Ajouter une note</button>
         </div>
         <p class="muted" style="margin-top:0">Visibles par les référents et les admins seulement, jamais par l’organisation.</p>
         <div id="notes-list"></div>
@@ -905,7 +906,7 @@ function renderAside() {
       `<img src="ressources/group-benevoles.svg" alt="" width="231" height="90"><a class="btn btn--secondary" href="#">Trouver des bénévoles</a></div>` : "";
   const placesBox = asideBox(isPublished() ? "Places et participations" : "Places", places + parts,
     S.state === "Brouillon" || locked ? "" : "Modifier", market);
-  /* En ligne : en tête (participations à traiter). Sinon : après « Rythme et dates », comme avant. */
+  /* En ligne : en tête (participations à traiter). Sinon : après « Dates », comme avant. */
   if (isPublished()) out.push(placesBox);
   if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox(null,
     /* components/section/mission/BoxAideModeration.vue, état sans alerte */
@@ -923,12 +924,12 @@ function renderAside() {
     `<ul class="menu menu--sm" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
     (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="offline">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
     "</ul></div>" : "";
-  out.push(asideBox(mod ? "Organisation et responsable" : "Responsable",
+  out.push(asideBox(mod ? "Organisation" : "Responsable",
     (mod ? `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
       `<div class="org__txt"><p class="org__name"><a class="org__link" href="#">Codeconut</a>${badge("Validée")}</p><p class="mention">Association</p></div></div>` : "") +
     `<div class="person${mod ? " person--sep" : ""}"><span class="avatar" aria-hidden="true">NV</span><span class="person__txt"><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span>${respMenu}</div>`));
-  /* « Rythme et dates » : liste libellé / valeur, même forme que l'onglet Informations (plus de copie du bloc front) */
-  out.push(asideBox("Rythme et dates",
+  /* « Dates » : liste libellé / valeur, même forme que l'onglet Informations (plus de copie du bloc front) */
+  out.push(asideBox("Dates",
     `<dl class="dl dl--aside"><dt>Engagement</dt><dd>Régulier</dd>` +
     `<dt>Dates</dt><dd>Du 26 déc. 2026 au 30 juin 2027</dd>` +
     `<dt>Fréquence</dt><dd>Une demi-journée par semaine<span class="dl__note">Le mardi ou le jeudi matin, selon le planning du service</span></dd>` +
@@ -966,6 +967,7 @@ function moreItems() {
   const to = otherStates();
   if (to.length) items.push(["status", "Changer le statut"]);
   if (to.length) items.push("hr");
+  if (ROLES[r].seesNotes) items.push(["note", "Ajouter une note"]);
   if (r === "admin" && st === "Validée") items.push(["", "Mettre hors ligne"]);
   if (st === "Validée") items.push(["", "Mettre en pause les inscriptions"]);
   items.push(["parts", "Voir les participations"]);
@@ -994,7 +996,7 @@ function lastNote() {
     (count > 1 ? `<button type="button" class="link-btn" data-do="notes">Voir les ${count} notes</button>` : "") + "</div>";
 }
 function renderNotes() {
-  const notes = S.state === "Brouillon" ? [] : allNotes();
+  const notes = S.state === "Brouillon" ? S.sent : allNotes();
   $("notes-count").textContent = notes.length;
   $("tab-notes").setAttribute("aria-label", `Notes, ${notes.length} note${notes.length > 1 ? "s" : ""}`);
   $("notes-list").innerHTML = notes.length ? notes.map((n) =>
@@ -1177,6 +1179,18 @@ const DO = {
       '<p class="dialog-quote">Bonjour, c’est 2 heures par semaine, le mercredi après-midi : j’ai ajouté la fréquence. La rue Saint-Yon est notre deuxième accueil, les bénévoles peuvent choisir. Merci !</p>' +
       '<p class="modal__meta">Dans l’app : « Ouvrir la conversation » mène à la messagerie, où l’on peut répondre.</p>' }),
   notes: () => selectTab($("tab-notes")),
+  /* Note interne : visible des référents et modérateurs seulement, jamais du responsable */
+  note: () => openDialog({ title: "Ajouter une note", confirm: "Ajouter la note",
+    run: () => {
+      const text = ($("note-text").value || "").trim();
+      if (!text) return;
+      const d = new Date(), pad = (x) => String(x).padStart(2, "0");
+      S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], text,
+        when: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${pad(d.getMinutes())}` });
+      render();
+    },
+    body: '<p class="modal__meta">Seuls les référents et modérateurs verront cette note. Le responsable de la mission n’y a pas accès.</p>' +
+      '<label class="fr-label" for="note-text">Votre note</label><textarea class="fr-input" id="note-text" rows="5"></textarea>' }),
   offline: () => openDialog({ title: "Mettre hors ligne les missions de Nicolas Vaissaud", confirm: "Mettre hors ligne", danger: true, run: null,
     body: '<p class="modal__meta">Toutes les missions dont il est responsable ne seront plus visibles sur JeVeuxAider.gouv.fr. Vous pourrez les remettre en ligne une par une.</p>' }),
   refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: setState("Refusée"),

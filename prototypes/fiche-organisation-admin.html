@@ -538,14 +538,17 @@
   aside .kpi__n{min-width:64px}
   .flat .box-links{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}
   .infos__p{margin:0 0 16px;font-size:14px;line-height:24px}
-  .resp{padding:16px 0}
-  .resp + .resp{margin-top:0;padding-top:16px}
   .flat .notes__head{margin-bottom:8px}
   .flat .h-section__title{margin-bottom:16px}
   .flat .notes__head .h-section__title{margin:0}
-  .resp__dl{flex:none;width:280px;display:grid;grid-template-columns:72px 1fr;gap:0 12px;margin:0 16px 0 0;font-size:14px;line-height:24px}
-  .resp__dl dt{color:var(--text-mention-grey)}
-  .resp__dl dd{margin:0;font-weight:700;color:var(--text-title-grey)}
+  /* Responsables en tableau (famille BaseTable : en-tête bg gris + filet, th 14 bold, cellules 14, lignes séparées par un filet) */
+  .resp-table{width:100%;border-collapse:collapse;font-size:14px;line-height:24px}
+  .resp-table th{padding:12px 16px;text-align:left;font-weight:700;color:var(--text-default-grey);background:var(--background-alt-grey);border-bottom:1px solid var(--border-default-grey)}
+  .resp-table td{padding:16px;vertical-align:middle;color:var(--text-default-grey)}
+  .resp-table tbody tr + tr td{border-top:1px solid var(--border-default-grey)}
+  .resp-table .num{text-align:right;width:1%;white-space:nowrap}
+  .resp-table .col-actions{width:1%;padding-left:0}
+  .resp-table .person{margin:0}
   .gauge{position:relative;max-width:240px;margin:0 auto;text-align:center}
   .gauge svg{display:block;width:100%;height:auto;fill:none;stroke-width:16;stroke-linecap:round}
   .gauge__bg{stroke:var(--background-contrast-grey)}
@@ -711,7 +714,7 @@
       <section class="notes-tab" aria-labelledby="notes-title">
         <div class="notes__head">
           <h2 id="notes-title">Notes internes</h2>
-          <button type="button" class="btn btn--tertiary">Ajouter une note</button>
+          <button type="button" class="btn btn--tertiary" data-do="note">Ajouter une note</button>
         </div>
         <p class="muted" style="margin-top:0">Visibles par les référents et les admins seulement, jamais par l’organisation.</p>
         <div id="notes-list"></div>
@@ -947,6 +950,8 @@ function renderResp() {
   const invite = S.role !== "referent" ? '<button type="button" class="btn btn--tertiary">Inviter un responsable</button>' : "";
   $("resp").innerHTML =
     `<section aria-labelledby="h-resp"><div class="flat"><div class="notes__head"><h2 class="h-section__title" id="h-resp">${RESP.length} responsables</h2>${invite}</div>` +
+    `<table class="resp-table"><caption class="sr-only">Responsables de l’organisation</caption><thead><tr><th scope="col">Responsable</th><th scope="col">Rôle</th><th scope="col" class="num">Missions</th>` +
+    `<th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead><tbody>` +
     RESP.map((r, i) => {
       const menu = canManage ? `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-resp-${i}" aria-label="Actions pour ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false" aria-controls="resp-menu-${i}">${ICON.dots}</button>` +
         `<ul class="menu menu--sm" id="resp-menu-${i}" role="menu" hidden>` +
@@ -955,9 +960,9 @@ function renderResp() {
         `<li role="none"><button type="button" role="menuitem" data-do="">Retirer ce responsable</button></li>` +
         (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
         "</ul></div>" : "";
-      return `<div class="person resp"><span class="avatar" aria-hidden="true">${r.ini}</span><span class="person__txt"><span class="strong">${esc(r.name)}</span><br><span class="mention">${esc(r.email)}</span></span>` +
-        `<dl class="resp__dl"><dt>Rôle</dt><dd>${esc(r.role)}</dd><dt>Missions</dt><dd>${r.missions}</dd></dl>${menu}</div>`;
-    }).join("") + `</div></section>` +
+      return `<tr><td><div class="person"><span class="avatar" aria-hidden="true">${r.ini}</span><span class="person__txt"><span class="strong">${esc(r.name)}</span><br><span class="mention">${esc(r.email)}</span></span></div></td>` +
+        `<td>${esc(r.role)}</td><td class="num">${r.missions}</td><td class="col-actions">${menu}</td></tr>`;
+    }).join("") + `</tbody></table></div></section>` +
     `<section aria-labelledby="h-inv"><div class="flat"><h2 class="h-section__title" id="h-inv">1 invitation en attente</h2>` +
     `<div class="person"><span class="avatar avatar--ghost" aria-hidden="true">JM</span><span class="person__txt"><span class="strong">julie.martin@codeconut.fr</span><br><span class="mention">Invitée le 3 décembre 2026</span></span></div></div></section>`;
 }
@@ -973,6 +978,7 @@ function moreItems() {
   const r = S.role, items = [];
   const to = otherStates();
   if (to.length) items.push(["status", "Changer le statut"], "hr");
+  if (ROLES[r].seesNotes) items.push(["note", "Ajouter une note"]);
   items.push(["", "Voir les missions"], ["", "Voir les participations"]);
   if (r !== "referent") items.push(["", "Inviter un responsable"]);
   if (r === "admin") items.push(["", "Ajouter un responsable"]);
@@ -1172,6 +1178,18 @@ const DO = {
   message: () => sendMessage(false),
   remind: () => sendMessage(true),
   notes: () => selectTab($("tab-notes")),
+  /* Note interne : visible des référents et modérateurs seulement, jamais des responsables */
+  note: () => openDialog({ title: "Ajouter une note", confirm: "Ajouter la note",
+    run: () => {
+      const text = ($("note-text").value || "").trim();
+      if (!text) return;
+      const d = new Date(), pad = (x) => String(x).padStart(2, "0");
+      S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], text,
+        when: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${pad(d.getMinutes())}` });
+      render();
+    },
+    body: '<p class="modal__meta">Seuls les référents et modérateurs verront cette note. Les responsables de l’organisation n’y ont pas accès.</p>' +
+      '<label class="fr-label" for="note-text">Votre note</label><textarea class="fr-input" id="note-text" rows="5"></textarea>' }),
   refuse: () => openDialog({ title: "Refuser l’organisation", confirm: "Refuser l’organisation", danger: true, run: setState("Refusée"),
     body: '<p class="modal__meta">Les responsables reçoivent le motif par e-mail.</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Motif du refus</legend>' +
       ["Informations insuffisantes", "Non conforme à la charte", "Autre"].map((m, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="rr-${i}" name="refus"${i ? "" : " checked"}><label class="fr-label" for="rr-${i}">${m}</label></div></div>`).join("") + "</fieldset>" }),

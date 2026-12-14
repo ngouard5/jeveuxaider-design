@@ -416,7 +416,7 @@
   .aside{gap:24px !important}
   .aside-box__head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;line-height:24px}
   /* Même style que les titres du contenu (« Présentation de la mission » : .details h2) */
-  .aside-box__head h3{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .aside-box__head h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .aside-box__head a{display:inline-flex;align-items:center;gap:2px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;font-weight:500}
   .aside-box__head a:hover{text-decoration:underline}
   .aside-box__head a svg{width:16px;height:16px}
@@ -470,7 +470,7 @@
   .risk__t svg{width:20px;height:20px;color:var(--text-default-error)}
   .flat .risk__x{margin:8px 0 0 28px;font-style:italic;color:var(--text-mention-grey)}
   .risk__link{display:inline-block;margin:4px 0 0 28px;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-underline-offset:3px}
-  .flat .moder__t{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .flat .moder__t{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .moder__s{margin:0;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
   .person{display:flex;align-items:center;gap:12px}
   .person--sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
@@ -525,7 +525,7 @@
      Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
      Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, bloc Informations)
      Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
-  .place h2,.prereq h3{font-size:18px;line-height:28px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-title-grey)}
+  .place h2,.prereq h3{font-size:16px;line-height:24px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-title-grey)}
   .place p{font-size:14px;line-height:24px}
   .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
   .flat .front__strong,.front__dates dd{font-size:14px;line-height:24px}
@@ -541,6 +541,30 @@
   .summary__v{display:block}
 
   .dl__note{display:block;font-weight:400;color:var(--text-mention-grey)}
+
+  /* « En bref » : le visuel de la mission en bandeau, puis la liste */
+  /* Visuel en vignette (taille de la carte de mission, jamais plus grand : l'image source fait 761 px de large) */
+  .brief__visual{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border-default-grey);font-size:14px;line-height:24px}
+  .brief__visual img{display:block;flex:none;width:240px;height:auto;aspect-ratio:761/363;object-fit:cover}
+  .brief__visual p{margin:0;color:var(--text-mention-grey)}
+  .brief__edit{display:inline-flex;align-items:center;gap:2px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .brief__edit:hover{text-decoration:underline}
+  .dl .link-btn{margin:0 0 0 8px;font-weight:400}
+  /* Encadré sans titre visible (« Places », « Dates ») : « Modifier » en haut à droite, le contenu lui laisse la place */
+  .flat--bare{position:relative}
+  .aside-box__edit{position:absolute;top:24px;right:24px;display:inline-flex;align-items:center;gap:2px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .aside-box__edit:hover{text-decoration:underline}
+  .aside-box__edit svg{width:16px;height:16px;fill:currentColor}
+  .flat--bare .kpi--lead,.flat--bare .when__range,.flat--bare .places-line{padding-right:88px}
+  .flat .kpi--lead{gap:12px;margin:0}
+  .flat .kpi--lead .kpi__l{font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .flat .kpi__note{margin-top:4px}
+  /* « Dates » : la période en tête (18/28 gras, emoji calendrier comme 📍 pour le lieu), le rythme et le délai dessous, puis le détail */
+  .when{display:flex;gap:12px;align-items:flex-start}
+  .when__ico{flex:none;font-size:20px;line-height:24px}
+  .flat .when__range{font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .flat .when__rel{margin-top:4px;font-weight:700;color:var(--text-default-info)}
+  .when + .dl,.kpi + .when__dl{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
   .note__body{font-size:14px;line-height:24px}
   .log__toggle,.log__main,.log__body,.h-head{font-size:14px;line-height:24px}
   .h-who{line-height:24px}
@@ -666,7 +690,13 @@
         <div class="col">
           <!-- « En bref » : caractéristiques de la mission, liste libellé / valeur sur deux colonnes
                (même forme que « Dates » et « Informations »), à la place de l'ancien bloc à tags repris de la fiche front -->
+          <!-- Le visuel de la mission (celui que voient les bénévoles en haut de la fiche front) ouvre le bloc, en vignette :
+               il redonne un visage à la mission et remplace l'encadré « Visuel » de la colonne de droite -->
           <section class="box" aria-labelledby="h-brief">
+            <div class="brief__visual">
+              <img src="ressources/mission-visuel-2_1.jpg" alt="Visuel de la mission" width="761" height="363">
+              <div><p>Affiché sur la fiche et la carte de la mission</p><a class="brief__edit" href="#" id="visual-edit">Modifier le visuel</a></div>
+            </div>
             <h2 class="h-section__title" id="h-brief">En bref</h2>
             <!-- Une colonne : intitulé à gauche, une valeur par ligne (jusqu'à 2 domaines, 2 activités, plusieurs publics).
                  Formes écartées : 4 colonnes (zigzag), intitulé au-dessus (paires mal séparées), tags (trop chargé). -->
@@ -947,8 +977,14 @@ function lastMessage() { return S.sent.find((x) => x.msg) || REQUEST; }
 
 
 /* ---------- Encadrés de la colonne de droite ---------- */
-function asideBox(title, body, link, after = "") {
-  /* Titre DANS le bloc blanc (petit titre gras, sans capitales), lien sur la même ligne à droite */
+function asideBox(title, body, link, after = "", bare = false) {
+  /* Titre DANS le bloc blanc (petit titre gras, sans capitales), lien sur la même ligne à droite.
+     Pas de fond bleu sur « Places » ni « Dates » (essayé et retiré le 14/12/2026).
+     bare : contenu assez parlant pour se passer de titre (« 3 places restantes sur 10 », la période des dates) —
+     titre gardé pour les lecteurs d'écran, lien « Modifier » en haut à droite du bloc */
+  if (bare) return `<section><div class="flat flat--bare"><h3 class="sr-only">${title}</h3>` +
+    (link ? `<a class="aside-box__edit" href="#" aria-label="${link} ${title.toLowerCase()}">${link}${ICON.right}</a>` : "") +
+    `${body}</div>${after}</section>`;
   return `<section><div class="flat">` + (title ? `<div class="aside-box__head"><h3>${title}</h3>${link ? `<a href="#">${link}${ICON.right}</a>` : ""}</div>` : "") +
     `${body}</div>${after}</section>`;
 }
@@ -977,13 +1013,14 @@ function renderAside() {
   /* Le chiffre utile : les places restantes (pour le responsable : faut-il chercher plus de bénévoles ?) */
   const offlineStates = ["Brouillon", "En attente de validation", "En cours de traitement"];
   const placesBox = asideBox("Places", !pub
-    ? `<div class="kpi kpi--places"><span class="kpi__n">${MAX}</span><span><span class="strong">bénévoles recherchés</span></span></div>`
+    /* Sans titre « Places » : la phrase en tient lieu, en 16/24 gras comme en prod (BoxPlace) */
+    ? `<p class="kpi kpi--lead"><span class="kpi__n">${MAX}</span><span class="kpi__l">bénévoles recherchés</span></p>`
     : left
-    ? `<div class="kpi kpi--places"><span class="kpi__n">${left}</span><span><span class="strong">place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</span>` +
-      (pub ? `<br><span class="mention">Les participations en attente et en cours occupent déjà une place.</span>` : "") + `</span></div>`
+    ? `<p class="kpi kpi--lead"><span class="kpi__n">${left}</span><span class="kpi__l">place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</span></p>` +
+      `<p class="mention kpi__note">Les participations en attente et en cours occupent déjà une place.</p>`
     : `<p class="places-line"><span class="strong">Mission complète : ${MAX} places occupées sur ${MAX}.</span>` +
       (mod ? "" : " Pour accueillir plus de bénévoles, augmentez le nombre de places.") + `</p>`,
-    S.state === "Brouillon" || locked ? "" : "Modifier", market);
+    S.state === "Brouillon" || locked ? "" : "Modifier", market, true);
   /* Places : en ligne (validée ou terminée), les places restantes, en tête de colonne. Avant la mise en ligne, le nombre de
      bénévoles recherchés, dans un encadré à part après « Dates ». Refusée ou annulée : rien. */
   if (pub) out.push(placesBox);
@@ -996,11 +1033,16 @@ function renderAside() {
        sous sa ligne, une valeur par ligne (sites triés par nombre de consultations). */
     const detail = S.visitsOpen ? `<ul class="visits-list" id="visits-detail" aria-label="Consultations par site partenaire">` +
       VISITS.map(([site, n]) => `<li>${site} · ${n}</li>`).join("") + "</ul>" : "";
-    visibility = `<section class="box" aria-labelledby="h-visib"><h2 class="h-section__title" id="h-visib">Visibilité</h2>` +
-      `<dl class="dl summary"><dt>Consultations</dt><dd>192 depuis la mise en ligne</dd>` +
-      `<dt>Via des sites partenaires</dt><dd>10 <button type="button" class="link-btn" data-do="visits" id="btn-visits" aria-expanded="${S.visitsOpen}" aria-controls="visits-detail">${S.visitsOpen ? "Masquer le détail" : "Voir le détail"}</button>${detail}</dd>` +
-      `<dt>Diffusion</dt><dd>8 sites partenaires sur 10</dd></dl>` +
-      `<a class="box-link" href="#">${mod ? "Gérer la diffusion des missions de l’organisation" : "Gérer la diffusion de vos missions"}${ICON.right}</a></section>`;
+    const partners = `<dt>Via des sites partenaires</dt><dd>10 <button type="button" class="link-btn" data-do="visits" id="btn-visits" aria-expanded="${S.visitsOpen}" aria-controls="visits-detail">${S.visitsOpen ? "Masquer le détail" : "Voir le détail"}</button>${detail}</dd>`;
+    const manage = `<a class="box-link" href="#">${mod ? "Gérer la diffusion des missions de l’organisation" : "Gérer la diffusion de vos missions"}${ICON.right}</a>`;
+    /* Modérateur et référent : une ligne « Consultations », en bas de la colonne de gauche.
+       Responsable : un seul encadré dans la colonne de droite, après « Dates » — le chiffre en gros (il motive, comme la jauge
+       du score d'engagement de la fiche organisation), puis le détail. Le séparer en deux encadrés rendait l'ensemble incompréhensible. */
+    if (mod) visibility = `<section class="box" aria-labelledby="h-visib"><h2 class="h-section__title" id="h-visib">Visibilité</h2>` +
+      `<dl class="dl summary"><dt>Consultations</dt><dd>192 depuis la mise en ligne</dd>${partners}</dl>${manage}</section>`;
+    else visibility = asideBox("Visibilité",
+      `<div class="kpi"><span class="kpi__n">192</span><span class="strong">consultations depuis la mise en ligne</span></div>` +
+      `<dl class="dl dl--aside when__dl">${partners}</dl>${manage}`);
   }
 
   if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox(null,
@@ -1024,21 +1066,26 @@ function renderAside() {
     (mod ? `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
       `<div class="org__txt"><p class="org__name"><a class="org__link" href="#">Codeconut</a>${badge("Validée")}</p><p class="mention">Association</p></div></div>` : "") +
     `<div class="person${mod ? " person--sep" : ""}"><span class="avatar" aria-hidden="true">NV</span><span class="person__txt"><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span>${respMenu}</div>`));
-  /* Modérateur : l'organisation sert à la modération, en haut. Responsable : c'est lui-même, en bas de colonne. */
-  if (mod) out.push(peopleBox);
-  /* « Dates » : liste libellé / valeur, même forme que le bloc Informations (plus de copie du bloc front) */
+  /* « Dates » : la période en tête avec 📅, le rythme et où on en est (aujourd'hui : 14/12/2026), puis le détail en liste.
+     Le délai relatif aide le modérateur à repérer une incohérence de dates et le responsable à se situer. */
+  const rel = { "Terminée": "Mission terminée", "Refusée": "", "Annulée": "" }[S.state] ?? "Commence dans 12 jours";
   out.push(asideBox("Dates",
-    `<dl class="dl dl--aside"><dt>Engagement</dt><dd>Régulier</dd>` +
-    `<dt>Dates</dt><dd>Du 26 déc. 2026 au 30 juin 2027</dd>` +
-    `<dt>Fréquence</dt><dd>Une demi-journée par semaine<span class="dl__note">Le mardi ou le jeudi matin, selon le planning du service</span></dd>` +
-    `<dt>Durée min.</dt><dd>6 mois</dd>` +
-    `</dl>`,
-    locked ? "" : "Modifier"));
+    `<div class="when"><span class="when__ico" aria-hidden="true">📅</span><div>` +
+    `<p class="when__range">Du 26 déc. 2026 au 30 juin 2027</p>` +
+    `<p>Engagement régulier · Une demi-journée par semaine</p>` +
+    (rel ? `<p class="when__rel">${rel}</p>` : "") + `</div></div>` +
+    `<dl class="dl dl--aside"><dt>Créneaux</dt><dd>Le mardi ou le jeudi matin, selon le planning du service</dd>` +
+    `<dt>Durée min.</dt><dd>6 mois</dd></dl>`,
+    locked ? "" : "Modifier", "", true));
+  /* Modérateur : l'organisation sous « Dates », sauf pendant la modération (en attente, en cours de traitement) où elle
+     passe en bas de colonne, après les éléments à vérifier. Responsable : c'est lui-même, en bas de colonne. */
+  const moderating = ["En attente de validation", "En cours de traitement"].includes(S.state);
+  if (mod && !moderating) out.push(peopleBox);
+  /* Responsable : « Visibilité » (consultations) sous « Dates » */
+  if (!mod) out.push(visibility);
   if (offlineStates.includes(S.state)) out.push(placesBox);
-  /* Visuel de la mission (étape « Visuel » du formulaire, pages/admin/missions/[id]/visuel.vue) : celui que les bénévoles voient en haut du bloc de la fiche front */
-  out.push(asideBox("Visuel",
-    `<div class="visual-row"><img class="visual" src="ressources/mission-visuel-2_1.jpg" alt="Visuel de la mission" width="761" height="363"><p class="mention">Affiché sur la fiche et la carte de la mission</p></div>`,
-    S.state === "Terminée" ? "" : "Modifier"));
+  /* Le visuel est en tête du bloc « En bref » (colonne de gauche) ; son lien « Modifier » suit la même règle qu'avant */
+  $("visual-edit").hidden = locked;
   if (S.role === "admin") out.push(asideBox("Référents du département",
     /* components/section/BoxReferents.vue : tags du profil visibles de l'admin seulement (tag d'exemple) */
     `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span class="person__txt"><span class="strong">Claire Robin</span> <span class="tag tag--sm">Préfecture</span><br>` +
@@ -1046,7 +1093,7 @@ function renderAside() {
     `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-ref" aria-label="Actions pour Claire Robin" aria-haspopup="menu" aria-expanded="false" aria-controls="ref-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
     `<ul class="menu menu--sm" id="ref-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li>` +
     `<li role="none"><button type="button" role="menuitem" data-do="">Envoyer un message</button></li></ul></div></div>`, "Consulter"));
-  if (!mod) out.push(peopleBox);
+  if (!mod || moderating) out.push(peopleBox);
   $("aside").innerHTML = out.join("");
   /* « Informations » (dont les consultations, ex-bloc « Visites ») : données de référence consultées rarement, en bas de la colonne de gauche */
   $("infos").innerHTML =
@@ -1056,7 +1103,7 @@ function renderAside() {
     `<dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
     /* Ex-bloc « Visites » : un seul chiffre, une ligne suffit */
     /* Modérateur et référent : une ligne suffit (ils ne règlent pas la diffusion). Le responsable a l'encadré « Visibilité ». */
-    `</dl></div></section>` + visibility;
+    `</dl></div></section>` + (mod ? visibility : "");
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */

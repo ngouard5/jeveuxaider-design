@@ -445,12 +445,8 @@
   .front__dates dd{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .front .mention b{font-weight:700;color:var(--text-title-grey)}
   /* Encadré « Places » (BoxPlace.vue) + encart marketplace : bg #F5F5FE p-8 border-b/l/r, titre text-lg bold */
-  /* Typo de BoxPlace : chiffre text-4xl, libellés en 16px */
-  .kpi--lg .kpi__n{font-size:40px;line-height:48px}
-  .kpi--lg .strong{font-size:16px;line-height:24px}
-  aside .kpi--lg{gap:8px} aside .kpi--lg .kpi__n{min-width:0} /* chiffre collé à son libellé */
   .market{padding:32px;text-align:center;background:var(--background-alt-blue-france);border:1px solid var(--border-default-grey);border-top:0}
-  .market p{margin:0;font-size:18px;line-height:28px}
+  .market p{margin:0;font-size:16px;line-height:24px}
   .market__title{font-weight:700;color:var(--text-title-grey)}
   .market__sub{color:var(--text-mention-grey)}
   .market img{display:block;margin:24px auto;max-width:100%;height:auto}
@@ -492,12 +488,34 @@
   /* Chiffre clé (BoxVisitsStatistics : 28px bold + libellé) */
   .kpi{display:flex;align-items:center;gap:16px}
   .kpi__n{font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
-  .kpi__n--todo{color:var(--text-action-high-blue-france)}
-  aside .kpi__n{min-width:40px} /* libellés alignés entre places et participations */
+  /* Lignes de statut (BaseStackedList : filet entre les lignes, flèche à droite), cliquables vers la liste filtrée */
+  .stat-list{margin:0;padding:0;list-style:none}
+  .stat-list li::marker{content:none}
+  .stat-list li{padding:0}
+  .stat-list li + li{border-top:1px solid var(--border-default-grey)}
+  .stat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;line-height:24px;color:var(--text-default-grey);text-decoration:none;background-image:none}
+  .stat-row:hover{background-color:var(--background-default-grey-hover)}
+  .stat-row svg{flex:none;width:16px;height:16px;fill:currentColor}
+  .stat-row__n{font-weight:700;color:var(--text-title-grey)}
+  .stat-row--hot,.stat-row--hot .stat-row__n{font-weight:700;color:var(--text-action-high-blue-france)}
+  .visits__partners{margin:12px 0 0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .visits__partners .strong{color:var(--text-title-grey)}
+  .visits__partners .link-btn{margin:0 0 0 4px}
+  /* Détail sans filets : une liste libellé / chiffre, comme dans BoxVisitsStatistics */
+  .visits-table{width:100%;max-width:400px;margin-top:8px;border-collapse:collapse;font-size:14px;line-height:24px}
+  .visits-table td{padding:2px 0;color:var(--text-mention-grey)}
+  .visits-table td.num{font-weight:700;color:var(--text-title-grey)}
+  .visits-table .num{text-align:right}
+  .visits__diff{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
+  .visits__diff .mention{margin:0;font-size:14px;line-height:24px}
+  .visits__diff .box-link{margin-top:4px}
+  aside .kpi--places{align-items:flex-start;gap:16px} aside .kpi--places .kpi__n{min-width:0}
+  .places-line{margin:0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  .places-line .strong{color:var(--text-title-grey)}
   .kpi + .kpi{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
-  .flat .box-link{display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
-  .flat .box-link:hover{text-decoration:underline}
-  .flat .box-link svg{width:16px;height:16px;fill:currentColor}
+  .flat .box-link,.box .box-link{display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .flat .box-link:hover,.box .box-link:hover{text-decoration:underline}
+  .flat .box-link svg,.box .box-link svg{width:16px;height:16px;fill:currentColor}
 
   /* Onglet Notes (BoxNotes / CardNote) — pleine largeur */
   .notes-tab{max-width:800px}
@@ -513,14 +531,16 @@
   /* ===== Échelle typographique unique de la page =====
      Titre de bloc : 22 px (contenu et onglets) / 18 px (colonne, sous-titres, bloc d'action)
      Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
-     Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, Informations)
+     Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, bloc Informations)
      Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
   .place h2{font-size:18px;line-height:28px;text-transform:none}
   .prereq h3{font-size:18px;line-height:28px}
   .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
-  .flat .front__strong,.front__dates dd,.kpi--lg .strong{font-size:14px;line-height:24px}
+  .flat .front__strong,.front__dates dd{font-size:14px;line-height:24px}
   .kpi .strong{font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .kpi .mention{font-size:14px;line-height:24px;color:var(--text-mention-grey)}
+  #infos{display:flex;flex-direction:column;gap:24px}
+  #infos:empty{display:none}
   #infos .dl{font-size:14px;line-height:24px}
   .dl__note{display:block;font-weight:400;color:var(--text-mention-grey)}
   .note__body{font-size:14px;line-height:24px}
@@ -556,6 +576,7 @@
       <select id="demo-todo">
         <option value="3" selected>3</option>
         <option value="0">0</option>
+        <option value="6">6 (mission complète)</option>
       </select>
     </label>
     <label>Le responsable a répondu
@@ -638,8 +659,6 @@
         Notes <span class="tab__count" id="notes-count">2</span></button>
       <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
         Historique</button>
-      <button type="button" class="tab" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="false" tabindex="-1">
-        Informations</button>
     </div>
 
     <!-- ===== Onglet Mission : contenu 2/3 + encadrés 1/3 ===== -->
@@ -691,6 +710,9 @@
               <ul class="tags"><li><span class="tag">Être à l’écoute, faire preuve d’empathie</span></li><li><span class="tag">Informer, accompagner un patient</span></li><li><span class="tag">Accomplir des formalités administratives</span></li></ul>
             </div>
           </section>
+
+          <!-- Informations (dont les consultations) : données de référence consultées rarement, en bas de la colonne (ex-onglet Informations) -->
+          <div id="infos"></div>
         </div>
 
         <aside class="aside" id="aside" aria-label="Informations sur la mission"></aside>
@@ -719,10 +741,6 @@
           <div class="h-box h-box--logs"><h2 class="h-section__title h-section__title--pad" id="h-logs">Modifications</h2><ol class="h-list" id="logs"></ol></div>
         </section>
       </div>
-    </div>
-    <!-- ===== Onglet Informations : données de référence, sorties de la colonne de droite ===== -->
-    <div class="panel-wrap" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos" hidden>
-      <div class="history-tab" id="infos"></div>
     </div>
   </div>
 </main>
@@ -833,7 +851,7 @@ const STATES = {
   "Annulée":                  { tone: "error",   to: { admin: ["Refusée"] } },
 };
 
-const S = { role: "referent", state: "En attente de validation", todo: 3, replied: false, sent: [] };
+const S = { role: "referent", state: "En attente de validation", todo: 3, replied: false, sent: [], visitsOpen: false };
 /* Échange avec le responsable : la demande envoyée le 05/12 (note créée automatiquement avec le message) */
 const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
   text: "Bonjour, la mission est indiquée « engagement régulier », mais les dates vont du 26 décembre au 30 juin sans fréquence précisée. Pouvez-vous indiquer le nombre d’heures par semaine ? La deuxième adresse (28 rue Saint-Yon) est-elle bien un lieu de mission ?" };
@@ -878,7 +896,7 @@ function actionBlock() {
     title: "Votre mission est en cours de validation",
     text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
   if (!mod && S.state === "Validée" && S.todo > 0) return {
-    title: `${S.todo} participation${S.todo > 1 ? "s" : ""} à traiter`,
+    title: `${S.todo} bénévole${S.todo > 1 ? "s" : ""} en attente de votre réponse`,
     text: "Des bénévoles ont proposé leur aide sur cette mission. Répondez-leur rapidement : sans nouvelles, ils s’engagent ailleurs.",
     btns: BTN.parts };
   return null;
@@ -894,20 +912,52 @@ function asideBox(title, body, link, after = "") {
 function renderAside() {
   const mod = S.role !== "responsable";
   const out = [];
-  /* Places et participations : un seul encadré (BoxPlace.vue + bloc Participations). Les places restent modifiables
-     (« Modifier » absent sur un brouillon ou une mission terminée). Hors ligne : seulement les places. */
   const locked = S.state === "Terminée";
-  const places = `<div class="kpi kpi--lg"><span class="kpi__n">3</span><span><span class="strong">places restantes</span><br><span class="mention">7 sur 10</span></span></div>`;
-  const parts = isPublished() ? `<div class="kpi"><span class="kpi__n${S.todo ? " kpi__n--todo" : ""}">${S.todo}</span><span><span class="strong">participations à traiter</span><br><span class="mention">en attente d’une réponse</span></span></div>` +
-    `<div class="kpi"><span class="kpi__n">12</span><span><span class="strong">participations au total</span><br><span class="mention">dont 7 validées</span></span></div>` +
-    `<a class="box-link" href="#">Voir les participations${ICON.right}</a>` : "";
+  /* Places : une participation en attente, en cours ou validée occupe une place (règle de l'app, confirmée le 14/12/2026).
+     10 places, en cours 1 et validées 3 fixes ; « en attente » vient du réglage de démo. Hors ligne : aucune participation. */
+  const pub = isPublished();
+  const MAX = 10, ONGOING = pub ? 1 : 0, VALID = pub ? 3 : 0, taken = Math.min(MAX, (pub ? S.todo : 0) + ONGOING + VALID), left = MAX - taken;
   /* Encart « Trouver des bénévoles » si useMarketplaceMission().canAccess (validée, en ligne, places restantes) — responsable seulement */
-  const market = S.state === "Validée" && !mod ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
+  const market = S.state === "Validée" && !mod && left > 0 ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
       `<img src="ressources/group-benevoles.svg" alt="" width="231" height="90"><a class="btn btn--secondary" href="#">Trouver des bénévoles</a></div>` : "";
-  const placesBox = asideBox(isPublished() ? "Places et participations" : "Places", places + parts,
+  /* Mission en ligne : deux encadrés, « Participations » puis « Places » (repris du drawer Figma « Gérer des missions »), pour tous les rôles.
+     « Participations » : une ligne par statut (BaseStackedList), chacune mène à la liste filtrée ; lignes à 0 masquées.
+     Responsable : « en attente de votre réponse » mise en avant, lien « Traiter les participations ».
+     Référent et admin : ce n'est pas à eux de répondre, donc « en attente d’une réponse de l’organisation », rien de mis en avant,
+     lien « Voir les participations ».
+     « Places » : le nombre de places restantes, avec la règle de calcul en une phrase (sinon « 3 validées » et
+     « 3 restantes sur 10 » ne s'additionnent pas pour le lecteur). */
+  if (pub) {
+    const rows = [[S.todo, mod ? "en attente d’une réponse de l’organisation" : "en attente de votre réponse", !mod], [ONGOING, "en cours de traitement"], [VALID, "validée", false, true]]
+      .filter((r) => r[0] > 0)
+      .map(([n, l, hot, plural]) => `<li><a class="stat-row${hot ? " stat-row--hot" : ""}" href="#" data-do="parts"><span><span class="stat-row__n">${n}</span> ${plural && n > 1 ? l + "s" : l}</span>${ICON.right}</a></li>`).join("");
+    out.push(asideBox("Participations", rows ? `<ul class="stat-list">${rows}</ul>` : '<p class="mention">Aucune participation pour l’instant.</p>',
+      mod ? "Voir les participations" : "Traiter les participations"));
+  }
+  /* Le chiffre utile : les places restantes (pour le responsable : faut-il chercher plus de bénévoles ?) */
+  const placesBox = asideBox("Places", left
+    ? `<div class="kpi kpi--places"><span class="kpi__n">${left}</span><span><span class="strong">place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</span>` +
+      (pub ? `<br><span class="mention">Les participations en attente et en cours occupent déjà une place.</span>` : "") + `</span></div>`
+    : `<p class="places-line"><span class="strong">Mission complète : ${MAX} places occupées sur ${MAX}.</span>` +
+      (mod ? "" : " Pour accueillir plus de bénévoles, augmentez le nombre de places.") + `</p>`,
     S.state === "Brouillon" || locked ? "" : "Modifier", market);
   /* En ligne : en tête (participations à traiter). Sinon : après « Dates », comme avant. */
   if (isPublished()) out.push(placesBox);
+  /* Responsable, mission en ligne : « Visibilité », tout en bas de la colonne de gauche (après « Informations »).
+     Repris de components/mission/BoxVisitsStatistics.vue. « Gérer » y mène à /admin/organisations/:id/diffusions : le réglage vaut pour
+     toutes les missions de l'organisation, d'où le libellé explicite. « sites partenaires » plutôt que « API Engagement ». */
+  let visibility = "";
+  if (!mod && isPublished()) {
+    const detail = S.visitsOpen ? `<table class="visits-table" id="visits-detail"><caption class="sr-only">Consultations par site partenaire</caption>` +
+      `<thead class="sr-only"><tr><th scope="col">Site partenaire</th><th scope="col">Consultations</th></tr></thead><tbody>` +
+      VISITS.map(([site, n]) => `<tr><td>${site}</td><td class="num">${n}</td></tr>`).join("") + "</tbody></table>" : "";
+    visibility = `<section class="box" aria-labelledby="h-visib"><h2 class="h-section__title" id="h-visib">Visibilité</h2>` +
+      `<div class="kpi"><span class="kpi__n">192</span><span><span class="strong">consultations</span><br><span class="mention">depuis la mise en ligne</span></span></div>` +
+      `<p class="visits__partners">dont <span class="strong">10 sur des sites partenaires</span> <button type="button" class="link-btn" data-do="visits" id="btn-visits" aria-expanded="${S.visitsOpen}" aria-controls="visits-detail">${S.visitsOpen ? "Masquer le détail" : "Voir le détail"}</button></p>` +
+      detail +
+      `<div class="visits__diff"><p class="mention">Vos missions sont diffusées sur 8 sites partenaires sur 10.</p>` +
+      `<a class="box-link" href="#">Gérer la diffusion de vos missions${ICON.right}</a></div></section>`;
+  }
   if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox(null,
     /* components/section/mission/BoxAideModeration.vue, état sans alerte */
     `<div class="moder__head"><span class="moder__ico" aria-hidden="true">🧞‍♂️</span><div><p class="moder__t">On peut vous aider à modérer ?</p>` +
@@ -924,11 +974,13 @@ function renderAside() {
     `<ul class="menu menu--sm" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
     (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="offline">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
     "</ul></div>" : "";
-  out.push(asideBox(mod ? "Organisation" : "Responsable",
+  const peopleBox = (asideBox(mod ? "Organisation" : "Responsable",
     (mod ? `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
       `<div class="org__txt"><p class="org__name"><a class="org__link" href="#">Codeconut</a>${badge("Validée")}</p><p class="mention">Association</p></div></div>` : "") +
     `<div class="person${mod ? " person--sep" : ""}"><span class="avatar" aria-hidden="true">NV</span><span class="person__txt"><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span>${respMenu}</div>`));
-  /* « Dates » : liste libellé / valeur, même forme que l'onglet Informations (plus de copie du bloc front) */
+  /* Modérateur : l'organisation sert à la modération, en haut. Responsable : c'est lui-même, en bas de colonne. */
+  if (mod) out.push(peopleBox);
+  /* « Dates » : liste libellé / valeur, même forme que le bloc Informations (plus de copie du bloc front) */
   out.push(asideBox("Dates",
     `<dl class="dl dl--aside"><dt>Engagement</dt><dd>Régulier</dd>` +
     `<dt>Dates</dt><dd>Du 26 déc. 2026 au 30 juin 2027</dd>` +
@@ -942,15 +994,17 @@ function renderAside() {
     S.state === "Terminée" ? "" : "Modifier"));
   if (S.role === "admin") out.push(asideBox("Référents du département",
     `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span><span class="strong">Claire Robin</span><br><span class="mention">Charente-Maritime (17)</span></span></div>`, "Consulter"));
+  if (!mod) out.push(peopleBox);
   $("aside").innerHTML = out.join("");
-  /* Onglet « Informations » : données de référence consultées rarement (ex-encadrés « Informations » et « Visites ») */
+  /* « Informations » (dont les consultations, ex-bloc « Visites ») : données de référence consultées rarement, en bas de la colonne de gauche */
   $("infos").innerHTML =
-    `<section aria-labelledby="h-infos"><div class="h-box"><h2 class="h-section__title" id="h-infos">Informations</h2>` +
+    `<section class="box" aria-labelledby="h-infos"><div><h2 class="h-section__title" id="h-infos">Informations</h2>` +
     `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd>` +
     `<dt>Type</dt><dd>Mission en présentiel</dd><dt>Domaine</dt><dd>Prévention et protection</dd>` +
-    `<dt>Domaine secondaire</dt><dd>-</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd></dl></div></section>` +
-    (isPublished() ? `<section aria-labelledby="h-visits"><div class="h-box"><h2 class="h-section__title" id="h-visits">Visites</h2>` +
-      `<div class="kpi"><span class="kpi__n">248</span><span><span class="strong">consultations</span><br><span class="mention">depuis sa mise en ligne</span></span></div></div></section>` : "");
+    `<dt>Domaine secondaire</dt><dd>-</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
+    /* Ex-bloc « Visites » : un seul chiffre, une ligne suffit */
+    /* Modérateur et référent : une ligne suffit (ils ne règlent pas la diffusion). Le responsable a l'encadré « Visibilité ». */
+    (isPublished() && mod ? `<dt>Consultations</dt><dd>192, dont 10 sur des sites partenaires</dd>` : "") + `</dl></div></section>` + visibility;
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
@@ -959,6 +1013,9 @@ function otherStates() {
     ? ["En cours de traitement", "Validée", "Refusée"] : [];
   return (STATES[S.state].to[S.role] || []).filter((x) => !inBlock.includes(x));
 }
+
+/* Consultations venues des sites partenaires (API Engagement), triées par nombre décroissant */
+const VISITS = [["Benevole.com", 5], ["Associations.gouv.fr", 3], ["SciencesPo", 1], ["OneHeart", 1]];
 
 /* ---------- Menu « … » (section/mission/Actions.vue + changement de statut) ---------- */
 function moreItems() {
@@ -1205,6 +1262,7 @@ const DO = {
         to.map((s, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="ns-${i}" name="new-state" value="${esc(s)}"${i ? "" : " checked"}><label class="fr-label" for="ns-${i}">${esc(s)}</label></div></div>`).join("") +
         "</fieldset>" });
   },
+  visits: () => { S.visitsOpen = !S.visitsOpen; render(); $("btn-visits")?.focus(); },
   parts: () => openDialog({ title: "Vers la liste des participations", confirm: "OK", run: null,
     body: '<p class="modal__meta">Dans l’app : <code>/admin/participations?filter[mission.id]=28319</code> — la liste existante, filtrée sur cette mission.</p>' }),
 };

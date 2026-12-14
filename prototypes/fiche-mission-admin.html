@@ -498,17 +498,9 @@
   .stat-row svg{flex:none;width:16px;height:16px;fill:currentColor}
   .stat-row__n{font-weight:700;color:var(--text-title-grey)}
   .stat-row--hot,.stat-row--hot .stat-row__n{font-weight:700;color:var(--text-action-high-blue-france)}
-  .visits__partners{margin:12px 0 0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
-  .visits__partners .strong{color:var(--text-title-grey)}
-  .visits__partners .link-btn{margin:0 0 0 4px}
-  /* Détail sans filets : une liste libellé / chiffre, comme dans BoxVisitsStatistics */
-  .visits-table{width:100%;max-width:400px;margin-top:8px;border-collapse:collapse;font-size:14px;line-height:24px}
-  .visits-table td{padding:2px 0;color:var(--text-mention-grey)}
-  .visits-table td.num{font-weight:700;color:var(--text-title-grey)}
-  .visits-table .num{text-align:right}
-  .visits__diff{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
-  .visits__diff .mention{margin:0;font-size:14px;line-height:24px}
-  .visits__diff .box-link{margin-top:4px}
+  .dl.summary .link-btn{margin:0 0 0 8px;font-weight:400}
+  .visits-list{margin:4px 0 0;padding:0;list-style:none;font-weight:400;color:var(--text-mention-grey)}
+  .visits-list li::marker{content:none}
   aside .kpi--places{align-items:flex-start;gap:16px} aside .kpi--places .kpi__n{min-width:0}
   .places-line{margin:0;font-size:14px;line-height:24px;color:var(--text-mention-grey)}
   .places-line .strong{color:var(--text-title-grey)}
@@ -533,8 +525,8 @@
      Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
      Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, bloc Informations)
      Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
-  .place h2{font-size:18px;line-height:28px;text-transform:none}
-  .prereq h3{font-size:18px;line-height:28px}
+  .place h2,.prereq h3{font-size:18px;line-height:28px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-title-grey)}
+  .place p{font-size:14px;line-height:24px}
   .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
   .flat .front__strong,.front__dates dd{font-size:14px;line-height:24px}
   .kpi .strong{font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
@@ -542,6 +534,12 @@
   #infos{display:flex;flex-direction:column;gap:24px}
   #infos:empty{display:none}
   #infos .dl{font-size:14px;line-height:24px}
+  /* « En bref » : comme « Dates » (libellé gris à gauche, valeur en gras), une valeur par ligne */
+  .dl.summary{grid-template-columns:200px 1fr;gap:12px 24px;font-size:14px;line-height:24px}
+  .dl.summary dd{margin:0}
+  @media (max-width:575px){.dl.summary{grid-template-columns:1fr;gap:0}.dl.summary dd{margin-bottom:12px}}
+  .summary__v{display:block}
+
   .dl__note{display:block;font-weight:400;color:var(--text-mention-grey)}
   .note__body{font-size:14px;line-height:24px}
   .log__toggle,.log__main,.log__body,.h-head{font-size:14px;line-height:24px}
@@ -577,6 +575,7 @@
         <option value="3" selected>3</option>
         <option value="0">0</option>
         <option value="6">6 (mission complète)</option>
+        <option value="c">0 (mission complète)</option>
       </select>
     </label>
     <label>Le responsable a répondu
@@ -636,7 +635,7 @@
         <div class="page-head__meta">
           <span id="head-badges"></span>
           <span class="page-head__id">Mission #28319</span>
-          <a class="page-head__link" href="#">Voir la mission</a>
+          <a class="page-head__link" href="#" id="head-link">Voir la mission</a>
         </div>
       </div>
       <div class="page-head__actions">
@@ -665,13 +664,18 @@
     <div class="panel-wrap" id="panel-mission" role="tabpanel" aria-labelledby="tab-mission">
       <div class="grid grid--mission">
         <div class="col">
-          <section class="box pres" aria-label="Présentation de la mission">
-            <div class="pres__groups">
-              <div><div class="sep"><h3>Domaine d’action</h3></div><ul class="tags"><li><a class="tag tag--link" href="#">Prévention et protection</a></li></ul></div>
-              <div><div class="sep"><h3>Activité</h3></div><ul class="tags"><li><a class="tag tag--link" href="#">Services à la personne</a></li></ul></div>
-              <div><div class="sep"><h3>Public aidé</h3></div><ul class="tags"><li><span class="tag">Tous publics</span></li></ul></div>
-              <div><div class="sep"><h3>Qui peut proposer son aide</h3></div><ul class="tags"><li><span class="tag">Majeurs uniquement (18 ans et plus)</span></li></ul></div>
-            </div>
+          <!-- « En bref » : caractéristiques de la mission, liste libellé / valeur sur deux colonnes
+               (même forme que « Dates » et « Informations »), à la place de l'ancien bloc à tags repris de la fiche front -->
+          <section class="box" aria-labelledby="h-brief">
+            <h2 class="h-section__title" id="h-brief">En bref</h2>
+            <!-- Une colonne : intitulé à gauche, une valeur par ligne (jusqu'à 2 domaines, 2 activités, plusieurs publics).
+                 Formes écartées : 4 colonnes (zigzag), intitulé au-dessus (paires mal séparées), tags (trop chargé). -->
+            <dl class="dl summary">
+              <dt>Domaines d’action</dt><dd><span class="summary__v">Prévention et protection</span><span class="summary__v">Santé pour tous</span></dd>
+              <dt>Activités</dt><dd><span class="summary__v">Services à la personne</span><span class="summary__v">Accompagnement administratif</span></dd>
+              <dt>Publics aidés</dt><dd><span class="summary__v">Personnes malades</span><span class="summary__v">Personnes en situation de précarité</span></dd>
+              <dt>Qui peut proposer son aide</dt><dd><span class="summary__v">Majeurs uniquement (18 ans et plus)</span></dd>
+            </dl>
           </section>
 
           <section class="box box--flush" aria-labelledby="place-title">
@@ -851,7 +855,15 @@ const STATES = {
   "Annulée":                  { tone: "error",   to: { admin: ["Refusée"] } },
 };
 
-const S = { role: "referent", state: "En attente de validation", todo: 3, replied: false, sent: [], visitsOpen: false };
+const S = { role: "referent", state: "En attente de validation", todo: 3, full: false, replied: false, sent: [], visitsOpen: false,
+  motif: "Cette mission ressemble à un stage : une mission de bénévolat ne peut pas remplacer un stage ni un emploi. Reformulez la présentation sans mentionner de validation de stage, puis proposez-la à nouveau." };
+/* Places : une participation en attente, en cours ou validée occupe une place (règle de l'app, confirmée le 14/12/2026).
+   En ligne : 1 en cours, 3 validées (9 si « mission complète ») ; « en attente » vient du réglage de démo. Hors ligne : aucune participation. */
+function placesData() {
+  const pub = isPublished(), MAX = 10, ONGOING = pub ? 1 : 0, VALID = pub ? (S.full ? 9 : 3) : 0;
+  const taken = Math.min(MAX, (pub ? S.todo : 0) + ONGOING + VALID);
+  return { pub, MAX, ONGOING, VALID, taken, left: MAX - taken };
+}
 /* Échange avec le responsable : la demande envoyée le 05/12 (note créée automatiquement avec le message) */
 const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
   text: "Bonjour, la mission est indiquée « engagement régulier », mais les dates vont du 26 décembre au 30 juin sans fréquence précisée. Pouvez-vous indiquer le nombre d’heures par semaine ? La deuxième adresse (28 rue Saint-Yon) est-elle bien un lieu de mission ?" };
@@ -872,6 +884,12 @@ const BTN = {
   reply: '<button type="button" class="btn btn--secondary" data-do="reply">Lire sa réponse</button>',
   publish: '<button type="button" class="btn btn--primary" data-do="publish">Publier la mission</button>',
   parts: '<a class="btn btn--primary" href="#" data-do="parts">Voir les participations' + ICON.right + "</a>",
+  answer: '<button type="button" class="btn btn--primary" data-do="answer">Répondre au référent</button>',
+  dupShort: '<button type="button" class="btn btn--primary" data-do="dup">Dupliquer</button>',
+  dup: '<button type="button" class="btn btn--primary" data-do="dup">Dupliquer la mission</button>',
+  dupFix: '<button type="button" class="btn btn--primary" data-do="dup">Dupliquer pour la corriger</button>',
+  contact: '<button type="button" class="btn btn--secondary" data-do="contact">Contacter le référent</button>',
+  morePlaces: '<button type="button" class="btn btn--primary" data-do="places">Augmenter le nombre de places</button>',
 };
 function actionBlock() {
   const mod = S.role !== "responsable";
@@ -892,15 +910,40 @@ function actionBlock() {
     title: "Votre mission n’est pas encore publiée",
     text: "Une fois publiée, elle sera vérifiée par le référent de votre département avant d’apparaître sur JeVeuxAider.gouv.fr.",
     btns: BTN.publish };
-  if (!mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) return {
+  /* Le référent a écrit : c'est au responsable d'agir. Il voit le message (jamais les notes internes). */
+  if (!mod && S.state === "En cours de traitement") return {
+    title: "Le référent vous a envoyé un message",
+    text: "Répondez-lui depuis la messagerie.",
+    extra: quoteBox(`${lastMessage().who} · ${lastMessage().when}`, lastMessage().text),
+    btns: BTN.answer };
+  if (!mod && S.state === "En attente de validation") return {
     title: "Votre mission est en cours de validation",
     text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
+  if (!mod && S.state === "Refusée") return {
+    title: "Votre mission a été refusée",
+    text: "Elle n’est pas visible des bénévoles. Vous pouvez la dupliquer pour la corriger, puis la proposer à nouveau.",
+    extra: quoteBox("Motif indiqué par Claire Robin, référente", S.motif),
+    btns: BTN.dupFix + BTN.contact };
+  if (!mod && S.state === "Annulée") return {
+    title: "Votre mission a été annulée",
+    text: "Elle n’est plus visible des bénévoles. Pour la proposer à nouveau, dupliquez-la : vous retrouverez tout son contenu.",
+    btns: BTN.dup };
   if (!mod && S.state === "Validée" && S.todo > 0) return {
     title: `${S.todo} bénévole${S.todo > 1 ? "s" : ""} en attente de votre réponse`,
     text: "Des bénévoles ont proposé leur aide sur cette mission. Répondez-leur rapidement : sans nouvelles, ils s’engagent ailleurs.",
     btns: BTN.parts };
+  if (!mod && S.state === "Validée" && placesData().left === 0) return {
+    title: "Votre mission est complète",
+    text: "Toutes les places sont occupées : les bénévoles ne peuvent plus proposer leur aide. Pour en accueillir d’autres, augmentez le nombre de places.",
+    btns: BTN.morePlaces };
   return null;
 }
+/* Citation dans le bloc d'action (message du référent, motif de refus) : même forme que la dernière note côté modération */
+function quoteBox(head, text) {
+  return `<div class="action__note"><p class="action__note-head">${esc(head)}</p><p class="action__note-body">${esc(text)}</p></div>`;
+}
+/* Le dernier message envoyé au responsable (jamais une note interne) */
+function lastMessage() { return S.sent.find((x) => x.msg) || REQUEST; }
 
 
 /* ---------- Encadrés de la colonne de droite ---------- */
@@ -913,10 +956,7 @@ function renderAside() {
   const mod = S.role !== "responsable";
   const out = [];
   const locked = S.state === "Terminée";
-  /* Places : une participation en attente, en cours ou validée occupe une place (règle de l'app, confirmée le 14/12/2026).
-     10 places, en cours 1 et validées 3 fixes ; « en attente » vient du réglage de démo. Hors ligne : aucune participation. */
-  const pub = isPublished();
-  const MAX = 10, ONGOING = pub ? 1 : 0, VALID = pub ? 3 : 0, taken = Math.min(MAX, (pub ? S.todo : 0) + ONGOING + VALID), left = MAX - taken;
+  const { pub, MAX, ONGOING, VALID, left } = placesData();
   /* Encart « Trouver des bénévoles » si useMarketplaceMission().canAccess (validée, en ligne, places restantes) — responsable seulement */
   const market = S.state === "Validée" && !mod && left > 0 ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
       `<img src="ressources/group-benevoles.svg" alt="" width="231" height="90"><a class="btn btn--secondary" href="#">Trouver des bénévoles</a></div>` : "";
@@ -935,29 +975,34 @@ function renderAside() {
       mod ? "Voir les participations" : "Traiter les participations"));
   }
   /* Le chiffre utile : les places restantes (pour le responsable : faut-il chercher plus de bénévoles ?) */
-  const placesBox = asideBox("Places", left
+  const offlineStates = ["Brouillon", "En attente de validation", "En cours de traitement"];
+  const placesBox = asideBox("Places", !pub
+    ? `<div class="kpi kpi--places"><span class="kpi__n">${MAX}</span><span><span class="strong">bénévoles recherchés</span></span></div>`
+    : left
     ? `<div class="kpi kpi--places"><span class="kpi__n">${left}</span><span><span class="strong">place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</span>` +
       (pub ? `<br><span class="mention">Les participations en attente et en cours occupent déjà une place.</span>` : "") + `</span></div>`
     : `<p class="places-line"><span class="strong">Mission complète : ${MAX} places occupées sur ${MAX}.</span>` +
       (mod ? "" : " Pour accueillir plus de bénévoles, augmentez le nombre de places.") + `</p>`,
     S.state === "Brouillon" || locked ? "" : "Modifier", market);
-  /* En ligne : en tête (participations à traiter). Sinon : après « Dates », comme avant. */
-  if (isPublished()) out.push(placesBox);
+  /* Places : en ligne (validée ou terminée), les places restantes, en tête de colonne. Avant la mise en ligne, le nombre de
+     bénévoles recherchés, dans un encadré à part après « Dates ». Refusée ou annulée : rien. */
+  if (pub) out.push(placesBox);
   /* Responsable, mission en ligne : « Visibilité », tout en bas de la colonne de gauche (après « Informations »).
      Repris de components/mission/BoxVisitsStatistics.vue. « Gérer » y mène à /admin/organisations/:id/diffusions : le réglage vaut pour
      toutes les missions de l'organisation, d'où le libellé explicite. « sites partenaires » plutôt que « API Engagement ». */
   let visibility = "";
-  if (!mod && isPublished()) {
-    const detail = S.visitsOpen ? `<table class="visits-table" id="visits-detail"><caption class="sr-only">Consultations par site partenaire</caption>` +
-      `<thead class="sr-only"><tr><th scope="col">Site partenaire</th><th scope="col">Consultations</th></tr></thead><tbody>` +
-      VISITS.map(([site, n]) => `<tr><td>${site}</td><td class="num">${n}</td></tr>`).join("") + "</tbody></table>" : "";
+  if (isPublished()) {
+    /* Même forme que « En bref » et « Dates » : liste libellé / valeur, un seul lien en bas. Le détail par site se déplie
+       sous sa ligne, une valeur par ligne (sites triés par nombre de consultations). */
+    const detail = S.visitsOpen ? `<ul class="visits-list" id="visits-detail" aria-label="Consultations par site partenaire">` +
+      VISITS.map(([site, n]) => `<li>${site} · ${n}</li>`).join("") + "</ul>" : "";
     visibility = `<section class="box" aria-labelledby="h-visib"><h2 class="h-section__title" id="h-visib">Visibilité</h2>` +
-      `<div class="kpi"><span class="kpi__n">192</span><span><span class="strong">consultations</span><br><span class="mention">depuis la mise en ligne</span></span></div>` +
-      `<p class="visits__partners">dont <span class="strong">10 sur des sites partenaires</span> <button type="button" class="link-btn" data-do="visits" id="btn-visits" aria-expanded="${S.visitsOpen}" aria-controls="visits-detail">${S.visitsOpen ? "Masquer le détail" : "Voir le détail"}</button></p>` +
-      detail +
-      `<div class="visits__diff"><p class="mention">Vos missions sont diffusées sur 8 sites partenaires sur 10.</p>` +
-      `<a class="box-link" href="#">Gérer la diffusion de vos missions${ICON.right}</a></div></section>`;
+      `<dl class="dl summary"><dt>Consultations</dt><dd>192 depuis la mise en ligne</dd>` +
+      `<dt>Via des sites partenaires</dt><dd>10 <button type="button" class="link-btn" data-do="visits" id="btn-visits" aria-expanded="${S.visitsOpen}" aria-controls="visits-detail">${S.visitsOpen ? "Masquer le détail" : "Voir le détail"}</button>${detail}</dd>` +
+      `<dt>Diffusion</dt><dd>8 sites partenaires sur 10</dd></dl>` +
+      `<a class="box-link" href="#">${mod ? "Gérer la diffusion des missions de l’organisation" : "Gérer la diffusion de vos missions"}${ICON.right}</a></section>`;
   }
+
   if (mod && ["En attente de validation", "En cours de traitement"].includes(S.state)) out.push(asideBox(null,
     /* components/section/mission/BoxAideModeration.vue, état sans alerte */
     `<div class="moder__head"><span class="moder__ico" aria-hidden="true">🧞‍♂️</span><div><p class="moder__t">On peut vous aider à modérer ?</p>` +
@@ -971,7 +1016,8 @@ function renderAside() {
   /* Organisation et responsables : un seul encadré (au lieu de « Organisation » + « 1 responsable »), en haut de la colonne.
      Responsables : components/mission/ResponsableListItem.vue (avatar, nom, e-mail, « … » avec ses actions) — gère plusieurs responsables. */
   const respMenu = mod ? `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-person" aria-label="Actions" aria-haspopup="menu" aria-expanded="false" aria-controls="person-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
-    `<ul class="menu menu--sm" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
+    `<ul class="menu menu--sm" id="person-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li>` +
+    `<li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
     (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="offline">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
     "</ul></div>" : "";
   const peopleBox = (asideBox(mod ? "Organisation" : "Responsable",
@@ -985,26 +1031,32 @@ function renderAside() {
     `<dl class="dl dl--aside"><dt>Engagement</dt><dd>Régulier</dd>` +
     `<dt>Dates</dt><dd>Du 26 déc. 2026 au 30 juin 2027</dd>` +
     `<dt>Fréquence</dt><dd>Une demi-journée par semaine<span class="dl__note">Le mardi ou le jeudi matin, selon le planning du service</span></dd>` +
-    `<dt>Durée min.</dt><dd>6 mois</dd></dl>`,
+    `<dt>Durée min.</dt><dd>6 mois</dd>` +
+    `</dl>`,
     locked ? "" : "Modifier"));
-  if (!isPublished()) out.push(placesBox);
+  if (offlineStates.includes(S.state)) out.push(placesBox);
   /* Visuel de la mission (étape « Visuel » du formulaire, pages/admin/missions/[id]/visuel.vue) : celui que les bénévoles voient en haut du bloc de la fiche front */
   out.push(asideBox("Visuel",
     `<div class="visual-row"><img class="visual" src="ressources/mission-visuel-2_1.jpg" alt="Visuel de la mission" width="761" height="363"><p class="mention">Affiché sur la fiche et la carte de la mission</p></div>`,
     S.state === "Terminée" ? "" : "Modifier"));
   if (S.role === "admin") out.push(asideBox("Référents du département",
-    `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span><span class="strong">Claire Robin</span><br><span class="mention">Charente-Maritime (17)</span></span></div>`, "Consulter"));
+    /* components/section/BoxReferents.vue : tags du profil visibles de l'admin seulement (tag d'exemple) */
+    `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span class="person__txt"><span class="strong">Claire Robin</span> <span class="tag tag--sm">Préfecture</span><br>` +
+    `<span class="mention">claire.robin@charente-maritime.gouv.fr</span></span>` +
+    `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-ref" aria-label="Actions pour Claire Robin" aria-haspopup="menu" aria-expanded="false" aria-controls="ref-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
+    `<ul class="menu menu--sm" id="ref-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li>` +
+    `<li role="none"><button type="button" role="menuitem" data-do="">Envoyer un message</button></li></ul></div></div>`, "Consulter"));
   if (!mod) out.push(peopleBox);
   $("aside").innerHTML = out.join("");
   /* « Informations » (dont les consultations, ex-bloc « Visites ») : données de référence consultées rarement, en bas de la colonne de gauche */
   $("infos").innerHTML =
     `<section class="box" aria-labelledby="h-infos"><div><h2 class="h-section__title" id="h-infos">Informations</h2>` +
     `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd>` +
-    `<dt>Type</dt><dd>Mission en présentiel</dd><dt>Domaine</dt><dd>Prévention et protection</dd>` +
-    `<dt>Domaine secondaire</dt><dd>-</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
+    `<dt>Type</dt><dd>Mission en présentiel</dd>` +
+    `<dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
     /* Ex-bloc « Visites » : un seul chiffre, une ligne suffit */
     /* Modérateur et référent : une ligne suffit (ils ne règlent pas la diffusion). Le responsable a l'encadré « Visibilité ». */
-    (isPublished() && mod ? `<dt>Consultations</dt><dd>192, dont 10 sur des sites partenaires</dd>` : "") + `</dl></div></section>` + visibility;
+    `</dl></div></section>` + visibility;
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
@@ -1019,21 +1071,18 @@ const VISITS = [["Benevole.com", 5], ["Associations.gouv.fr", 3], ["SciencesPo",
 
 /* ---------- Menu « … » (section/mission/Actions.vue + changement de statut) ---------- */
 function moreItems() {
-  const r = S.role, st = S.state, items = [];
-  /* Le menu ne propose que les statuts rares : ceux du bloc d'action n'y sont pas */
+  const r = S.role, st = S.state, admin = r === "admin";
   const to = otherStates();
-  if (to.length) items.push(["status", "Changer le statut"]);
-  if (to.length) items.push("hr");
-  if (ROLES[r].seesNotes) items.push(["note", "Ajouter une note"]);
-  if (r === "admin" && st === "Validée") items.push(["", "Mettre hors ligne"]);
-  if (st === "Validée") items.push(["", "Mettre en pause les inscriptions"]);
-  items.push(["parts", "Voir les participations"]);
-  if (r !== "referent" && st === "Validée") items.push(["", "Trouver des bénévoles"]);
-  if (r !== "referent") items.push(["", "Dupliquer"]);
-  if (r === "admin") items.push(["", "Analyse AI"], ["", "Gérer les tags"], ["", "Synchroniser recherche"]);
-  if (r !== "referent" && st !== "Terminée") items.push(["", "Supprimer"]);
-  return items.map((i) => i === "hr" ? '<li role="none"><hr></li>' :
-    `<li role="none"><button type="button" role="menuitem" data-do="${i[0]}">${esc(i[1])}</button></li>`).join("");
+  /* Quatre groupes séparés par un filet : statut, suivi, outils admin, suppression (seule en bas) */
+  const groups = [
+    [to.length && ["status", "Changer le statut"], admin && st === "Validée" && ["offline-toggle", S.offline ? "Remettre en ligne" : "Mettre hors ligne"], st === "Validée" && ["", "Mettre en pause les inscriptions"]],
+    [ROLES[r].seesNotes && ["note", "Ajouter une note"], isPublished() && ["parts", "Voir les participations"],
+     r !== "referent" && st === "Validée" && ["", "Trouver des bénévoles"], r !== "referent" && ["dup", "Dupliquer"]],
+    admin ? [["", "Analyse AI"], ["", "Gérer les tags"], ["", "Synchroniser recherche"]] : [],
+    [r !== "referent" && st !== "Terminée" && ["", "Supprimer"]],
+  ].map((g) => g.filter(Boolean)).filter((g) => g.length);
+  return groups.map((g) => g.map((i) => `<li role="none"><button type="button" role="menuitem" data-do="${i[0]}">${esc(i[1])}</button></li>`).join(""))
+    .join('<li role="none"><hr></li>');
 }
 
 /* ---------- Notes ---------- */
@@ -1125,19 +1174,24 @@ function render() {
   [$("me-initials").textContent, $("me-name").textContent, $("me-role").textContent] = R.me;
   $("main-nav").innerHTML = R.nav.map((n) => `<li class="fr-nav__item"><a class="fr-nav__link" href="#"${n === "Missions" ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
 
-  $("head-badges").innerHTML = badge(S.state) + " " +
-    (S.state === "Validée" ? '<span class="badge"><span class="badge__dot badge__dot--on" aria-hidden="true"></span>En ligne</span>'
-                           : '<span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>');
+  /* Un seul badge, le statut. « Hors ligne » seulement pour une mission validée mise hors ligne (cas rare, à signaler) ;
+     dans tous les autres cas, rien : le statut suffit (validée et terminée sont en ligne, les autres ne le sont pas). */
+  const offline = S.state === "Validée" && S.offline;
+  $("head-badges").innerHTML = badge(S.state) + (offline ? ' <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>' : "");
 
+  /* La page publique n'existe qu'en ligne (validée ou terminée, sauf mise hors ligne) : sinon, un aperçu */
+  $("head-link").textContent = isPublished() && !offline ? "Voir la mission" : "Aperçu de la mission";
   const a = actionBlock(), el = $("action");
   el.hidden = !a;
   if (a) {
     el.innerHTML = '<svg class="action__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>' +
-      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.note ? lastNote() : "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
+      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.note ? lastNote() : "") + (a.extra || "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
   }
 
   $("head-quick").innerHTML = a && a.btns
-    ? a.btns.replace(/<button[^>]*data-do="(message|remind|reply)"[^>]*>.*?<\/button>/, "").replace(/ btn--sm/g, "") : "";
+    ? a.btns.replace(/<button[^>]*data-do="(message|remind|reply|contact)"[^>]*>.*?<\/button>/, "").replace(/ btn--sm/g, "")
+    /* Responsable, mission terminée : pas de bloc d'action, « Dupliquer » prend la place de « Modifier » (caché) */
+    : S.role === "responsable" && S.state === "Terminée" ? BTN.dupShort : "";
 
   /* « Modifier » est le bouton principal seulement quand le bloc d'action n'en a pas ; caché sur une mission terminée */
   const edit = $("btn-edit"), locked = S.state === "Terminée";
@@ -1158,7 +1212,7 @@ function render() {
   $("flag-stage").innerHTML = (flagOn ? '<span class="sr-only">Mot à risque : </span>' : "") + "stage";
   renderNotes();
   renderHistory();
-  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = String(S.todo); $("demo-reply").value = S.replied ? "1" : "0";
+  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = S.full ? "c" : String(S.todo); $("demo-reply").value = S.replied ? "1" : "0";
 }
 
 /* ---------- Onglets ---------- */
@@ -1204,7 +1258,7 @@ function closeDialog() {
 dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeDialog));
 dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
 $("dialog-confirm").addEventListener("click", () => { const f = onConfirm; closeDialog(); if (f) f(); });
-const setState = (s) => () => { S.state = s; render(); $("action").hidden || $("action-title").focus?.(); };
+const setState = (s) => () => { S.state = s; S.offline = false; render(); $("action").hidden || $("action-title").focus?.(); };
 
 /* Message au responsable : passe la mission en cours de traitement (si elle était en attente) et, par défaut, crée une note */
 function sendMessage(remind) {
@@ -1250,7 +1304,7 @@ const DO = {
       '<label class="fr-label" for="note-text">Votre note</label><textarea class="fr-input" id="note-text" rows="5"></textarea>' }),
   offline: () => openDialog({ title: "Mettre hors ligne les missions de Nicolas Vaissaud", confirm: "Mettre hors ligne", danger: true, run: null,
     body: '<p class="modal__meta">Toutes les missions dont il est responsable ne seront plus visibles sur JeVeuxAider.gouv.fr. Vous pourrez les remettre en ligne une par une.</p>' }),
-  refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: setState("Refusée"),
+  refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: () => { const m = ($("motif").value || "").trim(); if (m) S.motif = m; setState("Refusée")(); },
     body: '<p class="modal__meta">L’organisation reçoit le motif par e-mail. (Contenu réel : ModalMissionRefuse.)</p><label class="fr-label" for="motif">Motif du refus</label><textarea class="fr-input" id="motif" rows="3"></textarea>' }),
   publish: () => openDialog({ title: "Publier la mission", confirm: "Publier la mission", run: setState("En attente de validation"),
     body: '<p class="modal__meta">Le référent de votre département va la vérifier avant qu’elle apparaisse sur le site. (Contenu réel : ModalMissionPublish.)</p>' }),
@@ -1262,6 +1316,17 @@ const DO = {
         to.map((s, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="ns-${i}" name="new-state" value="${esc(s)}"${i ? "" : " checked"}><label class="fr-label" for="ns-${i}">${esc(s)}</label></div></div>`).join("") +
         "</fieldset>" });
   },
+  answer: () => openDialog({ title: "Répondre au référent", confirm: "Ouvrir la conversation", run: null,
+    body: '<p class="modal__meta">Dans l’app : « Ouvrir la conversation » mène à la messagerie, sur l’échange avec le référent. Si votre réponse demande de corriger la mission, modifiez-la aussi.</p>' }),
+  contact: () => openDialog({ title: "Contacter le référent", confirm: "Ouvrir la conversation", run: null,
+    body: '<p class="modal__meta">Dans l’app : ouvre une conversation avec le référent qui a refusé la mission.</p>' }),
+  dup: () => openDialog({ title: "Dupliquer la mission", confirm: "Dupliquer", run: null,
+    body: '<p class="modal__meta">Une copie de la mission est créée en brouillon, avec tout son contenu. Vous pourrez la modifier avant de la publier.</p>' }),
+  places: () => openDialog({ title: "Modifier le nombre de places", confirm: "Enregistrer", run: () => { S.full = false; render(); },
+    body: '<label class="fr-label" for="nb-places">Nombre de bénévoles recherchés</label><input class="fr-input" id="nb-places" type="number" min="1" value="12">' }),
+  "offline-toggle": () => { S.offline = !S.offline; render(); },
+  profile: () => openDialog({ title: "Vers la fiche de l’utilisateur", confirm: "OK", run: null,
+    body: '<p class="modal__meta">Dans l’app : <code>/admin/utilisateurs/:id</code> — la fiche existante de l’utilisateur (profil, rôles, activité).</p>' }),
   visits: () => { S.visitsOpen = !S.visitsOpen; render(); $("btn-visits")?.focus(); },
   parts: () => openDialog({ title: "Vers la liste des participations", confirm: "OK", run: null,
     body: '<p class="modal__meta">Dans l’app : <code>/admin/participations?filter[mission.id]=28319</code> — la liste existante, filtrée sur cette mission.</p>' }),
@@ -1330,8 +1395,8 @@ if (ROLES[qs.get("role")]) S.role = qs.get("role");
 if (STATES[qs.get("state")]) S.state = qs.get("state");
 if (qs.get("todo") !== null) S.todo = +qs.get("todo");
 $("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); });
-$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; render(); });
-$("demo-todo").addEventListener("change", (e) => { S.todo = +e.target.value; render(); });
+$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; S.offline = false; render(); });
+$("demo-todo").addEventListener("change", (e) => { S.full = e.target.value === "c"; S.todo = S.full ? 0 : +e.target.value; render(); });
 $("demo-reply").addEventListener("change", (e) => { S.replied = e.target.value === "1"; if (S.replied) S.state = "En attente de validation"; render(); });
 /* L'en-tête est « épinglé » dès qu'il colle en haut de la fenêtre */
 const head = $("page-head");

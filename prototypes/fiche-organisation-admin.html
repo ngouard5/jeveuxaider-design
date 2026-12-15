@@ -231,7 +231,7 @@
   .h-section__title--pad{margin:0;padding:16px 16px 8px}
   @media (min-width:1024px){.h-section__title--pad{padding:24px 24px 8px}}
   /* BaseBox variant flat, padding xs (bordure, p-4 lg:p-6) */
-  .h-box{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:16px}
+  .h-box{background:var(--background-default-grey);box-shadow:0 4px 12px rgba(0,0,18,.16);padding:16px} /* ombre, sans bordure, comme les autres blocs */
   @media (min-width:1024px){.h-box{padding:24px}}
 
   /* dsfr.min.css numérote les <ol> et met des puces aux <ul> via ::marker :
@@ -502,7 +502,7 @@
   /* Onglet Notes (BoxNotes / CardNote) — pleine largeur */
   .notes-tab{max-width:800px}
   .notes-tab .notes__head{margin-bottom:8px}
-  .note{margin-top:16px;padding:24px;background:var(--background-default-grey);border:1px solid var(--border-default-grey)}
+  .note{margin-top:16px;padding:24px;background:var(--background-default-grey);box-shadow:0 4px 12px rgba(0,0,18,.16)}
   .note__head{display:flex;align-items:center;gap:12px}
   .note__head h4{margin:0;font-size:14px;line-height:20px;font-weight:700;color:var(--text-title-grey)}
   .note__head p{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}

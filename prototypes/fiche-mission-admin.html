@@ -926,11 +926,12 @@ const isPublished = () => ["Validée", "Terminée"].includes(S.state);
    Dates de démo dans ce cas : fin le 5 déc. 2026, terminée automatiquement le 5 janv. 2027 (aujourd'hui : 15/12/2026). */
 const endedPending = () => S.state === "Validée" && S.ended;
 /* Statut des inscriptions (mission validée seulement, comme dans la liste des missions) : un seul mot « Fermées »,
-   la ou les raisons à côté. Plusieurs raisons peuvent se cumuler (en pause et complète, par exemple). */
+   la raison en dessous. */
 function registration() {
   if (S.state !== "Validée") return null;
   const reasons = [S.offline && "Mission hors ligne", S.paused && "Inscriptions en pause",
-    placesData().left === 0 && "Mission complète", S.ended && "Date de fin passée"].filter(Boolean);
+    placesData().left === 0 && "Mission complète", S.ended && "Date de fin passée"].filter(Boolean).slice(0, 1);
+  /* Une seule raison affichée, la première par priorité : hors ligne, en pause, complète, date passée (simplification du 15/12/2026) */
   return { open: !reasons.length, reasons };
 }
 
@@ -954,7 +955,6 @@ const BTN = {
   openReg: '<button type="button" class="btn btn--primary" data-do="pause">Ouvrir les inscriptions</button>',
   terminate: '<button type="button" class="btn btn--primary" data-do="terminate">Terminer la mission</button>',
   editDates: '<button type="button" class="btn btn--secondary" data-do="dates">Modifier les dates</button>',
-  morePlaces: '<button type="button" class="btn btn--primary" data-do="places">Augmenter le nombre de places</button>',
 };
 function actionBlock() {
   const mod = S.role !== "responsable";
@@ -1010,10 +1010,7 @@ function actionBlock() {
     title: "La date de fin de votre mission est passée",
     text: "Si elle a pris fin, terminez-la. Si elle continue, mettez à jour ses dates. Sans action de votre part, elle sera terminée automatiquement le 5 janvier 2027.",
     btns: BTN.terminate + BTN.editDates };
-  if (!mod && S.state === "Validée" && placesData().left === 0) return {
-    title: "Votre mission est complète",
-    text: "Toutes les places sont occupées : les bénévoles ne peuvent plus proposer leur aide. Pour en accueillir d’autres, augmentez le nombre de places.",
-    btns: BTN.morePlaces };
+  /* Mission complète : pas de bloc d'action (simplification du 15/12/2026), le bloc Places le dit et dit quoi faire */
   return null;
 }
 /* Citation dans le bloc d'action (message du référent, motif de refus) : même forme que la dernière note côté modération */
@@ -1105,9 +1102,8 @@ function renderAside() {
     /* Modérateur et référent : une ligne « Consultations », en bas de la colonne de gauche.
        Responsable : un seul encadré dans la colonne de droite, après « Dates » — le chiffre en gros (il motive, comme la jauge
        du score d'engagement de la fiche organisation), puis le détail. Le séparer en deux encadrés rendait l'ensemble incompréhensible. */
-    if (mod) visibility = `<section class="box" aria-labelledby="h-visib"><h2 class="h-section__title" id="h-visib">Visibilité</h2>` +
-      `<dl class="dl summary"><dt>Consultations</dt><dd>192 depuis la mise en ligne</dd>${partners}</dl>${manage}</section>`;
-    else visibility = asideBox("Visibilité",
+    /* Même encadré pour tous les rôles, dans la colonne de droite sous « Dates » (simplification du 15/12/2026) */
+    visibility = asideBox("Visibilité",
       `<div class="kpi"><span class="kpi__n">192</span><span class="strong">consultations depuis la mise en ligne</span></div>` +
       `<dl class="dl dl--aside when__dl">${partners}</dl>${manage}`);
   }
@@ -1146,12 +1142,9 @@ function renderAside() {
     `<dl class="dl dl--aside"><dt>Créneaux</dt><dd>Le mardi ou le jeudi matin, selon le planning du service</dd>` +
     `<dt>Durée min.</dt><dd>6 mois</dd></dl>`,
     locked ? "" : "Modifier", "", true));
-  /* Modérateur : l'organisation sous « Dates », sauf pendant la modération (en attente, en cours de traitement) où elle
-     passe en bas de colonne, après les éléments à vérifier. Responsable : c'est lui-même, en bas de colonne. */
-  const moderating = ["En attente de validation", "En cours de traitement"].includes(S.state);
-  if (mod && !moderating) out.push(peopleBox);
-  /* Responsable : « Visibilité » (consultations) sous « Dates » */
-  if (!mod) out.push(visibility);
+  /* Organisation (modérateur) ou Responsable : toujours en bas de colonne (simplification du 15/12/2026) */
+  /* « Visibilité » (consultations) sous « Dates », pour tous les rôles */
+  out.push(visibility);
   if (offlineStates.includes(S.state)) out.push(placesBox);
   /* Le visuel est en tête du bloc « En bref » (colonne de gauche) ; son lien « Modifier » suit la même règle qu'avant */
   $("visual-edit").hidden = locked;
@@ -1162,7 +1155,7 @@ function renderAside() {
     `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-ref" aria-label="Actions pour Claire Robin" aria-haspopup="menu" aria-expanded="false" aria-controls="ref-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
     `<ul class="menu menu--sm" id="ref-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li>` +
     `<li role="none"><button type="button" role="menuitem" data-do="">Envoyer un message</button></li></ul></div></div>`, "Consulter"));
-  if (!mod || moderating) out.push(peopleBox);
+  out.push(peopleBox);
   $("aside").innerHTML = out.join("");
   /* « Informations » (dont les consultations, ex-bloc « Visites ») : données de référence consultées rarement, en bas de la colonne de gauche */
   $("infos").innerHTML =
@@ -1172,7 +1165,7 @@ function renderAside() {
     `<dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
     /* Ex-bloc « Visites » : un seul chiffre, une ligne suffit */
     /* Modérateur et référent : une ligne suffit (ils ne règlent pas la diffusion). Le responsable a l'encadré « Visibilité ». */
-    `</dl></div></section>` + (mod ? visibility : "");
+    `</dl></div></section>`;
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
@@ -1305,7 +1298,8 @@ function render() {
   }
 
   $("head-quick").innerHTML = a && a.btns
-    ? a.btns.replace(/<button[^>]*data-do="(message|remind|reply|contact|dates)"[^>]*>.*?<\/button>/, "").replace(/ btn--sm/g, "")
+    /* Règle unique : l'en-tête épinglé reprend le bouton principal du bloc d'action (simplification du 15/12/2026) */
+    ? (a.btns.match(/<(button|a)[^>]*btn--primary[^>]*>.*?<\/\1>/) || [""])[0]
     /* Responsable, mission terminée : pas de bloc d'action, « Dupliquer » prend la place de « Modifier » (caché) */
     : S.role === "responsable" && S.state === "Terminée" ? BTN.dupShort : "";
 

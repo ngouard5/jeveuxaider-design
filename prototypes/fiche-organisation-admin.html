@@ -416,11 +416,11 @@
   .aside{gap:24px !important}
   .aside-box__head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;font-size:14px;line-height:24px}
   /* Même style que les titres du contenu (« Présentation de la mission » : .details h2) */
-  .aside-box__head h3{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .aside-box__head h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .aside-box__head a{display:inline-flex;align-items:center;gap:2px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;font-weight:500}
   .aside-box__head a:hover{text-decoration:underline}
   .aside-box__head a svg{width:16px;height:16px}
-  .flat{background:var(--background-default-grey);border:1px solid var(--border-default-grey);padding:24px;font-size:14px;line-height:24px}
+  .flat{background:var(--background-default-grey);padding:24px;font-size:14px;line-height:24px}
   .flat p{margin:0;font-size:14px;line-height:24px}
   .flat .strong{font-weight:700;color:var(--text-title-grey)}
   .flat .mention{color:var(--text-mention-grey)}
@@ -473,7 +473,7 @@
   .risk__t svg{width:20px;height:20px;color:var(--text-default-error)}
   .flat .risk__x{margin:8px 0 0 28px;font-style:italic;color:var(--text-mention-grey)}
   .risk__link{display:inline-block;margin:4px 0 0 28px;font-size:14px;line-height:24px;color:var(--text-action-high-blue-france);text-underline-offset:3px}
-  .flat .moder__t{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .flat .moder__t{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
   .moder__s{margin:0;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
   .person{display:flex;align-items:center;gap:12px}
   .person--sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
@@ -495,6 +495,7 @@
   aside .kpi__n{min-width:40px} /* libellés alignés entre places et participations */
   .kpi + .kpi{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
   .flat .box-link{display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;line-height:24px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .flat .kpi__link{margin:0 0 0 auto;flex:none}
   .flat .box-link:hover{text-decoration:underline}
   .flat .box-link svg{width:16px;height:16px;fill:currentColor}
 
@@ -514,7 +515,8 @@
      Étiquette : 12/20, gras, capitales, gris mention (« Domaine d'action », « À partir du »…)
      Texte : 16/24 dans la présentation de la mission ; 14/24 partout ailleurs (colonne, Notes, Historique, Informations)
      Valeur mise en avant : 14/24 gras ; métadonnée (date, auteur) : 12/20 gris */
-  .place h2{font-size:18px;line-height:28px;text-transform:none}
+  .place h2{font-size:16px;line-height:24px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-title-grey)}
+  .place p{font-size:14px;line-height:24px}
   .prereq h3{font-size:18px;line-height:28px}
   .sep h3,.flat .front__over{font-size:12px;line-height:20px;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--text-mention-grey)}
   .flat .front__strong,.front__dates dd,.kpi--lg .strong{font-size:14px;line-height:24px}
@@ -556,8 +558,39 @@
   .flat .gauge__n{margin:-56px 0 0;font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey)}
   .gauge__n span{font-size:16px;font-weight:400;color:var(--text-mention-grey)}
   .flat .gauge__l{margin:4px 0 0;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .flat .score-tip{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--border-default-grey);font-size:14px;line-height:24px;color:var(--text-default-grey)}
+  .score-tip a{color:var(--text-action-high-blue-france);font-weight:500;text-underline-offset:3px}
   .dl--main{font-size:14px;line-height:24px}
   .avatar--ghost{background:var(--background-contrast-grey);color:var(--text-mention-grey)}
+  /* ===== Alignement sur la fiche mission (15/12/2026) ===== */
+  /* Même ombre que les blocs de la colonne principale, sans bordure */
+  .aside > section{box-shadow:0 4px 12px rgba(0,0,18,.16)}
+  /* Lignes de statut (BaseStackedList), cliquables vers la liste filtrée — comme « Participations » de la fiche mission */
+  .stat-list{margin:0;padding:0;list-style:none}
+  .stat-list li::marker{content:none}
+  .stat-list li{padding:0}
+  .stat-list li + li{border-top:1px solid var(--border-default-grey)}
+  .stat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;line-height:24px;color:var(--text-default-grey);text-decoration:none;background-image:none}
+  .stat-row:hover{background-color:var(--background-default-grey-hover)}
+  .stat-row svg{flex:none;width:16px;height:16px;fill:currentColor}
+  .stat-row__n{font-weight:700;color:var(--text-title-grey)}
+  .stat-row--hot,.stat-row--hot .stat-row__n{font-weight:700;color:var(--text-action-high-blue-france)}
+  /* « En bref » : libellé gris à gauche, valeur en gras, une valeur par ligne (comme la fiche mission) */
+  .dl.summary{grid-template-columns:200px 1fr;gap:12px 24px;font-size:14px;line-height:24px}
+  .dl.summary dd{margin:0}
+  @media (max-width:575px){.dl.summary{grid-template-columns:1fr;gap:0}.dl.summary dd{margin-bottom:12px}}
+  .summary__v{display:block}
+  .dl.summary .social{margin-top:4px}
+  /* Le logo ouvre « En bref », comme le visuel de la mission (taille de la vignette des cartes, jamais plus grand) */
+  .brief__visual{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border-default-grey);font-size:14px;line-height:24px}
+  .brief__visual .org__logo{flex:none;width:80px;height:80px}
+  .brief__visual p{margin:0;color:var(--text-mention-grey)}
+  .brief__edit{display:inline-flex;align-items:center;gap:2px;font-weight:500;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none}
+  .brief__edit:hover{text-decoration:underline}
+  /* Chiffre clé d'un encadré (« Visibilité ») : chiffre 28/36, libellé 16/24 gras */
+  .flat .kpi--lead{gap:12px;margin:0}
+  .flat .kpi--lead .kpi__l{font-size:16px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
+  .kpi--lead + .box-link{display:inline-flex}
 </style>
 </head>
 <body>
@@ -580,6 +613,12 @@
         <option>Validée</option>
         <option>Refusée</option>
         <option>Désinscrite</option>
+      </select>
+    </label>
+    <label>Le responsable a répondu
+      <select id="demo-reply">
+        <option value="0" selected>Non</option>
+        <option value="1">Oui</option>
       </select>
     </label>
   </div>
@@ -637,7 +676,7 @@
       </div>
       <div class="page-head__actions">
         <span class="page-head__quick" id="head-quick"></span>
-        <a class="btn btn--primary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
+        <a class="btn btn--tertiary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
         <button type="button" class="btn btn--tertiary btn--icon" id="btn-more" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
         <ul class="menu" id="more-menu" role="menu" hidden></ul>
       </div>
@@ -656,27 +695,32 @@
         Responsables <span class="tab__count">2</span></button>
       <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
         Historique</button>
-      <button type="button" class="tab" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="false" tabindex="-1">
-        Diffusion</button>
     </div>
 
     <!-- ===== Onglet Organisation : contenu 2/3 + encadrés 1/3 ===== -->
     <div class="panel-wrap" id="panel-orga" role="tabpanel" aria-labelledby="tab-orga">
       <div class="grid grid--mission">
         <div class="col">
-          <!-- section/organisation/BoxPresentation.vue, sans le logo ni le nom (passés dans la colonne et l'en-tête) -->
-          <section class="box pres" aria-label="Présentation de l’organisation">
-            <p class="pres__intro"><span class="strong">Association</span> inscrite le <span class="strong">12 mars 2021</span></p>
-            <div class="pres__groups">
-              <div><div class="sep"><h3>Causes défendues</h3></div><ul class="tags"><li><span class="tag">Solidarité et insertion</span></li><li><span class="tag">Santé pour tous</span></li></ul></div>
-              <div><div class="sep"><h3>Publics aidés</h3></div><ul class="tags"><li><span class="tag">Personnes en situation de précarité</span></li><li><span class="tag">Personnes âgées</span></li></ul></div>
-              <div><div class="sep"><h3>En savoir plus</h3></div>
-                <ul class="social">
-                  <li><a href="#" title="Site web de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.364 15.536L16.95 14.12l1.414-1.414a5 5 0 1 0-7.071-7.071L9.879 7.05 8.464 5.636 9.88 4.222a7 7 0 0 1 9.9 9.9l-1.415 1.414zm-2.828 2.828l-1.415 1.414a7 7 0 0 1-9.9-9.9l1.415-1.414L7.05 9.88l-1.414 1.414a5 5 0 1 0 7.071 7.071l1.414-1.414 1.415 1.414zm-.708-10.607l1.415 1.415-7.071 7.07-1.415-1.414 7.071-7.07z"/></svg><span class="sr-only">Site web de l’organisation</span></a></li>
-                  <li><a href="#" title="Page Facebook de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10z"/></svg><span class="sr-only">Page Facebook de l’organisation</span></a></li>
-                </ul>
-              </div>
+          <!-- « En bref » (ex-BoxPresentation.vue), même forme que la fiche mission : le logo ouvre le bloc en vignette
+               (il remplace l'encadré « Logo » de la colonne de droite), puis une liste libellé / valeur, une valeur par ligne.
+               Le réseau y entre aussi (une ligne) au lieu d'un encadré à part. -->
+          <section class="box" aria-labelledby="h-brief">
+            <div class="brief__visual">
+              <span class="org__logo" id="brief-logo"></span>
+              <div><a class="brief__edit" href="#" id="logo-edit">Modifier le logo</a></div>
             </div>
+            <h2 class="h-section__title" id="h-brief">En bref</h2>
+            <dl class="dl summary">
+              <dt>Type</dt><dd><span class="summary__v">Association</span></dd>
+              <dt>Causes défendues</dt><dd><span class="summary__v">Solidarité et insertion</span><span class="summary__v">Santé pour tous</span></dd>
+              <dt>Publics aidés</dt><dd><span class="summary__v">Personnes en situation de précarité</span><span class="summary__v">Personnes âgées</span></dd>
+              <dt>Réseau</dt><dd id="brief-network"></dd>
+              <dt>En savoir plus</dt><dd>
+                <ul class="social">
+                  <li><a href="#" title="Site web de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.364 15.536L16.95 14.12l1.414-1.414a5 5 0 1 0-7.071-7.071L9.879 7.050 8.464 5.636 9.88 4.222a7 7 0 0 1 9.9 9.9l-1.415 1.414zm-2.828 2.828l-1.415 1.414a7 7 0 0 1-9.9-9.9l1.415-1.414L7.050 9.880l-1.414 1.414a5 5 0 1 0 7.071 7.071l1.414-1.414 1.415 1.414zm-.708-10.607l1.415 1.415-7.071 7.070-1.415-1.414 7.071-7.070z"/></svg><span class="sr-only">Site web de l’organisation</span></a></li>
+                  <li><a href="#" title="Page Facebook de l’organisation"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.540V12h2.540V9.797c0-2.506 1.492-3.890 3.777-3.890 1.094 0 2.238.195 2.238.195v2.460h-1.260c-1.243 0-1.630.771-1.630 1.562V12h2.773l-.443 2.890h-2.330v6.989C18.343 21.129 22 16.990 22 12c0-5.523-4.477-10-10-10z"/></svg><span class="sr-only">Page Facebook de l’organisation</span></a></li>
+                </ul></dd>
+            </dl>
           </section>
 
           <!-- section/organisation/BoxInformations.vue : remonté dans l'onglet principal (SIRET, RNA… servent à la modération) -->
@@ -738,10 +782,6 @@
       </div>
     </div>
 
-    <!-- ===== Onglet Diffusion : BoxOrganisationPublishersSummary (organisation validée seulement) ===== -->
-    <div class="panel-wrap" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos" hidden>
-      <div class="history-tab" id="infos"></div>
-    </div>
   </div>
 </main>
 
@@ -850,7 +890,14 @@ const STATES = {
   "Désinscrite":              { tone: "error",   to: {} },
 };
 
-const S = { role: "referent", state: "En attente de validation", sent: [] };
+const S = { role: "referent", state: "En attente de validation", sent: [], todo: 3, replied: false, refusal: "Informations insuffisantes" };
+/* Réponse du responsable, reçue dans la messagerie de la plateforme */
+const REPLY = { who: "Nicolas Vaissaud", when: "aujourd’hui à 8:42",
+  text: "Bonjour, c’est bien notre RNA depuis le changement de siège en 2024. Je vous envoie nos statuts par e-mail. Merci !" };
+/* Statuts de fin : pas de bloc d'action, « Modifier » masqué (comme la fiche mission) */
+const CLOSED = ["Refusée", "Désinscrite"];
+/* Raisons de refus au choix (structure_refused_reasons) : les trois mêmes que pour une mission */
+const REFUSAL_REASONS = ["Non conforme à la charte", "Informations insuffisantes", "Autre"];
 const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
   text: "Bonjour, le numéro RNA indiqué correspond à une autre association de La Rochelle. Pouvez-vous vérifier le numéro et nous envoyer vos statuts ?" };
 const mod = () => S.role !== "responsable";
@@ -866,23 +913,35 @@ function badge(state) {
 const BTN = {
   validate: '<button type="button" class="btn btn--primary" data-do="validate">Valider l’organisation</button>',
   message: '<button type="button" class="btn btn--secondary" data-do="message">Envoyer un message au responsable</button>',
-  remind: '<button type="button" class="btn btn--secondary" data-do="remind">Relancer le responsable</button>',
   refuse: '<button type="button" class="btn btn--danger" data-do="refuse">Refuser l’organisation</button>',
+  answer: '<button type="button" class="btn btn--primary" data-do="answer">Répondre au référent</button>',
 };
+/* Un seul bloc à la fois, mêmes règles que la fiche mission (15/12/2026) */
 function actionBlock() {
   if (mod() && S.state === "En attente de validation") return {
     title: "Cette organisation attend votre validation",
-    text: "Vérifiez les informations ci-dessous. Si une information est incohérente ou manque, écrivez au responsable : l’organisation passera en cours de traitement.",
+    text: "Si une information est incohérente ou manque, écrivez au responsable : l’organisation passera en cours de traitement.",
     btns: BTN.validate + BTN.message + BTN.refuse };
+  /* En cours de traitement : un bloc par rôle, qui cite le dernier message de l'échange quel qu'en soit l'auteur */
   if (mod() && S.state === "En cours de traitement") return {
-    title: "En attente de la réponse du responsable",
-    text: `Demande envoyée par ${lastRequest().who} ${lastRequest().since}. Dès que le responsable répondra, l’organisation reviendra en attente de validation et vous serez prévenu.`,
-    note: true, btns: BTN.validate + BTN.remind + BTN.refuse };
-  if (!mod() && pending()) return {
+    title: "Échange en cours avec le responsable",
+    extra: lastExchangeBox(true), btns: BTN.validate + BTN.refuse };
+  if (!mod() && S.state === "En attente de validation") return {
     title: "Votre organisation est en cours de validation",
     text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
+  if (!mod() && S.state === "En cours de traitement") return {
+    title: "Échange en cours avec le référent",
+    extra: lastExchangeBox(false), btns: BTN.answer };
+  /* Validée, refusée, désinscrite : pas de bloc d'action (pas de participations à traiter sur la fiche organisation) */
   return null;
 }
+/* Le dernier message de l'échange (jamais une note interne) ; le référent a un lien vers la messagerie */
+function lastExchangeBox(withLink) {
+  const m = S.replied ? REPLY : lastMessage();
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(m.who)}</span> · ${m.when}</p>` +
+    `<p class="action__note-body">${esc(m.text)}</p>` + (withLink ? '<a class="link-btn" href="#">Ouvrir la messagerie</a>' : "") + "</div>";
+}
+function lastMessage() { return S.sent.find((x) => x.msg) || REQUEST; }
 
 /* ---------- Encadrés de la colonne de droite (même composant que la fiche mission) ---------- */
 function asideBox(title, body, link, after = "") {
@@ -892,52 +951,56 @@ function asideBox(title, body, link, after = "") {
 const kpi = (n, label, sub, cls = "") => `<div class="kpi${cls}"><span class="kpi__n">${n}</span><span><span class="strong">${label}</span>${sub ? `<br><span class="mention">${sub}</span>` : ""}</span></div>`;
 function renderAside() {
   const out = [];
-  /* section/organisation/BoxAideModeration.vue + DisclosureWarningWords.vue (mot aussi surligné dans le texte, comme sur la fiche mission) */
+  /* Ordre : aide à la modération pendant la modération ; « Votre activité en chiffres » (toujours) ; une fois validée,
+     le score et la visibilité ; « Référents du département » (admin) en dernier.
+     Le logo et le réseau sont passés dans « En bref » (colonne principale). */
   if (mod() && pending()) out.push(asideBox(null,
     `<div class="moder__head"><span class="moder__ico" aria-hidden="true">🧞‍♂️</span><div><p class="moder__t">On peut vous aider à modérer ?</p>` +
     `<p class="moder__s">Vérifiez les alertes remontées par l’outil <span aria-hidden="true">🔍</span></p></div></div>` +
     `<div class="risk"><p class="risk__t">${ICON.warning}Le contenu présente un risque</p>` +
     `<p class="risk__x">… aussi des étudiants en <mark class="flag flag--on">stage</mark> chaque été …</p>` +
     `<a class="risk__link" href="#flag-stage">Voir dans la présentation</a></div>`));
-  /* organisation/PanelStatistics.vue (« Votre activité en chiffres ») : encadré de chiffres, comme « Places et participations » */
-  if (validated()) out.push(asideBox("Missions et participations",
-    kpi(12, "missions en ligne", "sur 18 missions") +
-    kpi(24, "bénévoles recherchés", "+6 places à venir") +
-    kpi(86, "participations validées", "sur 120 participations") +
-    kpi("78 %", "taux de remplissage") +
-    `<p class="box-links"><a class="box-link" href="#">Voir les missions${ICON.right}</a><a class="box-link" href="#">Voir les participations${ICON.right}</a></p>`));
-  /* Logo : sorti de BoxPresentation, comme le visuel de la mission */
-  out.push(asideBox("Logo", `<div class="visual-row"><span class="org__logo org__logo--lg">${LOGO}</span><p class="mention">Affiché sur la page publique et les cartes des missions</p></div>`,
-    S.state === "Désinscrite" ? "" : "Modifier"));
-  /* section/organisation/BoxScore.vue (« Votre visibilité ») : la jauge devient un chiffre, le détail reste dans sa modale */
-  /* Responsable : la jauge de BoxScore.vue (GaugeChart), qui le motive à améliorer son score. Référent, admin : un simple chiffre. */
-  const gauge = `<div class="gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="gauge__bg" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>` +
-    `<path class="gauge__val" d="M16 100a84 84 0 0 1 168 0" pathLength="100" stroke-dasharray="72 100"/></svg>` +
-    `<p class="gauge__n">72<span> / 100</span></p><p class="gauge__l">Engagement et réactivité</p></div>`;
-  if (validated()) out.push(asideBox("Score d’engagement",
-    mod() ? kpi(72, "sur 100", "engagement et réactivité") : gauge,
-    "Voir le détail"));
-  /* section/organisation/BoxReseau.vue */
-  out.push(asideBox("Réseau", `<p class="strong">Réseau des épiceries solidaires</p>`, mod() ? "Consulter" : ""));
-  /* section/BoxReferents.vue (admin) */
+  /* « Votre activité en chiffres » (organisation/PanelStatistics.vue), pour tous les rôles et tous les statuts :
+     deux chiffres seulement, chacun avec son lien */
+  /* Ordre et forme repris de la maquette Figma (15/12/2026) : places et remplissage d'abord,
+     puis missions et participations avec leur lien à droite, sans sous-texte */
+  const kpiLink = (n, label, link) => kpi(n, label).replace(/<\/div>$/, `<a class="box-link kpi__link" href="#">${link}${ICON.right}</a></div>`);
+  out.push(asideBox("Votre activité en chiffres",
+    kpi(validated() ? 24 : 0, "bénévoles recherchés") +
+    kpi(validated() ? "78 %" : "–", "taux de remplissage") +
+    kpiLink(validated() ? 12 : 0, "missions en ligne", "Voir les missions") +
+    kpiLink(validated() ? 86 : 0, "participations validées", "Voir les participations")));
+  if (validated()) {
+    /* section/organisation/BoxScore.vue : jauge pour le responsable (elle le motive), chiffre pour référent et admin */
+    const gauge = `<div class="gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="gauge__bg" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>` +
+      `<path class="gauge__val" d="M16 100a84 84 0 0 1 168 0" pathLength="100" stroke-dasharray="72 100"/></svg>` +
+      `<p class="gauge__n">72<span> / 100</span></p></div>`;
+    /* Explication du score (texte de la prod) : seulement pour le responsable, à qui elle s'adresse */
+    const scoreTip = `<p class="score-tip"><span aria-hidden="true">🏆</span> Chez JeVeuxAider.gouv.fr, nous valorisons votre réactivité : apportez une réponse rapide aux bénévoles pour décupler la visibilité de vos missions ! <a href="#">Astuces<span aria-hidden="true"> ›</span></a></p>`;
+    out.push(asideBox("Score d’engagement", mod() ? kpi(72, "sur 100") : gauge + scoreTip, "Voir le détail"));
+    /* « Visibilité » (remplace l'onglet « Diffusion ») : même encadré que la fiche mission, chiffre en gros puis le lien */
+    /* Lien dans l'en-tête de l'encadré, comme « Voir le détail » du score (maquette Figma 15/12/2026) */
+    out.push(asideBox("Visibilité",
+      kpi("1 254", "consultations", `${mod() ? "de ses missions" : "de vos missions"} via des sites partenaires`),
+      mod() ? "Gérer la diffusion" : "Gérer la diffusion de vos missions"));
+  }
   if (S.role === "admin") out.push(asideBox("Référents du département",
     `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span><span class="strong">Claire Robin</span><br><span class="mention">Charente-Maritime (17)</span></span></div>`, "Consulter"));
   $("aside").innerHTML = out.join("");
+  $("aside").hidden = !out.length;
+
+  /* « En bref » : logo et réseau */
+  $("brief-logo").innerHTML = LOGO;
+  $("logo-edit").hidden = CLOSED.includes(S.state);
+  $("brief-network").innerHTML = `<span class="summary__v">Réseau des épiceries solidaires</span>`;
 
   /* BoxInformations.vue, dans l'onglet principal */
   $("infos-box").innerHTML =
     `<dl class="dl dl--main"><dt>Adresse</dt><dd>La Rochelle - 17000</dd><dt>Département</dt><dd>17 - Charente-Maritime</dd>` +
     `<dt>SIRET</dt><dd>812 345 678 00019</dd><dt>RNA</dt><dd>W173004512</dd>` +
     `<dt>Statut juridique</dt><dd>Association</dd><dt>Agréments</dt><dd>Jeunesse et éducation populaire</dd>` +
-    `<dt>Créée le</dt><dd>12 mars 2021 à 14:05</dd><dt>Modifiée le</dt><dd>4 décembre 2026 à 11:52</dd>` +
+    `<dt>Inscrite le</dt><dd>12 mars 2021 à 14:05</dd><dt>Modifiée le</dt><dd>4 décembre 2026 à 11:52</dd>` +
     (mod() ? `<dt>Taux de complétion</dt><dd>85 %</dd><dt>Champs manquants</dt><dd>Réseaux sociaux, Téléphone</dd>` : "") + `</dl>`;
-  /* Onglet « Diffusion » : BoxOrganisationPublishersSummary.vue, seulement une fois l'organisation validée */
-  $("tab-infos").hidden = !validated();
-  if (!validated() && $("tab-infos").getAttribute("aria-selected") === "true") selectTab($("tab-orga"), false);
-  $("infos").innerHTML = `<section aria-labelledby="h-diff"><div class="h-box"><h2 class="h-section__title" id="h-diff">Diffusion des missions</h2>` +
-      `<p class="infos__p">L’<strong>API Engagement</strong> diffuse les missions de l’organisation sur des plateformes partenaires.</p>` +
-      kpi(8, "plateformes actives", "sur 10 disponibles") + kpi("1 254", "redirections vers ses missions") +
-      `<p class="box-links"><a class="box-link" href="#">Gérer les diffusions${ICON.right}</a></p></div></section>`;
 }
 
 /* ---------- Onglet Responsables (organisation/ResponsableListItem.vue, PanelInvitations) ---------- */
@@ -967,10 +1030,9 @@ function renderResp() {
     `<div class="person"><span class="avatar avatar--ghost" aria-hidden="true">JM</span><span class="person__txt"><span class="strong">julie.martin@codeconut.fr</span><br><span class="mention">Invitée le 3 décembre 2026</span></span></div></div></section>`;
 }
 
-/* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
+/* « Changer le statut » propose toujours tous les statuts accessibles, même ceux du bloc d'action (comme la fiche mission) */
 function otherStates() {
-  const inBlock = mod() && pending() ? ["En cours de traitement", "Validée", "Refusée"] : [];
-  return (STATES[S.state].to[S.role] || []).filter((x) => !inBlock.includes(x));
+  return STATES[S.state].to[S.role] || [];
 }
 
 /* ---------- Menu « … » (section/organisation/Actions.vue + changement de statut) ---------- */
@@ -982,7 +1044,6 @@ function moreItems() {
   items.push(["", "Voir les missions"], ["", "Voir les participations"]);
   if (r !== "referent") items.push(["", "Inviter un responsable"]);
   if (r === "admin") items.push(["", "Ajouter un responsable"]);
-  items.push(["", "Gérer les diffusions"]);
   if (r === "admin") items.push(["", "Synchroniser recherche"], ["", "Supprimer"]);
   return items.map((i) => i === "hr" ? '<li role="none"><hr></li>' :
     `<li role="none"><button type="button" role="menuitem" data-do="${i[0]}">${esc(i[1])}</button></li>`).join("");
@@ -1077,20 +1138,25 @@ function render() {
   $("crumb-list").textContent = S.role === "responsable" ? "Mon organisation" : "Organisations";
 
   /* Badges : statut + motif de refus (section/organisation/Badges.vue) */
-  $("head-badges").innerHTML = badge(S.state) + (S.state === "Refusée" ? ' <span class="badge">Informations insuffisantes</span>' : "");
-  $("head-public").hidden = !validated();
+  /* Raison du refus en badge gris à côté du statut (comme la fiche mission) */
+  $("head-badges").innerHTML = badge(S.state) + (S.state === "Refusée" ? ` <span class="badge">${esc(S.refusal)}</span>` : "");
+  /* « Voir l'organisation » quel que soit le statut (comme « Voir la mission ») */
+  $("head-public").hidden = false;
 
   const a = actionBlock(), el = $("action");
   el.hidden = !a;
   if (a) {
     el.innerHTML = '<svg class="action__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/></svg>' +
-      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2><p>${esc(a.text)}</p>` + (a.note ? lastNote() : "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
+      `<div class="action__body"><h2 id="action-title">${esc(a.title)}</h2>${a.text ? `<p>${esc(a.text)}</p>` : ""}` + (a.extra || "") + (a.btns ? `<div class="action__btns">${a.btns}</div>` : "") + "</div>";
   }
-  $("head-quick").innerHTML = a && a.btns ? a.btns.replace(/<button[^>]*data-do="(message|remind)"[^>]*>.*?<\/button>/, "") : "";
+  /* L'en-tête épinglé reprend le bouton principal du bloc d'action */
+  $("head-quick").innerHTML = a && a.btns ? (a.btns.match(/<(button|a)[^>]*btn--primary[^>]*>.*?<\/\1>/) || [""])[0] : "";
 
+  /* « Modifier » : bouton principal sur une organisation validée (pas de bloc d'action), tertiaire sinon ;
+     masqué sur une organisation refusée ou désinscrite */
   const edit = $("btn-edit");
-  edit.className = "btn " + (a && a.btns ? "btn--tertiary" : "btn--primary");
-  edit.style.display = S.state === "Désinscrite" ? "none" : "";
+  edit.className = "btn " + (validated() ? "btn--primary" : "btn--tertiary");
+  edit.style.display = CLOSED.includes(S.state) ? "none" : "";
 
   $("more-menu").innerHTML = moreItems();
   $("more-menu").hidden = true;
@@ -1106,7 +1172,7 @@ function render() {
   $("flag-stage").innerHTML = (flagOn ? '<span class="sr-only">Mot à risque : </span>' : "") + "stage";
   renderNotes();
   renderHistory();
-  $("demo-role").value = S.role; $("demo-state").value = S.state;
+  $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-reply").value = S.replied ? "1" : "0";
 }
 
 /* ---------- Onglets ---------- */
@@ -1164,10 +1230,11 @@ function sendMessage(remind) {
         S.sent.unshift({ who: ROLES[S.role].me[1], ini: ROLES[S.role].me[0], msg: true, text,
           when: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} - ${d.getHours()}:${pad(d.getMinutes())}` });
       }
+      S.replied = false;
       if (auto) setState("En cours de traitement")(); else render();
     },
     body: '<p class="modal__meta">Le message arrive dans la messagerie du responsable de l’organisation.' +
-      (auto ? " L’organisation passe en cours de traitement ; dès qu’il répondra, elle reviendra en attente de validation." : "") + '</p>' +
+      (auto ? " L’organisation passe en cours de traitement ; vous serez prévenu dès qu’il répondra." : "") + '</p>' +
       '<label class="fr-label" for="msg">Votre message</label><textarea class="fr-input" id="msg" rows="5"></textarea>' +
       '<div class="fr-checkbox-group"><input type="checkbox" id="msg-note" checked><label class="fr-label" for="msg-note">Ajouter ce message aux notes' +
       '<span class="fr-hint-text">Les autres référents et modérateurs verront ce qui a été demandé.</span></label></div>' });
@@ -1190,9 +1257,13 @@ const DO = {
     },
     body: '<p class="modal__meta">Seuls les référents et modérateurs verront cette note. Les responsables de l’organisation n’y ont pas accès.</p>' +
       '<label class="fr-label" for="note-text">Votre note</label><textarea class="fr-input" id="note-text" rows="5"></textarea>' }),
-  refuse: () => openDialog({ title: "Refuser l’organisation", confirm: "Refuser l’organisation", danger: true, run: setState("Refusée"),
-    body: '<p class="modal__meta">Les responsables reçoivent le motif par e-mail.</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Motif du refus</legend>' +
-      ["Informations insuffisantes", "Non conforme à la charte", "Autre"].map((m, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="rr-${i}" name="refus"${i ? "" : " checked"}><label class="fr-label" for="rr-${i}">${m}</label></div></div>`).join("") + "</fieldset>" }),
+  refuse: () => openDialog({ title: "Refuser l’organisation", confirm: "Refuser l’organisation", danger: true,
+    run: () => { const r = document.querySelector('input[name="refusal"]:checked'); if (r) S.refusal = r.value; setState("Refusée")(); },
+    body: '<p class="modal__meta">Les responsables reçoivent la raison par e-mail.</p><fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Raison du refus</legend>' +
+      REFUSAL_REASONS.map((m, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="rr-${i}" name="refusal" value="${esc(m)}"${i ? "" : " checked"}><label class="fr-label" for="rr-${i}">${m}</label></div></div>`).join("") +
+      '</fieldset><label class="fr-label" for="motif">Précisions pour le responsable (facultatif)</label><textarea class="fr-input" id="motif" rows="3"></textarea>' }),
+  answer: () => openDialog({ title: "Répondre au référent", confirm: "Fermer", run: null,
+    body: '<p class="modal__meta">Dans l’app : ouvre la conversation avec le référent dans la messagerie.</p>' }),
   status: () => {
     const to = otherStates();
     openDialog({ title: "Changer le statut", confirm: "Changer le statut",
@@ -1264,7 +1335,8 @@ const qs = new URLSearchParams(location.search);
 if (ROLES[qs.get("role")]) S.role = qs.get("role");
 if (STATES[qs.get("state")]) S.state = qs.get("state");
 $("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); });
-$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; render(); });
+$("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; render(); });
+$("demo-reply").addEventListener("change", (e) => { S.replied = e.target.value === "1"; if (S.replied) S.state = "En cours de traitement"; render(); });
 
 /* En-tête épinglé : même logique que la fiche mission (repère fixe + compensation de hauteur) */
 const head = $("page-head"), sentinel = $("head-sentinel");

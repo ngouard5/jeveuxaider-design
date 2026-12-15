@@ -926,7 +926,7 @@ const isPublished = () => ["Validée", "Terminée"].includes(S.state);
 const CLOSED = ["Terminée", "Refusée", "Annulée"];
 /* Raison du refus, courte, affichée en badge gris à côté du statut (comme en prod) */
 /* « Organisation refusée » n'est pas proposée au choix : elle s'applique seule quand l'organisation est refusée (15/12/2026) */
-const REFUSAL_REASONS = ["Non conforme à la charte", "Informations insuffisantes"];
+const REFUSAL_REASONS = ["Non conforme à la charte", "Informations insuffisantes", "Autre"];
 /* Mission validée dont la date de fin est passée (réglage de démo) : l'app la termine automatiquement 1 mois après la fin.
    Dates de démo dans ce cas : fin le 5 déc. 2026, terminée automatiquement le 5 janv. 2027 (aujourd'hui : 15/12/2026). */
 const endedPending = () => S.state === "Validée" && S.ended;

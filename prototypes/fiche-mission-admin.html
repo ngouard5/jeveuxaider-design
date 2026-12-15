@@ -458,7 +458,7 @@
   .org{display:flex;align-items:center;gap:12px}
   .org__logo{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff;border:1px solid var(--border-default-grey)}
   .org__logo svg,.org__logo img{width:100%;height:100%;object-fit:contain}
-  .org__txt{min-width:0}
+  .org__txt{flex:1;min-width:0}
   .org__name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
   /* Aide à la modération (BoxAideModeration.vue) : vignette 56px bg #E9F7FF border #CCE0EB (pas de token DSFR : variables locales + valeur sombre),
      titre text-lg bold, sous-titre text-sm gray-600, filet gray-100, texte text-sm gray-500 */
@@ -479,8 +479,6 @@
   .person--sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default-grey)}
   /* Avatar (32px) centré dans la largeur du logo (56px) : noms alignés */
   .org + .person .avatar{margin:0 12px}
-  .org__link{font-weight:700;color:var(--text-title-grey);text-underline-offset:3px}
-  .org__link:hover{color:var(--text-action-high-blue-france)}
   .person + .person{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-default-grey)}
   .person__txt{flex:1;min-width:0}
   .person__more{position:relative;flex:none}
@@ -685,7 +683,7 @@
       <div class="page-head__actions">
         <!-- Barre épinglée : les boutons du bloc d'action la rejoignent (sauf « Envoyer un message », trop long, gardé dans le bloc et l'encadré du responsable) -->
         <span class="page-head__quick" id="head-quick"></span>
-        <a class="btn btn--primary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
+        <a class="btn btn--tertiary" href="#" id="btn-edit"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.728 9.686l-1.414-1.414L5 17.586V19h1.414l9.314-9.314zm1.414-1.414l1.414-1.414-1.414-1.414-1.414 1.414 1.414 1.414zM7.242 21H3v-4.243L16.435 3.322a1 1 0 0 1 1.414 0l2.829 2.829a1 1 0 0 1 0 1.414L7.243 21z"/></svg>Modifier</a>
         <button type="button" class="btn btn--tertiary btn--icon" id="btn-more" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
         <ul class="menu" id="more-menu" role="menu" hidden></ul>
       </div>
@@ -905,14 +903,16 @@ const STATES = {
   "Annulée":                  { tone: "error",   to: { admin: ["Refusée"] } },
 };
 
-const S = { role: "referent", state: "En attente de validation", todo: 3, full: false, replied: false, ended: false, paused: false, sent: [], visitsOpen: false,
+const S = { role: "referent", state: "En attente de validation", refusal: "Non conforme à la charte", todo: 3, full: false, replied: false, ended: false, paused: false, sent: [], visitsOpen: false,
   motif: "Cette mission ressemble à un stage : une mission de bénévolat ne peut pas remplacer un stage ni un emploi. Reformulez la présentation sans mentionner de validation de stage, puis proposez-la à nouveau." };
 /* Places : une participation en attente, en cours ou validée occupe une place (règle de l'app, confirmée le 14/12/2026).
    En ligne : 1 en cours, 3 validées (9 si « mission complète ») ; « en attente » vient du réglage de démo. Hors ligne : aucune participation. */
 function placesData() {
-  const pub = isPublished(), MAX = 10, ONGOING = pub ? 1 : 0, VALID = pub ? (S.full ? 9 : 3) : 0;
-  const taken = Math.min(MAX, (pub ? S.todo : 0) + ONGOING + VALID);
-  return { pub, MAX, ONGOING, VALID, taken, left: MAX - taken };
+  /* Terminée : les participations en attente et en cours sont refusées automatiquement (règle de l'app) — il ne reste que les validées */
+  const pub = isPublished(), done = S.state === "Terminée", MAX = 10, ONGOING = pub && !done ? 1 : 0, VALID = pub ? (S.full ? 9 : 3) : 0;
+  const TODO = pub && !done ? S.todo : 0;
+  const taken = Math.min(MAX, TODO + ONGOING + VALID);
+  return { pub, done, MAX, TODO, ONGOING, VALID, taken, left: MAX - taken };
 }
 /* Échange avec le responsable : la demande envoyée le 05/12 (note créée automatiquement avec le message) */
 const REQUEST = { who: "Claire Robin", ini: "CR", when: "05/12/2026 - 9:10", date: "5 décembre 2026", ago: "il y a 6 jours", msg: true,
@@ -922,6 +922,11 @@ const exchange = () => S.state === "En cours de traitement";
 const REPLY = { who: "Nicolas Vaissaud", when: "aujourd’hui à 8:42",
   text: "Bonjour, c’est 2 heures par semaine, le mercredi après-midi : j’ai ajouté la fréquence. La rue Saint-Yon est notre deuxième accueil, les bénévoles peuvent choisir. Merci !" };
 const isPublished = () => ["Validée", "Terminée"].includes(S.state);
+/* Statuts de fin : pas de bloc d'action, « Modifier » et les liens « Modifier » masqués (15/12/2026) */
+const CLOSED = ["Terminée", "Refusée", "Annulée"];
+/* Raison du refus, courte, affichée en badge gris à côté du statut (comme en prod) */
+/* « Organisation refusée » n'est pas proposée au choix : elle s'applique seule quand l'organisation est refusée (15/12/2026) */
+const REFUSAL_REASONS = ["Non conforme à la charte", "Informations insuffisantes"];
 /* Mission validée dont la date de fin est passée (réglage de démo) : l'app la termine automatiquement 1 mois après la fin.
    Dates de démo dans ce cas : fin le 5 déc. 2026, terminée automatiquement le 5 janv. 2027 (aujourd'hui : 15/12/2026). */
 const endedPending = () => S.state === "Validée" && S.ended;
@@ -945,8 +950,8 @@ const BTN = {
   validate: '<button type="button" class="btn btn--primary" data-do="validate">Valider la mission</button>',
   message: '<button type="button" class="btn btn--secondary" data-do="message">Envoyer un message au responsable</button>',
   refuse: '<button type="button" class="btn btn--danger" data-do="refuse">Refuser la mission</button>',
-  publish: '<button type="button" class="btn btn--primary" data-do="publish">Publier la mission</button>',
-  parts: '<a class="btn btn--primary" href="#" data-do="parts">Voir les participations' + ICON.right + "</a>",
+  publish: '<button type="button" class="btn btn--primary" data-do="publish">Modifier et publier la mission</button>',
+  parts: '<a class="btn btn--primary" href="#" data-do="parts">Traiter les participations</a>',
   answer: '<button type="button" class="btn btn--primary" data-do="answer">Répondre au référent</button>',
   dupShort: '<button type="button" class="btn btn--primary" data-do="dup">Dupliquer</button>',
   dup: '<button type="button" class="btn btn--primary" data-do="dup">Dupliquer la mission</button>',
@@ -955,50 +960,34 @@ const BTN = {
   openReg: '<button type="button" class="btn btn--primary" data-do="pause">Ouvrir les inscriptions</button>',
   terminate: '<button type="button" class="btn btn--primary" data-do="terminate">Terminer la mission</button>',
   editDates: '<button type="button" class="btn btn--secondary" data-do="dates">Modifier les dates</button>',
+  morePlaces: '<button type="button" class="btn btn--primary" data-do="places">Augmenter le nombre de places</button>',
 };
 function actionBlock() {
   const mod = S.role !== "responsable";
   if (mod && S.state === "En attente de validation") return {
     title: "Cette mission attend votre validation",
-    text: "Vérifiez le contenu ci-dessous. Si une information est incohérente ou manque, écrivez au responsable : la mission passera en cours de traitement.",
+    text: "Si une information est incohérente ou manque, écrivez au responsable : la mission passera en cours de traitement.",
     btns: BTN.validate + BTN.message + BTN.refuse };
-  /* La réponse du responsable ne change pas le statut : la mission reste en cours de traitement (règle confirmée le 15/12/2026) */
-  if (mod && S.state === "En cours de traitement" && S.replied) return {
-    title: "Le responsable a répondu à la demande de modération",
-    text: "Lisez sa réponse et vérifiez les modifications avant de décider.",
-    extra: `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(REPLY.who)}</span> · ${REPLY.when}</p>` +
-      `<p class="action__note-body">${esc(REPLY.text)}</p><a class="link-btn" href="#">Ouvrir la messagerie</a></div>`,
-    btns: BTN.validate + BTN.refuse };
+  /* En cours de traitement : un seul bloc par rôle, qui cite le dernier message de l'échange quel qu'en soit l'auteur
+     (simplification du 15/12/2026 : plus besoin de savoir qui a écrit en dernier). La mission reste en cours de traitement. */
   if (mod && S.state === "En cours de traitement") return {
-    title: "En attente de la réponse du responsable",
-    note: true, btns: BTN.validate + BTN.refuse };
+    title: "Échange en cours avec le responsable",
+    extra: lastExchangeBox(true), btns: BTN.validate + BTN.refuse };
   if (!mod && S.state === "Brouillon") return {
     title: "Votre mission n’est pas encore publiée",
     text: "Une fois publiée, elle sera vérifiée par le référent de votre département avant d’apparaître sur JeVeuxAider.gouv.fr.",
     btns: BTN.publish };
-  /* Le référent a écrit : c'est au responsable d'agir. Il voit le message (jamais les notes internes). */
-  if (!mod && S.state === "En cours de traitement" && S.replied) return {
-    title: "Vous avez répondu au référent",
-    text: "Il va vérifier vos modifications avant de valider la mission. Vous recevrez un e-mail dès qu’il aura décidé." };
   if (!mod && S.state === "En cours de traitement") return {
-    title: "Le référent vous a envoyé un message",
-    extra: quoteBox(`${lastMessage().who} · ${lastMessage().when}`, lastMessage().text),
-    btns: BTN.answer };
+    title: "Échange en cours avec le référent",
+    extra: lastExchangeBox(false), btns: BTN.answer };
   if (!mod && S.state === "En attente de validation") return {
     title: "Votre mission est en cours de validation",
     text: "Le référent de votre département va la vérifier (7 jours de délai en moyenne). Vous recevrez un e-mail dès qu’elle sera validée." };
-  if (!mod && S.state === "Refusée") return {
-    title: "Votre mission a été refusée",
-    text: "Elle n’est pas visible des bénévoles. Vous pouvez la dupliquer pour la corriger, puis la proposer à nouveau.",
-    extra: quoteBox("Motif indiqué par Claire Robin, référente", S.motif),
-    btns: BTN.dupFix + BTN.contact };
-  if (!mod && S.state === "Annulée") return {
-    title: "Votre mission a été annulée",
-    text: "Elle n’est plus visible des bénévoles. Pour la proposer à nouveau, dupliquez-la : vous retrouverez tout son contenu.",
-    btns: BTN.dup };
+  /* Refusée, annulée (comme terminée) : pas de bloc d'action (15/12/2026). Le responsable reçoit déjà un e-mail ; la raison
+     du refus est dans un badge à côté du statut, « Dupliquer » est le bouton principal de l'en-tête. */
   if (!mod && S.state === "Validée" && S.todo > 0) return {
-    title: `${S.todo} bénévole${S.todo > 1 ? "s" : ""} en attente de votre réponse`,
-    text: "Des bénévoles ont proposé leur aide sur cette mission. Répondez-leur rapidement : sans nouvelles, ils s’engagent ailleurs.",
+    title: `${S.todo} bénévole${S.todo > 1 ? "s attendent" : " attend"} votre réponse`,
+    text: "Des bénévoles ont proposé leur aide sur cette mission. Répondez-leur rapidement pour mettre toutes les chances de votre côté.",
     btns: BTN.parts };
   /* Inscriptions mises en pause par le responsable : après les participations à traiter, comme la date de fin passée */
   if (!mod && S.state === "Validée" && S.paused && !S.offline) return {
@@ -1008,14 +997,25 @@ function actionBlock() {
   /* Date de fin passée depuis moins d'un mois : après les participations à traiter (choix du 15/12/2026) */
   if (!mod && endedPending()) return {
     title: "La date de fin de votre mission est passée",
-    text: "Si elle a pris fin, terminez-la. Si elle continue, mettez à jour ses dates. Sans action de votre part, elle sera terminée automatiquement le 5 janvier 2027.",
+    text: "Si elle a pris fin, terminez-la. Sinon, mettez à jour ses dates. Sans action de votre part, elle sera terminée automatiquement le 5 janvier 2027.",
     btns: BTN.terminate + BTN.editDates };
-  /* Mission complète : pas de bloc d'action (simplification du 15/12/2026), le bloc Places le dit et dit quoi faire */
+  /* Mission complète : bloc rétabli le 15/12/2026, en dernier (une date de fin passée est plus urgente) */
+  if (!mod && S.state === "Validée" && S.full && !S.paused && !S.offline) return {
+    title: "Votre mission est complète",
+    text: "Toutes les places sont occupées : les bénévoles ne peuvent plus proposer leur aide. Pour en accueillir d’autres, augmentez le nombre de places.",
+    btns: BTN.morePlaces };
   return null;
 }
 /* Citation dans le bloc d'action (message du référent, motif de refus) : même forme que la dernière note côté modération */
 function quoteBox(head, text) {
   return `<div class="action__note"><p class="action__note-head">${esc(head)}</p><p class="action__note-body">${esc(text)}</p></div>`;
+}
+/* Le dernier message de l'échange (jamais une note interne) : la réponse du responsable s'il a répondu, sinon le dernier
+   message envoyé au responsable. Le référent a un lien vers la messagerie. */
+function lastExchangeBox(withLink) {
+  const m = S.replied ? REPLY : lastMessage();
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(m.who)}</span> · ${m.when}</p>` +
+    `<p class="action__note-body">${esc(m.text)}</p>` + (withLink ? '<a class="link-btn" href="#">Ouvrir la messagerie</a>' : "") + "</div>";
 }
 /* Le dernier message envoyé au responsable (jamais une note interne) */
 function lastMessage() { return S.sent.find((x) => x.msg) || REQUEST; }
@@ -1039,7 +1039,7 @@ function asideBox(title, body, link, after = "", bare = false) {
 function renderAside() {
   const mod = S.role !== "responsable";
   const out = [];
-  const locked = S.state === "Terminée";
+  const locked = CLOSED.includes(S.state);
   const { pub, MAX, ONGOING, VALID, left } = placesData();
   /* Encart « Trouver des bénévoles » si useMarketplaceMission().canAccess (validée, en ligne, places restantes) — responsable seulement */
   const market = S.state === "Validée" && !mod && registration().open ? `<div class="market"><p class="market__title">Des bénévoles pourraient être intéressés</p><p class="market__sub">par votre mission</p>` +
@@ -1052,11 +1052,11 @@ function renderAside() {
      « Places » : le nombre de places restantes, avec la règle de calcul en une phrase (sinon « 3 validées » et
      « 3 restantes sur 10 » ne s'additionnent pas pour le lecteur). */
   if (pub) {
-    const rows = [[S.todo, mod ? "en attente d’une réponse de l’organisation" : "en attente de votre réponse", !mod], [ONGOING, "en cours de traitement"], [VALID, "validée", false, true]]
+    const rows = [[placesData().TODO, mod ? "en attente d’une réponse de l’organisation" : "en attente de votre réponse", !mod], [ONGOING, "en cours de traitement"], [VALID, "validée", false, true]]
       .filter((r) => r[0] > 0)
       .map(([n, l, hot, plural]) => `<li><a class="stat-row${hot ? " stat-row--hot" : ""}" href="#" data-do="parts"><span><span class="stat-row__n">${n}</span> ${plural && n > 1 ? l + "s" : l}</span>${ICON.right}</a></li>`).join("");
     out.push(asideBox("Participations", rows ? `<ul class="stat-list">${rows}</ul>` : '<p class="mention">Aucune participation pour l’instant.</p>',
-      mod ? "Voir les participations" : "Traiter les participations"));
+      mod || placesData().done ? "Voir les participations" : "Traiter les participations"));
   }
   /* Le chiffre utile : les places restantes (pour le responsable : faut-il chercher plus de bénévoles ?) */
   const offlineStates = ["Brouillon", "En attente de validation", "En cours de traitement"];
@@ -1077,12 +1077,13 @@ function renderAside() {
       (left === 0 ? fullNote : `<p class="mention kpi__note">${left} place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</p>`)
     : left
     ? `<p class="kpi kpi--lead"><span class="kpi__n">${left}</span><span class="kpi__l">place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${MAX}</span></p>` +
-      `<p class="mention kpi__note">Les participations en attente et en cours occupent une place.</p>`
+      (S.state === "Terminée" ? "" : `<p class="mention kpi__note">Les participations en attente et en cours occupent une place.</p>`)
     : `<p class="places-line places-line--full">Mission complète</p>` + fullNote),
     /* Lien du bloc : en pause, « Ouvrir les inscriptions » (tous les rôles) ; hors ligne, rien pour le responsable
-       (il ne peut pas agir) ; sinon « Modifier » */
+       (il ne peut pas agir) ni pour le référent, « Passer la mission en ligne » pour l'admin ; sinon « Modifier » */
     S.state === "Brouillon" || locked ? ""
-      : S.state === "Validée" && S.offline ? (mod ? "Modifier" : "")
+      /* Hors ligne : « Passer la mission en ligne » pour l'admin seulement : le référent ne met pas hors ligne / en ligne (15/12/2026) */
+      : S.state === "Validée" && S.offline ? (S.role === "admin" ? { text: "Passer la mission en ligne", do: "offline-toggle" } : "")
       : S.state === "Validée" && S.paused ? { text: "Ouvrir les inscriptions", do: "pause" }
       : "Modifier", market, true);
   /* Places : en ligne (validée ou terminée), les places restantes, en tête de colonne. Avant la mise en ligne, le nombre de
@@ -1116,6 +1117,8 @@ function renderAside() {
     `<div class="risk"><p class="risk__t">${ICON.warning}Le contenu présente un risque</p>` +
     `<p class="risk__x">… comme <mark class="flag flag--on">stage</mark> auprès de leur faculté …</p>` +
     `<a class="risk__link" href="#flag-stage">Voir dans la présentation</a></div>`));
+  /* Places : toujours juste avant « Dates » (après Participations en ligne, après l'aide à la modération avant) — une seule position */
+  if (offlineStates.includes(S.state)) out.push(placesBox);
   /* « Dates » : repris du bloc de la fiche front (pages/missions-benevolat/[id]/[slug].vue), sans visuel ni logo
      (déjà dans l'encadré Organisation) ni « Je propose mon aide » */
   /* Organisation et responsables : un seul encadré (au lieu de « Organisation » + « 1 responsable »), en haut de la colonne.
@@ -1127,12 +1130,17 @@ function renderAside() {
     "</ul></div>" : "";
   const peopleBox = (asideBox(mod ? "Organisation" : "Responsable",
     (mod ? `<div class="org"><span class="org__logo"><svg viewBox="0 0 48 48" role="img" aria-label="Logo de Codeconut"><circle cx="24" cy="26" r="14" fill="#7A4E2D"/><circle cx="19" cy="22" r="2" fill="#F3E3C7"/><circle cx="26" cy="20" r="2" fill="#F3E3C7"/><circle cx="23" cy="27" r="2" fill="#F3E3C7"/><path d="M24 12c2-5 8-7 12-5-4 1-7 3-9 6z" fill="#2E8B57"/></svg></span>` +
-      `<div class="org__txt"><p class="org__name"><a class="org__link" href="#">Codeconut</a>${badge("Validée")}</p><p class="mention">Association</p></div></div>` : "") +
+      `<div class="org__txt"><p class="org__name"><span class="strong">Codeconut</span>${badge("Validée")}</p><p class="mention">Association</p></div>` +
+      /* Nom de l'organisation sans lien : ses actions passent par un « … », comme pour les personnes (prévoit plusieurs actions) */
+      `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-org" aria-label="Actions pour Codeconut" aria-haspopup="menu" aria-expanded="false" aria-controls="org-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
+      `<ul class="menu menu--sm" id="org-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li></ul></div></div>` : "") +
     `<div class="person${mod ? " person--sep" : ""}"><span class="avatar" aria-hidden="true">NV</span><span class="person__txt"><span class="strong">Nicolas Vaissaud</span><br><span class="mention">nicolas.v@codeconut.fr</span></span>${respMenu}</div>`));
   /* « Dates » : la période en tête avec 📅, le rythme et où on en est (aujourd'hui : 14/12/2026), puis le détail en liste.
      Le délai relatif aide le modérateur à repérer une incohérence de dates et le responsable à se situer. */
   const rel = endedPending() ? "Date de fin passée · La mission sera terminée automatiquement le 5 janv. 2027"
-    : { "Terminée": "Mission terminée", "Refusée": "", "Annulée": "" }[S.state] ?? "Commence dans 12 jours";
+    /* Deux cas seulement (15/12/2026) : avant le début, « Commence dans … » ; date de fin passée. Sinon (mission commencée,
+       terminée, refusée, annulée) : pas de ligne, le badge suffit. */
+    : ["Terminée", "Refusée", "Annulée"].includes(S.state) ? "" : "Commence dans 12 jours";
   const range = endedPending() ? "Du 1er sept. au 5 déc. 2026" : "Du 26 déc. 2026 au 30 juin 2027";
   out.push(asideBox("Dates",
     `<div class="when"><span class="when__ico" aria-hidden="true">📅</span><div>` +
@@ -1142,12 +1150,12 @@ function renderAside() {
     `<dl class="dl dl--aside"><dt>Créneaux</dt><dd>Le mardi ou le jeudi matin, selon le planning du service</dd>` +
     `<dt>Durée min.</dt><dd>6 mois</dd></dl>`,
     locked ? "" : "Modifier", "", true));
-  /* Organisation (modérateur) ou Responsable : toujours en bas de colonne (simplification du 15/12/2026) */
   /* « Visibilité » (consultations) sous « Dates », pour tous les rôles */
   out.push(visibility);
-  if (offlineStates.includes(S.state)) out.push(placesBox);
   /* Le visuel est en tête du bloc « En bref » (colonne de gauche) ; son lien « Modifier » suit la même règle qu'avant */
   $("visual-edit").hidden = locked;
+  /* Organisation (référent, admin) ou Responsable en bas ; pour l'admin, « Référents du département » vient après (ordre de la planche E, 15/12/2026) */
+  out.push(peopleBox);
   if (S.role === "admin") out.push(asideBox("Référents du département",
     /* components/section/BoxReferents.vue : tags du profil visibles de l'admin seulement (tag d'exemple) */
     `<div class="person"><span class="avatar" aria-hidden="true">CR</span><span class="person__txt"><span class="strong">Claire Robin</span> <span class="tag tag--sm">Préfecture</span><br>` +
@@ -1155,7 +1163,6 @@ function renderAside() {
     `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-ref" aria-label="Actions pour Claire Robin" aria-haspopup="menu" aria-expanded="false" aria-controls="ref-menu"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>` +
     `<ul class="menu menu--sm" id="ref-menu" role="menu" hidden><li role="none"><button type="button" role="menuitem" data-do="profile">Voir sa fiche</button></li>` +
     `<li role="none"><button type="button" role="menuitem" data-do="">Envoyer un message</button></li></ul></div></div>`, "Consulter"));
-  out.push(peopleBox);
   $("aside").innerHTML = out.join("");
   /* « Informations » (dont les consultations, ex-bloc « Visites ») : données de référence consultées rarement, en bas de la colonne de gauche */
   $("infos").innerHTML =
@@ -1169,10 +1176,9 @@ function renderAside() {
 }
 
 /* Statuts accessibles, moins ceux déjà proposés par le bloc d'action */
+/* « Changer le statut » propose toujours tous les statuts accessibles, même ceux déjà dans le bloc d'action (simplification du 15/12/2026) */
 function otherStates() {
-  const inBlock = S.role !== "responsable" && ["En attente de validation", "En cours de traitement"].includes(S.state)
-    ? ["En cours de traitement", "Validée", "Refusée"] : [];
-  return (STATES[S.state].to[S.role] || []).filter((x) => !inBlock.includes(x));
+  return STATES[S.state].to[S.role] || [];
 }
 
 /* Consultations venues des sites partenaires (API Engagement), triées par nombre décroissant */
@@ -1184,7 +1190,7 @@ function moreItems() {
   const to = otherStates();
   /* Quatre groupes séparés par un filet : statut, suivi, outils admin, suppression (seule en bas) */
   const groups = [
-    [to.length && ["status", "Changer le statut"], admin && st === "Validée" && ["offline-toggle", S.offline ? "Remettre en ligne" : "Mettre hors ligne"], st === "Validée" && !S.offline && ["pause", S.paused ? "Ouvrir les inscriptions" : "Mettre en pause les inscriptions"]],
+    [to.length && ["status", "Changer le statut"], admin && st === "Validée" && ["offline-toggle", S.offline ? "Mettre en ligne" : "Mettre hors ligne"], st === "Validée" && !S.offline && ["pause", S.paused ? "Ouvrir les inscriptions" : "Mettre en pause les inscriptions"]],
     [ROLES[r].seesNotes && ["note", "Ajouter une note"], isPublished() && ["parts", "Voir les participations"],
      r !== "referent" && st === "Validée" && ["", "Trouver des bénévoles"], r !== "referent" && ["dup", "Dupliquer"]],
     admin ? [["", "Analyse AI"], ["", "Gérer les tags"], ["", "Synchroniser recherche"]] : [],
@@ -1286,10 +1292,11 @@ function render() {
   /* Un seul badge, le statut. « Hors ligne » seulement pour une mission validée mise hors ligne (cas rare, à signaler) ;
      dans tous les autres cas, rien : le statut suffit (validée et terminée sont en ligne, les autres ne le sont pas). */
   const offline = S.state === "Validée" && S.offline;
-  $("head-badges").innerHTML = badge(S.state) + (offline ? ' <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>' : "");
+  $("head-badges").innerHTML = badge(S.state) + (S.state === "Refusée" ? ` <span class="badge">${S.refusal}</span>` : "") + (offline ? ' <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Hors ligne</span>' : "");
 
   /* La page publique n'existe qu'en ligne (validée ou terminée, sauf mise hors ligne) : sinon, un aperçu */
-  $("head-link").textContent = isPublished() && !offline ? "Voir la mission" : "Aperçu de la mission";
+  /* Un seul libellé pour tous les statuts (simplification du 15/12/2026) */
+  $("head-link").textContent = "Voir la mission";
   const a = actionBlock(), el = $("action");
   el.hidden = !a;
   if (a) {
@@ -1300,12 +1307,13 @@ function render() {
   $("head-quick").innerHTML = a && a.btns
     /* Règle unique : l'en-tête épinglé reprend le bouton principal du bloc d'action (simplification du 15/12/2026) */
     ? (a.btns.match(/<(button|a)[^>]*btn--primary[^>]*>.*?<\/\1>/) || [""])[0]
-    /* Responsable, mission terminée : pas de bloc d'action, « Dupliquer » prend la place de « Modifier » (caché) */
-    : S.role === "responsable" && S.state === "Terminée" ? BTN.dupShort : "";
+    /* Responsable, mission terminée, refusée ou annulée : pas de bloc d'action, « Dupliquer » prend la place de « Modifier » (caché) */
+    : S.role === "responsable" && CLOSED.includes(S.state) ? BTN.dupShort : "";
 
-  /* « Modifier » est le bouton principal seulement quand le bloc d'action n'en a pas ; caché sur une mission terminée */
-  const edit = $("btn-edit"), locked = S.state === "Terminée";
-  edit.className = "btn " + (a && a.btns ? "btn--tertiary" : "btn--primary");
+  /* « Modifier » toujours tertiaire (le seul bouton principal de la page est celui du bloc d'action, 15/12/2026) ;
+     caché sur une mission terminée, refusée ou annulée */
+  const edit = $("btn-edit"), locked = CLOSED.includes(S.state);
+  edit.className = "btn btn--tertiary";
   edit.style.display = locked ? "none" : "";
 
   $("more-menu").innerHTML = moreItems();
@@ -1322,6 +1330,7 @@ function render() {
   $("flag-stage").innerHTML = (flagOn ? '<span class="sr-only">Mot à risque : </span>' : "") + "stage";
   renderNotes();
   renderHistory();
+  $("demo-state").options[0].disabled = S.role === "referent";
   $("demo-role").value = S.role; $("demo-state").value = S.state; $("demo-todo").value = S.full ? "c" : String(S.todo); $("demo-reply").value = S.replied ? "1" : "0"; $("demo-ended").value = S.ended ? "1" : "0"; $("demo-close").value = S.offline ? "offline" : S.paused ? "pause" : "";
 }
 
@@ -1418,8 +1427,13 @@ const DO = {
       '<label class="fr-label" for="note-text">Votre note</label><textarea class="fr-input" id="note-text" rows="5"></textarea>' }),
   offline: () => openDialog({ title: "Mettre hors ligne les missions de Nicolas Vaissaud", confirm: "Mettre hors ligne", danger: true, run: null,
     body: '<p class="modal__meta">Toutes les missions dont il est responsable ne seront plus visibles sur JeVeuxAider.gouv.fr. Vous pourrez les remettre en ligne une par une.</p>' }),
-  refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true, run: () => { const m = ($("motif").value || "").trim(); if (m) S.motif = m; setState("Refusée")(); },
-    body: '<p class="modal__meta">L’organisation reçoit le motif par e-mail. (Contenu réel : ModalMissionRefuse.)</p><label class="fr-label" for="motif">Motif du refus</label><textarea class="fr-input" id="motif" rows="3"></textarea>' }),
+  /* Deux raisons au choix (la troisième, « Organisation refusée », est automatique) ; la raison choisie s'affiche en badge gris à côté du statut */
+  refuse: () => openDialog({ title: "Refuser la mission", confirm: "Refuser la mission", danger: true,
+    run: () => { const r = document.querySelector('input[name="refusal"]:checked'); if (r) S.refusal = r.value; const m = ($("motif").value || "").trim(); if (m) S.motif = m; setState("Refusée")(); },
+    body: '<p class="modal__meta">L’organisation reçoit la raison par e-mail. (Contenu réel : ModalMissionRefuse.)</p>' +
+      '<fieldset class="fr-fieldset"><legend class="fr-fieldset__legend">Raison du refus</legend>' +
+      REFUSAL_REASONS.map((r, i) => `<div class="fr-fieldset__element"><div class="fr-radio-group"><input type="radio" id="rr-${i}" name="refusal" value="${esc(r)}"${i ? "" : " checked"}><label class="fr-label" for="rr-${i}">${esc(r)}</label></div></div>`).join("") +
+      '</fieldset><label class="fr-label" for="motif">Précisions pour le responsable (facultatif)</label><textarea class="fr-input" id="motif" rows="3"></textarea>' }),
   publish: () => openDialog({ title: "Publier la mission", confirm: "Publier la mission", run: setState("En attente de validation"),
     body: '<p class="modal__meta">Le référent de votre département va la vérifier avant qu’elle apparaisse sur le site. (Contenu réel : ModalMissionPublish.)</p>' }),
   status: () => {
@@ -1509,7 +1523,8 @@ const qs = new URLSearchParams(location.search);
 if (ROLES[qs.get("role")]) S.role = qs.get("role");
 if (STATES[qs.get("state")]) S.state = qs.get("state");
 if (qs.get("todo") !== null) S.todo = +qs.get("todo");
-$("demo-role").addEventListener("change", (e) => { S.role = e.target.value; render(); });
+/* Le référent ne voit pas les brouillons (15/12/2026) */
+$("demo-role").addEventListener("change", (e) => { S.role = e.target.value; if (S.role === "referent" && S.state === "Brouillon") S.state = "En attente de validation"; render(); });
 $("demo-state").addEventListener("change", (e) => { S.state = e.target.value; S.replied = false; S.offline = false; S.paused = false; render(); });
 $("demo-todo").addEventListener("change", (e) => { S.full = e.target.value === "c"; S.todo = S.full ? 0 : +e.target.value; render(); });
 $("demo-close").addEventListener("change", (e) => { S.paused = e.target.value === "pause"; S.offline = e.target.value === "offline"; if (e.target.value) S.state = "Validée"; render(); });

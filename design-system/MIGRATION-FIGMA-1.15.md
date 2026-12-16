@@ -33,6 +33,11 @@ pour ne pas avoir à le redemander au fichier suivant.
 - Remplacer un en-tête ou un pied de page 1.11 par le générique 1.15 remet
   le contenu par défaut (« Nom du site / service ») : préférer les en-têtes
   et pieds de page JVA de la bibliothèque Composants JVA.
+- Auditer **toutes** les pages, couverture comprise (le pictogramme de la
+  couverture portait encore deux anciens styles).
+- Une icône peut être référencée par la propriété « 🔄 Icône » d'un bouton
+  masqué (ex. « Paramètres d'affichage » dans un en-tête) : chercher aussi les
+  valeurs des propriétés de type INSTANCE_SWAP, pas seulement les instances.
 - La fenêtre « Missing library » peut garder des entrées fantômes qui ne
   correspondent plus à aucun calque : recharger le fichier.
 

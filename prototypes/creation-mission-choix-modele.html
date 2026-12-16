@@ -159,6 +159,12 @@
   /* ---------- Aperçu : base commune ---------- */
   .overlay{position:fixed;inset:0;background:rgba(107,114,128,.75);z-index:60;display:none}
   .overlay.open{display:block}
+  /* Visuel du modèle à gauche du titre, ratio 354 × 199, titre centré verticalement.
+     Même image que la carte (champ verrouillé « visuel »). */
+  .pv-head{display:flex;gap:24px;align-items:center;margin:0 0 32px}
+  .pv-img{flex:none;display:block;width:200px;aspect-ratio:354/199;object-fit:cover;background:var(--background-alt-blue-france)}
+  .pv-head .pv-title{margin:0}
+  @media (max-width:640px){.pv-head{flex-direction:column;align-items:flex-start;gap:16px}.pv-img{width:100%;max-width:354px}}
   .pv-title{font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey);margin:0 0 32px}
   .pv-title + .pv-age{margin-top:-24px}
   .pv-tags{display:flex;flex-wrap:wrap;gap:8px}
@@ -456,14 +462,15 @@ function render(){
 let opener=null;
 function pvHTML(m){
   const id = state.pv==='modal'?'modal-title':'drawer-title';
-  return `<h3 class="pv-title" id="${id}">${m.t}</h3>
-  ${m.maj?`<p class="pv-age">${svg('info')}${ageText(m)}</p>`:''}
+  return `<div class="pv-head"><img class="pv-img" src="ressources/modeles/${m.img}" alt="">
+  <h3 class="pv-title" id="${id}">${m.t}</h3></div>
   <div class="pv-meta">
     <section class="pv-sec"><h4>Domaines d’action</h4><div class="pv-tags">${m.d.map(d=>domTag(d)).join('')}</div></section>
     <section class="pv-sec"><h4>Activités</h4><div class="pv-tags"><p class="tag tag--static">${m.act}</p></div></section>
   </div>
   <section class="pv-sec"><h4>Présentation de la mission</h4>${m.pres||genPres(m)}</section>
-  <section class="pv-sec" style="margin-bottom:0"><h4>Précisions</h4>${m.prec||genPrec(m)}</section>`;
+  <section class="pv-sec"${m.maj?'':' style="margin-bottom:0"'}><h4>Précisions</h4>${m.prec||genPrec(m)}</section>
+  ${m.maj?`<section class="pv-sec" style="margin-bottom:0"><h4>Mission réservée aux</h4><div class="pv-tags"><p class="tag tag--static">${m.maj===2?'Bénévoles mineurs (16 et 17 ans)':'Bénévoles majeurs (18 ans et plus)'}</p></div></section>`:''}`;
 }
 function footHTML(i,n){
   return `<div class="pv-nav"><button type="button" class="btn btn--tertiary" data-step="-1" ${i===0?'disabled':''} title="Modèle précédent">${svg('left')}<span class="fr-sr-only">Modèle précédent</span></button><span>Modèle ${i+1} sur ${n}</span><button type="button" class="btn btn--tertiary" data-step="1" ${i===n-1?'disabled':''} title="Modèle suivant">${svg('right')}<span class="fr-sr-only">Modèle suivant</span></button></div>

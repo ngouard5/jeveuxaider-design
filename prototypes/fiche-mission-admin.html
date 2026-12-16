@@ -1168,7 +1168,6 @@ function renderAside() {
   $("infos").innerHTML =
     `<section class="box" aria-labelledby="h-infos"><div><h2 class="h-section__title" id="h-infos">Informations</h2>` +
     `<dl class="dl"><dt>Créée le</dt><dd>2 décembre 2026 à 10:42</dd><dt>Modifiée le</dt><dd>5 décembre 2026 à 9:14</dd>` +
-    `<dt>Type</dt><dd>Mission en présentiel</dd>` +
     `<dt>Département</dt><dd>17 - Charente-Maritime</dd><dt>Mot de motivation</dt><dd>Obligatoire</dd><dt>Tags</dt><dd>-</dd>` +
     /* Ex-bloc « Visites » : un seul chiffre, une ligne suffit */
     /* Modérateur et référent : une ligne suffit (ils ne règlent pas la diffusion). Le responsable a l'encadré « Visibilité ». */
@@ -1211,7 +1210,7 @@ function allNotes() { return [...S.sent, ...(exchange() && !S.sent.some((n) => n
 function lastNote() {
   /* Toujours un message envoyé au responsable, jamais une note interne : c'est lui que la messagerie montre */
   const n = lastMessage();
-  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}${n.msg ? " · Message envoyé au responsable" : ""}</p>` +
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}</p>` +
     `<p class="action__note-body">${esc(n.text)}</p>` +
     /* Le dernier message échangé avec le responsable : lien vers la messagerie (les notes restent dans l'onglet Notes) */
     '<a class="link-btn" href="#">Ouvrir la messagerie</a></div>';
@@ -1221,7 +1220,7 @@ function renderNotes() {
   $("notes-count").textContent = notes.length;
   $("tab-notes").setAttribute("aria-label", `Notes, ${notes.length} note${notes.length > 1 ? "s" : ""}`);
   $("notes-list").innerHTML = notes.length ? notes.map((n) =>
-    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div>${n.msg ? '<p class="note__kind">Message envoyé au responsable</p>' : ""}<p class="note__body">${esc(n.text)}</p></article>`).join("")
+    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div><p class="note__body">${esc(n.text)}</p></article>`).join("")
     : '<p class="notes__empty">Aucune note pour le moment</p>';
 }
 

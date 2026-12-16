@@ -554,17 +554,38 @@
   .gauge{position:relative;max-width:240px;margin:0 auto;text-align:center}
   .gauge svg{display:block;width:100%;height:auto;fill:none;stroke-width:16;stroke-linecap:round}
   .gauge__bg{stroke:var(--background-contrast-grey)}
-  .gauge__val{stroke:var(--background-action-high-blue-france)}
+  /* Dégradé du score, repris de la barre de progression du profil bénévole (Figma « Profil bénévole ») :
+     rouge #F95D5F (pas de token DSFR clair équivalent : variable locale) vers --blue-france-main-525 */
+  :root{--score-from:#f95d5f}
+  .gauge__val{stroke:url(#score-grad)}
+  .gauge__stop-from{stop-color:var(--score-from)}
+  .gauge__stop-to{stop-color:var(--blue-france-main-525)}
   .flat .gauge__n{margin:-56px 0 0;font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey)}
   .gauge__n span{font-size:16px;font-weight:400;color:var(--text-mention-grey)}
   .flat .gauge__l{margin:4px 0 0;font-size:14px;line-height:24px;font-weight:700;color:var(--text-title-grey)}
-  .flat .score-tip{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--border-default-grey);font-size:14px;line-height:24px;color:var(--text-default-grey)}
+  .flat .score-tip{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--border-default-grey);font-size:12px;line-height:20px;color:var(--text-default-grey)}
   .score-tip a{color:var(--text-action-high-blue-france);font-weight:500;text-underline-offset:3px}
   .dl--main{font-size:14px;line-height:24px}
+  .tag--sm{min-height:24px;padding:0 8px;border-radius:12px;font-size:12px;line-height:20px;vertical-align:middle}
+  #resp{max-width:none} /* tableau des responsables : pleine largeur (6 colonnes) */
+  /* Onglet Responsables aéré (16/12/2026) : marge intérieure 32, 24 sous le titre, lignes 20 px, avatar aligné en haut */
+  #resp .flat{padding:32px}
+  #resp .flat .notes__head,#resp .flat .h-section__title{margin-bottom:24px}
+  #resp .flat .notes__head .h-section__title{margin:0}
+  #resp .resp-table th{padding:12px 20px}
+  #resp .resp-table td{padding:20px}
+  #resp .resp-table td.col-actions{padding-left:0}
+  #resp .person{align-items:flex-start;gap:16px}
+  #resp .person .avatar{margin-top:2px}
+  #h-inv ~ .person{padding:16px 20px;background:var(--background-alt-grey)}
+  #h-inv ~ .person + .person{margin-top:8px;border-top:0}
+  #h-inv ~ .person .person__txt .mention{display:inline-block;margin-top:4px}
+  .resp-table td{vertical-align:top}
+  #h-inv ~ .person .person__more{margin-left:auto}
   .avatar--ghost{background:var(--background-contrast-grey);color:var(--text-mention-grey)}
   /* ===== Alignement sur la fiche mission (15/12/2026) ===== */
   /* Même ombre que les blocs de la colonne principale, sans bordure */
-  .aside > section{box-shadow:0 4px 12px rgba(0,0,18,.16)}
+  .aside > section,#resp .flat{box-shadow:0 4px 12px rgba(0,0,18,.16)} /* ombre aussi pour les blocs de l’onglet Responsables */
   /* Lignes de statut (BaseStackedList), cliquables vers la liste filtrée — comme « Participations » de la fiche mission */
   .stat-list{margin:0;padding:0;list-style:none}
   .stat-list li::marker{content:none}
@@ -692,7 +713,7 @@
       <button type="button" class="tab" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1">
         Notes <span class="tab__count" id="notes-count">2</span></button>
       <button type="button" class="tab" role="tab" id="tab-resp" aria-controls="panel-resp" aria-selected="false" tabindex="-1">
-        Responsables <span class="tab__count">2</span></button>
+        Responsables <span class="tab__count">3</span></button>
       <button type="button" class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
         Historique</button>
     </div>
@@ -972,12 +993,13 @@ function renderAside() {
     kpiLink(validated() ? 86 : 0, "participations validées", "Voir les participations")));
   if (validated()) {
     /* section/organisation/BoxScore.vue : jauge pour le responsable (elle le motive), chiffre pour référent et admin */
-    const gauge = `<div class="gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="gauge__bg" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>` +
+    const gauge = `<div class="gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><defs><linearGradient id="score-grad" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="184" y2="0"><stop offset="0" class="gauge__stop-from"/><stop offset="1" class="gauge__stop-to"/></linearGradient></defs><path class="gauge__bg" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>` +
       `<path class="gauge__val" d="M16 100a84 84 0 0 1 168 0" pathLength="100" stroke-dasharray="72 100"/></svg>` +
       `<p class="gauge__n">72<span> / 100</span></p></div>`;
     /* Explication du score (texte de la prod) : seulement pour le responsable, à qui elle s'adresse */
     const scoreTip = `<p class="score-tip"><span aria-hidden="true">🏆</span> Chez JeVeuxAider.gouv.fr, nous valorisons votre réactivité : apportez une réponse rapide aux bénévoles pour décupler la visibilité de vos missions ! <a href="#">Astuces<span aria-hidden="true"> ›</span></a></p>`;
-    out.push(asideBox("Score d’engagement", mod() ? kpi(72, "sur 100") : gauge + scoreTip, "Voir le détail"));
+    /* Même jauge pour tous les rôles (16/12/2026) ; l’astuce s’adresse au responsable seulement */
+    out.push(asideBox("Score d’engagement", gauge + (mod() ? "" : scoreTip), "Voir le détail"));
     /* « Visibilité » (remplace l'onglet « Diffusion ») : même encadré que la fiche mission, chiffre en gros puis le lien */
     /* Lien dans l'en-tête de l'encadré, comme « Voir le détail » du score (maquette Figma 15/12/2026) */
     out.push(asideBox("Visibilité",
@@ -1005,29 +1027,45 @@ function renderAside() {
 
 /* ---------- Onglet Responsables (organisation/ResponsableListItem.vue, PanelInvitations) ---------- */
 const RESP = [
-  { ini: "NV", name: "Nicolas Vaissaud", email: "nicolas.v@codeconut.fr", role: "Président", missions: 8 },
-  { ini: "AL", name: "Amandine Leroy", email: "amandine.leroy@codeconut.fr", role: "Coordinatrice des bénévoles", missions: 3 },
+  { ini: "NV", name: "Nicolas Vaissaud", email: "nicolas.v@codeconut.fr", phone: "06 12 34 56 78", role: "Président", missions: 8,
+    by: null, last: "Aujourd’hui à 8:42" },
+  { ini: "AL", name: "Amandine Leroy", email: "amandine.leroy@codeconut.fr", phone: "07 81 22 40 15", role: "Coordinatrice des bénévoles", missions: 3,
+    by: { name: "Nicolas Vaissaud", role: "Responsable" }, last: "12 décembre 2026" },
+  { ini: "PM", name: "Paul Martin", email: "paul.martin@codeconut.fr", phone: "06 45 90 11 27", role: "Trésorier", missions: 0,
+    by: { name: "Claire Robin", role: "Référent" }, last: "Jamais connecté" },
 ];
+/* Invitation en attente : qui l'a envoyée (avec son rôle plateforme en tag) ; copier / renvoyer / supprimer pour tous les rôles */
+const INVITES = [{ email: "julie.martin@codeconut.fr", by: { name: "Nicolas Vaissaud", role: "Responsable" }, date: "3 déc. 2026" }];
+const roleTag = (r) => `<span class="tag tag--sm">${esc(r)}</span>`;
+function dotsMenu(id, label, items) {
+  return `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-${id}" aria-label="${esc(label)}" aria-haspopup="menu" aria-expanded="false" aria-controls="${id}-menu">${ICON.dots}</button>` +
+    `<ul class="menu menu--sm" id="${id}-menu" role="menu" hidden>` + items.map((x) => `<li role="none"><button type="button" role="menuitem" data-do="${x[0]}">${x[1]}</button></li>`).join("") + "</ul></div>";
+}
 function renderResp() {
-  const canManage = true; /* canManageOrganisation : vrai pour les trois rôles du prototype */
-  const invite = S.role !== "referent" ? '<button type="button" class="btn btn--tertiary">Inviter un responsable</button>' : "";
+  const invite = '<button type="button" class="btn btn--tertiary">Inviter un responsable</button>'; /* tous les rôles, référent compris */
+  /* Menu « … » d'une ligne : responsable 3 actions, référent + « Envoyer un message », admin + hors ligne / prendre sa place (prod) */
+  const respItems = [["", "Voir ses missions"], ["", "Modifier le rôle"]]
+    .concat(S.role !== "responsable" ? [["message", "Envoyer un message"]] : [])
+    .concat([["", "Retirer ce responsable"]])
+    .concat(S.role === "admin" ? [["", "Mettre hors ligne ses missions"], ["", "Prendre sa place"]] : []);
   $("resp").innerHTML =
     `<section aria-labelledby="h-resp"><div class="flat"><div class="notes__head"><h2 class="h-section__title" id="h-resp">${RESP.length} responsables</h2>${invite}</div>` +
-    `<table class="resp-table"><caption class="sr-only">Responsables de l’organisation</caption><thead><tr><th scope="col">Responsable</th><th scope="col">Rôle</th><th scope="col" class="num">Missions</th>` +
+    `<table class="resp-table"><caption class="sr-only">Responsables de l’organisation</caption><thead><tr><th scope="col">Responsable</th><th scope="col">Rôle</th>` +
+    `<th scope="col">Invité par</th><th scope="col">Dernière connexion</th><th scope="col" class="num">Missions</th>` +
     `<th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead><tbody>` +
-    RESP.map((r, i) => {
-      const menu = canManage ? `<div class="person__more"><button type="button" class="btn btn--tertiary btn--xs-icon" id="btn-resp-${i}" aria-label="Actions pour ${esc(r.name)}" aria-haspopup="menu" aria-expanded="false" aria-controls="resp-menu-${i}">${ICON.dots}</button>` +
-        `<ul class="menu menu--sm" id="resp-menu-${i}" role="menu" hidden>` +
-        ["Voir ses missions", "Modifier le rôle"].map((x) => `<li role="none"><button type="button" role="menuitem" data-do="">${x}</button></li>`).join("") +
-        `<li role="none"><button type="button" role="menuitem" data-do="message">Envoyer un message</button></li>` +
-        `<li role="none"><button type="button" role="menuitem" data-do="">Retirer ce responsable</button></li>` +
-        (S.role === "admin" ? `<li role="none"><button type="button" role="menuitem" data-do="">Mettre hors ligne ses missions</button></li><li role="none"><button type="button" role="menuitem" data-do="">Prendre sa place</button></li>` : "") +
-        "</ul></div>" : "";
-      return `<tr><td><div class="person"><span class="avatar" aria-hidden="true">${r.ini}</span><span class="person__txt"><span class="strong">${esc(r.name)}</span><br><span class="mention">${esc(r.email)}</span></span></div></td>` +
-        `<td>${esc(r.role)}</td><td class="num">${r.missions}</td><td class="col-actions">${menu}</td></tr>`;
-    }).join("") + `</tbody></table></div></section>` +
-    `<section aria-labelledby="h-inv"><div class="flat"><h2 class="h-section__title" id="h-inv">1 invitation en attente</h2>` +
-    `<div class="person"><span class="avatar avatar--ghost" aria-hidden="true">JM</span><span class="person__txt"><span class="strong">julie.martin@codeconut.fr</span><br><span class="mention">Invitée le 3 décembre 2026</span></span></div></div></section>`;
+    RESP.map((r, i) =>
+      `<tr><td><div class="person"><span class="avatar" aria-hidden="true">${r.ini}</span><span class="person__txt"><span class="strong">${esc(r.name)}</span><br><span class="mention">${esc(r.email)}<br>${esc(r.phone)}</span></span></div></td>` +
+      `<td>${esc(r.role)}</td>` +
+      `<td>${r.by ? `${esc(r.by.name)}<br>${roleTag(r.by.role)}` : 'A créé l’organisation'}</td>` +
+      `<td>${esc(r.last)}</td>` +
+      `<td class="num">${r.missions}</td><td class="col-actions">${dotsMenu("resp-" + i, "Actions pour " + r.name, respItems)}</td></tr>`).join("") +
+    `</tbody></table></div></section>` +
+    `<section aria-labelledby="h-inv"><div class="flat"><h2 class="h-section__title" id="h-inv">${INVITES.length} invitation${INVITES.length > 1 ? "s" : ""} en attente</h2>` +
+    INVITES.map((v, i) =>
+      `<div class="person"><span class="avatar avatar--ghost" aria-hidden="true">${v.email.slice(0, 2).toUpperCase()}</span>` +
+      `<span class="person__txt"><span class="strong">${esc(v.email)}</span><br><span class="mention">Envoyée par ${esc(v.by.name)} ${roleTag(v.by.role)} le ${v.date}</span></span>` +
+      dotsMenu("inv-" + i, "Actions pour l’invitation de " + v.email, [["", "Copier le lien d’invitation"], ["", "Renvoyer l’e-mail"], ["", "Supprimer l’invitation"]]) + `</div>`).join("") +
+    `</div></section>`;
 }
 
 /* « Changer le statut » propose toujours tous les statuts accessibles, même ceux du bloc d'action (comme la fiche mission) */
@@ -1042,7 +1080,7 @@ function moreItems() {
   if (to.length) items.push(["status", "Changer le statut"], "hr");
   if (ROLES[r].seesNotes) items.push(["note", "Ajouter une note"]);
   items.push(["", "Voir les missions"], ["", "Voir les participations"]);
-  if (r !== "referent") items.push(["", "Inviter un responsable"]);
+  items.push(["", "Inviter un responsable"]);
   if (r === "admin") items.push(["", "Ajouter un responsable"]);
   if (r === "admin") items.push(["", "Synchroniser recherche"], ["", "Supprimer"]);
   return items.map((i) => i === "hr" ? '<li role="none"><hr></li>' :
@@ -1060,7 +1098,7 @@ function lastRequest() { const n = S.sent.find((x) => x.msg); return n ? { who: 
 function lastNote() {
   const n = allNotes()[0], count = allNotes().length;
   if (!n) return "";
-  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}${n.msg ? " · Message envoyé au responsable" : ""}</p>` +
+  return `<div class="action__note"><p class="action__note-head"><span class="strong">${esc(n.who)}</span> · ${n.when}</p>` +
     `<p class="action__note-body">${esc(n.text)}</p>` +
     (count > 1 ? `<button type="button" class="link-btn" data-do="notes">Voir les ${count} notes</button>` : "") + "</div>";
 }
@@ -1069,7 +1107,7 @@ function renderNotes() {
   $("notes-count").textContent = notes.length;
   $("tab-notes").setAttribute("aria-label", `Notes, ${notes.length} note${notes.length > 1 ? "s" : ""}`);
   $("notes-list").innerHTML = notes.map((n) =>
-    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div>${n.msg ? '<p class="note__kind">Message envoyé au responsable</p>' : ""}<p class="note__body">${esc(n.text)}</p></article>`).join("");
+    `<article class="note"><div class="note__head"><span class="avatar" aria-hidden="true">${n.ini}</span><div><h4>${esc(n.who)}</h4><p>${n.when}</p></div></div><p class="note__body">${esc(n.text)}</p></article>`).join("");
 }
 
 /* ---------- Historique ---------- */

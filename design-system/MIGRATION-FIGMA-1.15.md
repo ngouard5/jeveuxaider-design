@@ -170,3 +170,16 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `_🚫Éléments - Interrupteur - Seul` | « Thème clair / 🚫 / Interrupteur » 1.15 | |
 | `_🚫Éléments - Liste de liens`, `Marianne`, `Logo partenaire`, `Base LG`, `Base MD` seuls (pieds de page dessinés à la main, page Archives) | Détachés | |
 | Styles internes aux composants 1.15 (badges, alerte, tertiaire) | Considérés à jour (`styles_ok_prefixes`) | Leur clé diffère de celle du style 1.15 publié |
+
+## Ajouts (Landing Pages – SEO, 17/12/2026)
+
+| Ancien | Remplacé par | Note |
+|---|---|---|
+| `JVA PRIMAIRES/BLEU ENGAGE` (#000091) | `$blue-france-sun-113` | Même couleur |
+| `Blanc`, `White`, `OLD COLORS Blanc` (#ffffff) | `$background-default-grey` ; sur un texte `$text-inverted-grey` | |
+| Ombre `Shadow CTA` (4 px, flou 10, 10 %) | `$shadow-md` | Écart accepté |
+| `OLD COLORS Dark grey` / `Dark black` (autres versions) | `$text-mention-grey` / `$text-title-grey` | Écart accepté |
+| `light/text/inverted-blue-france` | `$text-inverted-blue-france` | |
+| Ancien deck de slides : `jva` (#1e0097), `Corps de texte`, `Orange`, `Green`, `Body Copy`, `Shadow CTA`, `/shadow/lg` | Lien vers le style retiré, apparence gardée | |
+| Icônes `menu-fill`, `arrow-line` d'une ancienne version | `menu-fill`, `arrow-line` 1.15 | |
+| `JVA AUTRE/Bleu light logo` | À corriger dans Composants JVA (« marque/logo carré »), puis publier | Interne au composant de bibliothèque |

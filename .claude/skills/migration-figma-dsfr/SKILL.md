@@ -69,6 +69,7 @@ Les mêmes correspondances, par clé, pour les scripts :
 | Une même clé de style a deux valeurs selon le fichier (ex. `focus-525`) | Ne pas se fier à une valeur notée ailleurs : le contrôle de valeur se fait dans le fichier |
 | L'audit importe les composants pour tester leur accès : il ajoute des références de bibliothèque au fichier | Sans effet visible ; ne pas présenter l'audit comme strictement en lecture seule |
 | Un détachement donne de nouveaux identifiants aux instances qu'il contenait : `remplacer.js` ne les traite pas dans le même passage | Relancer `remplacer.js` (ou l'audit) sur la page après tout détachement |
+| Une page non chargée annonce 0 enfant (`figma.root.children[i].children.length`) : on la croit vide et on ne l'audite pas | Toujours `setCurrentPageAsync(page)` puis compter avant de déclarer une page vide |
 | Script trop long ou retour trop gros | Une page par appel ; tronquer le retour (déjà fait dans `audit.js`) |
 
 ## Mettre à jour les correspondances

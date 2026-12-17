@@ -1,0 +1,256 @@
+{
+ "_note": "Correspondances par clé, déjà validées. styles : préfixe 8 car. de l'ancienne clé -> clé 1.15. styles_sur_texte : même chose, prioritaire quand le style est posé sur un texte. ecarts_acceptes : anciennes clés remplacées malgré une valeur différente (validé par Nicolas). detacher_styles : retirer le lien, garder la couleur. composants : préfixe ancienne clé -> [set|comp, clé]. composants_selon_variante : cible différente selon la variante d'origine. detacher_composants : instances racines à détacher. icones_par_nom : sets 1.15 pour repointer les propriétés d'icône par nom. logos_dessines : groupes « Logo » dessinés à la main, repérés par ces styles, remplacés par la cible.",
+ "styles": {
+  "041b901d": "21eb2ca44ee7b42f546474ee18a850132bb4063b",
+  "87b0b68b": "abad73246588b1ed09da4e5087cbe99b824d6508",
+  "bd41008e": "ad8dd49de3e2935caf7a0438e8e814387c1f0000",
+  "1feb2e78": "e59af3062f3e4b7e99381d6bc8fe6dc0e4375c4c",
+  "42f134a1": "50bab5e65476354c27bd819a81232a40bd9d2f19",
+  "ce97ac27": "a1cc166dd34c354ea7b823ce657c6e3b82b4c438",
+  "bff6e7d2": "3732093d47ccea4477827206283c7d24a42ac135",
+  "88f90065": "c37b2bdb4362fec694415670dfb8d8b1e5691940",
+  "88acb07c": "f5defe04fa177998d3d5abec5c7b2f4a88fee3ca",
+  "18e09a6e": "7229715432ca861a4d3c3e20662c3af980a3f46d",
+  "e502c56e": "410bce0aee54f82ce62779a4faa3dd3e65d6ccb8",
+  "e1ae1b2e": "cc68618024fe9b69c35641bcb5003b90939cce0b",
+  "e0c9984c": "0241c18d62ac54e874ae11e263b931fc332d7531",
+  "60490103": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
+  "8abfa1a0": "363a995af05a317e1f96501c3265b5fefa35e93d",
+  "f145b026": "e59af3062f3e4b7e99381d6bc8fe6dc0e4375c4c",
+  "d8989992": "50bab5e65476354c27bd819a81232a40bd9d2f19",
+  "bf31457b": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "8797e310": "bc2a7c2021870217e18c2e199e39963356715fcd",
+  "b93a7ad8": "3a8c94e2a6387744263ab1aa32d6f54275c505d2",
+  "ec5c3d3b": "3732093d47ccea4477827206283c7d24a42ac135",
+  "bf160969": "3bfaf51291ccbe469ac96f6632999433d8004967",
+  "e12f6d94": "33b64bb1d5f9d1cf6a22016bb9c2b4ad1d262ab2",
+  "57ec04df": "317009fe1f57b7499ce7361f73f218209355b23e",
+  "c5e5286a": "4bb21b105d89be84dbf0f3a0d877a5d440717f06",
+  "287b7832": "200e98cc8e079a5e5537534a23b368be8ca75ff8",
+  "d33eabe3": "4e2ee385d01d09ca6b66d07d2fb806a3a936bbb5",
+  "d39533f6": "de0267f9b8dc76f79de7d2672d0ed50fbc60752f",
+  "ee34369a": "35163096109c6166557f4decec32eb83e86d4b2b",
+  "3f2b9135": "5bae9085b08e0e1f06fee76969fec04fac7c5c22",
+  "1e70903f": "5bae9085b08e0e1f06fee76969fec04fac7c5c22",
+  "964bc122": "fcc39b0b48708e027409196a74dbe1986a4b9dee",
+  "5d344eb8": "fcc39b0b48708e027409196a74dbe1986a4b9dee",
+  "6396468d": "c8c6e6901c13d51868b14930cb25616226ac13af",
+  "b4755238": "0626c8d6cf022e1ef79f2c2db437752b7ec90b1c",
+  "2d57f675": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
+  "19b6f4b3": "744df9da3ef1af8874e2cafc780f0125a97d5586",
+  "b5a985c9": "3bfaf51291ccbe469ac96f6632999433d8004967",
+  "d329cdaf": "3a8c94e2a6387744263ab1aa32d6f54275c505d2",
+  "638efa2b": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "1a9caac3": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "7cc308c4": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "5a889a13": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "46e9710a": "3ca5ea1e0566cba0b14ddb9b69c2886f46764392",
+  "9e440a81": "3ca5ea1e0566cba0b14ddb9b69c2886f46764392",
+  "2cfd5d35": "fb5f3132fd2902f1a4ac90414876f5c9009147ec",
+  "eeaea215": "ddfdcbe9c87a32b3d43f8ab2a513d95983544d5e",
+  "90829099": "bbda02bd69efb5d0328e3af281d88de3953b6b1c",
+  "efcb5246": "07796db26dac9ecf11a5a89b93b37cb10c37f074",
+  "710e2a38": "6b9ec0658018d75653b39973f6d3a79fc9016468",
+  "3749dff2": "a819df27a6f0fe0be8b591b33d4b1328231665f9",
+  "173d4123": "c200eed1b288e2060ffdf82a0598bba58b743600",
+  "2e9db489": "3732093d47ccea4477827206283c7d24a42ac135",
+  "1abcd155": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "d7038185": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "c74c1b94": "19c49d3edb59eb5488d8e6d3ed87a14495158f71",
+  "015379b2": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
+  "41094ec8": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
+  "a9ecc763": "79617a6366c7e5ace0f6925b41a2f13255ae5c8f",
+  "6fe590ef": "79617a6366c7e5ace0f6925b41a2f13255ae5c8f",
+  "562e5dc6": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "5e2cc0a7": "653b9c4d80c308f4f66edb342fd29ff54ecd9c2d",
+  "68c0420c": "653b9c4d80c308f4f66edb342fd29ff54ecd9c2d",
+  "9ce3a8db": "629807b9ee2da64c5817faf7f7c2d39185fd90a7",
+  "be8f4c9e": "acedc1cb3f09d58feff4706ad701acc74be56c6c"
+ },
+ "composants": {
+  "ef96b130": [
+   "set",
+   "74cf047a07bbd3b643bb2555fa5c20d049387ea8"
+  ],
+  "fb3217fa": [
+   "comp",
+   "6f7598c9a8fba2a05908a6b6f8340af203ccdc72"
+  ],
+  "31189601": [
+   "set",
+   "5cd7a57d76dbd594646e57fb9f248019e8d83a68"
+  ],
+  "98100b7f": [
+   "set",
+   "bd2d4241c17caa70f8d33b62c1c92c4747b59270"
+  ],
+  "f652e5b2": [
+   "set",
+   "bd2d4241c17caa70f8d33b62c1c92c4747b59270"
+  ],
+  "0b0d52a4": [
+   "set",
+   "d18c61df537a8690136cf866610b33d1f28cac84"
+  ],
+  "4001db38": [
+   "comp",
+   "b02db698ad23fe30c91ebea78c30d7beee0484f8"
+  ],
+  "39db8e18": [
+   "set",
+   "766d9e6f9ce7efbf7826706a9a838f5aa1fdabf4"
+  ],
+  "02baa4e1": [
+   "set",
+   "16df257e333ade6cedbee7ed4a1772b7eb21b406"
+  ],
+  "6e57f5c5": [
+   "set",
+   "11d7445de8c3a42ce57591fc240732bc4040c00b"
+  ],
+  "d16f0f70": [
+   "set",
+   "0955fb6a11d4b3fea9a471880cc1e22a06a25566"
+  ],
+  "a023f52c": [
+   "set",
+   "6bbc746ce724cc5a98ae926b1e4d8e3513c6fab8"
+  ],
+  "c99c53c1": [
+   "set",
+   "2c79c4d2e43eec33846476f549e6ac240714aa05"
+  ],
+  "d419afe8": [
+   "comp",
+   "352f0c52d8850a72f34b8bb54cd75eac7417cb4f"
+  ],
+  "af6c3195": [
+   "set",
+   "6c870462ba98adc8febdc43f3d6ec7dfd31a5d7e"
+  ],
+  "030e790f": [
+   "set",
+   "7ac616405f76ed07cdc2996924dd371cac609a4c"
+  ],
+  "e51084ba": [
+   "set",
+   "2700494313ede94d372e45ae92796caaee7be75b"
+  ],
+  "f82ca7a0": [
+   "set",
+   "b6d25bbacb2c99c3665ba112bea60016ca348d7c"
+  ],
+  "defcfd60": [
+   "set",
+   "7e71370be58202df26c78142780d563292fc59cc"
+  ],
+  "a14fd132": [
+   "set",
+   "24660dc88fbe99bacfa4625de74bd4232425ac8b"
+  ],
+  "b4677143": [
+   "set",
+   "26409374ff7ebb0d133b3cff934c7ea3d242c287"
+  ],
+  "5f33bcda": [
+   "set",
+   "ec0fb122f6e391ad19a32b359a40863eb704e0a0"
+  ],
+  "dbeadf1a": [
+   "set",
+   "6323f2baa29974906a3cd83f675ee79d1b7ebe53"
+  ],
+  "c1e71ff3": [
+   "set",
+   "01c910918de82021996dcc8287b43c5c5f27690a"
+  ],
+  "6325bfc3": [
+   "comp",
+   "ef0f0d89686f4e9b2b977fb79f19726c8b0ccae2"
+  ],
+  "5d6aba52": [
+   "comp",
+   "931c8d57c430a031687f25b2cc904cfdbf49d0e5"
+  ],
+  "c080843c": [
+   "set",
+   "171ae7c4da70d67a2745c28987aa75aa8ee90b57"
+  ]
+ },
+ "icones_par_nom": {
+  "arrow-line": [
+   "dacddba3087b9edf8b819440e5d825880ec2c49a",
+   "3a069c7558c1ae46031a929f5a4f1ee529385706"
+  ],
+  "arrow-s-line": [
+   "171ae7c4da70d67a2745c28987aa75aa8ee90b57"
+  ],
+  "settings": [
+   "bd2d4241c17caa70f8d33b62c1c92c4747b59270"
+  ],
+  "fr--warning": [
+   "5a7cd8f67188f7c246378677212a8a493fcae2d5"
+  ],
+  "fr--success": [
+   "6bbc746ce724cc5a98ae926b1e4d8e3513c6fab8"
+  ],
+  "fr--info": [
+   "2c79c4d2e43eec33846476f549e6ac240714aa05"
+  ],
+  "fr--error": [
+   "b9ea8a2c5cf08a9aea2aa47ccc35bff505351e04"
+  ],
+  "fr--theme-fill": [
+   "91ce3d6ff06b6cd8b09c62ea291eea7192d43510"
+  ]
+ },
+ "ecarts_acceptes": [
+  "015379b2",
+  "41094ec8",
+  "562e5dc6",
+  "6fe590ef",
+  "a9ecc763",
+  "c74c1b94"
+ ],
+ "styles_sur_texte": {
+  "1abcd155": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "d7038185": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5"
+ },
+ "detacher_styles": [
+  "429d0d0c",
+  "d9f5ff3e",
+  "e4087ac1"
+ ],
+ "composants_selon_variante": {
+  "39db8e18": [
+   {
+    "si": {
+     "État": "Sélectionné"
+    },
+    "cible": [
+     "set",
+     "5aa737a3692e08eeb14011b0541038d20ce396fa"
+    ],
+    "proprietes": {
+     "Sélectionné": "True",
+     "État": "Défaut"
+    }
+   }
+  ]
+ },
+ "detacher_composants": [
+  "00c20ac8"
+ ],
+ "logos_dessines": {
+  "styles": [
+   "7bcc6922"
+  ],
+  "cible": [
+   "set",
+   "8c17b0c56ee93b0369921fe0b5c9695bbb3ec95c"
+  ],
+  "proprietes": {
+   "Couleur": "bleu"
+  }
+ }
+}

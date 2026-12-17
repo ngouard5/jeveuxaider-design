@@ -40,11 +40,28 @@ pour ne pas avoir à le redemander au fichier suivant.
   valeurs des propriétés de type INSTANCE_SWAP, pas seulement les instances.
 - La fenêtre « Missing library » peut garder des entrées fantômes qui ne
   correspondent plus à aucun calque : recharger le fichier.
+- Restaurer les textes par position après un remplacement décale le contenu
+  quand le nouveau composant a un texte visible en plus (cartes d'organisation,
+  champs avec « Description additionnel ») : vérifier en capture et corriger.
+- Les propriétés d'icône (INSTANCE_SWAP) de composants 1.15 pointent souvent
+  vers d'anciennes versions des icônes (`arrow-line`, `arrow-s-line`,
+  `settings`, `fr--warning`, `close-line`, `search`) : les repointer vers
+  l'icône 1.15 de même nom et même variante.
+
+**Règles fixées par Nicolas**
+- Ne jamais toucher aux composants et styles des bibliothèques iOS (Status
+  Bar, TabBar, `BG/…`, `Separator Color/…`, `Labels/…`).
+- Pages Archives : ne pas les supprimer ni les vider, garder leur contenu tel quel. (La suppression demandée pour la bibliothèque Composants JVA était un cas particulier.)
+- Une couleur sans équivalent : détacher le style en gardant la couleur.
+- Un ancien composant JVA : le relier au composant du même nom dans
+  Composants JVA s'il existe, sinon le détacher.
 
 ## Styles
 
 | Ancien style | Remplacé par (DSFR 1.15) |
 |---|---|
+| `light/primary/$blue-france-925` | `$blue-france-925` (même valeur) |
+| Texte `1.Titres/H5 - XS/Desktop` (ancienne version) | `1.Titres/H5 - XS/Desktop` 1.15 (même taille) |
 | `light/…` et `dark/…` (ancien nommage, ex. `light/text/mention-grey`, `light / text / action-high-blue-france`) | Le style `Light/Decisions/…` ou `Dark/Decisions/…` de même rôle, valeur identique |
 | Anciennes versions d'un style au nom 1.15 (ex. `$border-default-grey`, `$background-contrast-grey`) | Le style 1.15 du même nom |
 | `OLD COLORS JVA API/Bleu JVA`, `JVA PRIMAIRES/BLEU ENGAGE` (#000091) | `$blue-france-sun-113` |
@@ -53,7 +70,20 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `OLD COLORS JVA API/Grey` (#A7A7B0) | `$text-disabled-grey` |
 | `JVA PRIMAIRES/Rouge engagé` (#F95C5E) | `Dark/Options/…/$red-marianne-625 🔒` (valeur identique) |
 | `shadow/xl` | `$shadow-lg` |
-| `OLD COLORS JVA API/Bleu medium` (#5B71B9) | Pas d'équivalent : remplacer le logo dessiné par le composant `marque/logo horizontal` |
+| `OLD COLORS JVA API/Bleu medium` (#5B71B9), `Bleu light` (#ACB9DB) | Dans un logo : remplacer le logo dessiné par `marque/logo horizontal` (Couleur=bleu, position absolue conservée). Sur une forme décorative : détacher |
+| `Shadow/lg`, `shadow/2xl`, `Shadow CTA` | `$shadow-lg` |
+| `shadow-md` | `$shadow-md` |
+| `shadow / light / overlap` | `overlap` |
+| `gray/200`, `Neutrals/6` | `$border-default-grey` |
+| `gray/400`, `Neutrals/4`, `…/DEACTIVE`, `OLD COLORS JVA API/Dark grey` | `$text-mention-grey` |
+| `Neutrals/2`, `Main Color/Black`, `text/active` | `$text-title-grey` |
+| `white`, `BLANC`, `Screen Color/White`, `OLD COLORS JVA API/Blanc` | `$background-default-grey` |
+| `Charte/$G400` (#CECECE) | `$grey-850` |
+| `JVA PRIMAIRE / Bleu engagé` (#000091) | `$blue-france-sun-113` |
+| `light/border/default-grey` (#E5E5E5) | `$border-default-grey` (#DDDDDD, accepté malgré l'écart) |
+| Couleurs d'illustration (`Yellow moutarde/…`, `Blue ecume/…`, `Green emeraude/…`, `$orange-terre-battue-…`, `$beige-gris-galet-…`) | Le style 1.15 du même nom, seulement si la valeur est identique |
+| `focus-525` | `$focus-525` 1.15 |
+| `Primary/2`, `Secondary/2`, `OLD COLORS JVA API/Green`, `Orange`, `Rouge`, `Avatar/…` | Détachés (couleur ou image conservée) |
 
 ## Composants
 
@@ -75,3 +105,47 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `logo` (opé), `sticker`, `calendrier/navigation/jour` venant d'une ancienne copie | Le composant du même nom dans Composants JVA (`logos campagnes simple` pour `logo`) |
 | En-tête / Pied de page 1.11 | En-tête / pied de page JVA de Composants JVA |
 | Cartes de documentation « Couleur » (DSFR 1.11) | Détachées |
+| « Interrupteur » ancien | « Interrupteur » 1.15 |
+| `settings`, `close-line`, « Séparateur - Défaut », « ⚙️ / Détail », « Tag - Non cliquable » SM | Le composant 1.15 du même nom (« Thème clair / Non-cliquable / SM » pour le tag) |
+| « Tag - Groupe », « _🚫Éléments - … », « ⚙️ En-tête SM », « ⚙️ Description SM », « Partenaires - Item », « Sélection ligne », « ⚙️ / Badge ou tag / SM », « Thème clair / 🚫 / SM », `Badge - Information`, `Message Fiche`, `Checkbox item`, `Marianne`, `Logo Fresque` | Détachés (pas d'équivalent 1.15 sans ambiguïté) ; leurs tags internes passent ensuite en 1.15 |
+| Tags de tri icône seule (40 px) | Tag 1.15 avec icône `add-line` (« + »), texte masqué (validé par Nicolas) |
+| Icônes `fr-bold`, `success` imbriquées dans le composant DSFR « Icônes » (barre de mise en forme) | `fr--bold`, `fr--success` (même version), par remplacement de l'icône imbriquée |
+| `organisations/card list OLD 1/2` | `organisations/card list` (Composants JVA), textes réordonnés à la main |
+| `Bouton - Secondaire` (DSFR ancien) | `Thème clair / Secondaire / MD`, même variante d'icône ; remettre l'icône choisie (propriété « 🔄 Icône ») après le remplacement |
+| `Badge - Avertissement` | `Thème clair / Avertissement/ MD` |
+| `Tag - Cliquable` (Défaut / Sélectionné) | `Thème clair / Cliquable / Défaut / MD` ; état Sélectionné → `Thème clair / Sélectionné / MD`, variante `Sélectionné=True` |
+| Icône `checkbox` (16 px, messages de succès) | `fr--success`, même version |
+| Icône `fr-error` | `fr--error`, même version |
+| Logo « API Engagement » (bibliothèque Composants API) | À nettoyer dans la bibliothèque Composants API (style « Rouge engagé » interne), pas dans les fichiers qui l'utilisent |
+
+### Ajouts (3e passe Organisations, 17/12/2026)
+- `external-link` (ancienne version) dans les pieds de page DSFR 1.15 → `external-link` 1.15 (set cbc98e66…), même variante. Ce sont des surcharges laissées par le remplacement natif : l'audit « remplacements seulement » ne les voit pas, il faut regarder toutes les instances imbriquées.
+- `fr--theme-fill` (ancienne version) dans les pieds de page → `fr--theme-fill` 1.15 (91ce3d6f…).
+- `light/background/active-inverted` (#FFFFFF, rond des interrupteurs) → `$background-default-grey`. Attention : ce n'est pas `$background-active-blue-france`.
+- Instances « cassées » (composant principal introuvable, rendu vide) : impossible à réparer, les signaler à Nicolas.
+- **Limite de l'audit « bibliothèque inaccessible »** : il ne voit pas les styles et composants DSFR **1.14** (ou toute autre version encore accessible), car ils s'importent sans erreur et portent les mêmes noms qu'en 1.15. Pour les attraper, comparer la *clé* de chaque style ou composant à celles de la bibliothèque 1.15 (liste blanche), pas seulement tester l'import.
+- Méthode fiable : lister toutes les paires (nom, clé) de styles utilisés et comparer les clés à celles renvoyées par `search_design_system` sur DSFR 1.15 (liste de travail : scratchpad `k115list.json`, 417 clés). Les styles v1.2.1 encore accessibles (`light/…`, `shadow-md`) passent sinon inaperçus. Correspondances : `shadow-md` → `Light/Options/shadow/$shadow-md` ; `light/primary/$blue-france-sun-113` → `$blue-france-sun-113`.
+- Icônes v1.2.1 `theme-fill` → `fr--theme-fill`, `external-link-line` → `external-link` (Version=Contour). Pour les trouver, chercher les instances par **nom** de composant, pas seulement celles dont l'import échoue.
+
+### Ajouts (Gérer des missions, 2e passe et Archives, 17/12/2026)
+- `shadow-md` (v1.2.1) → `$shadow-md` 1.15 **validé par Nicolas malgré l'écart** : l'ancien combine deux ombres noires floues de 16 px (y 8 et y 16), le 1.15 n'en a qu'une de 12 px (y 4), plus légère.
+- `shadow / light / raised` → `Light/Decisions/shadow/raised` ; `/shadow/lg`, `Shadow CTA` → `$shadow-lg`.
+- `light/accent/$purple-glycine-sun-319` → `Light/Options/Illustration/$color-sun/Default/$purple-glycine-sun-319` ; `light/primary/$red-marianne-main-472` → `$red-marianne-main-472` 1.15.
+- Styles de texte 1.15 importés : leur `fontName` peut être illisible. Comparer taille et interlignage seulement, sinon le contrôle de valeur les rejette à tort.
+- `Alerte` ancienne (sans propriété Support) → `Alerte` 1.15 en choisissant la variante **par propriétés** (Taille, État, Fermeture identiques, Support=Desktop), pas par nom : sinon on tombe sur la variante par défaut (Erreur, MD, avec fermeture).
+- `Bouton - Primaire` (ancien) → `Thème clair / Primaire / MD`, variante choisie par propriétés ; `settings-line` → `settings` 1.15.
+- « Éléments - Champ de saisie » ancien → « Thème clair / Éléments - Champ de saisie » 1.15 (74cf047a…).
+- **Piège « Champ de saisie » avec label imbriqué** : si le label imbriqué (« Label / Default ») est remplacé avant le champ qui le contient, puis que le champ est remplacé, le label 1.15 se retrouve vide et le texte est perdu. Toujours remplacer le **conteneur d'abord**, relever les textes du label avant, et ne jamais remplacer séparément un élément imbriqué dans une instance qui sera elle-même remplacée.
+
+### Ajouts (Projet Jeunes 16-18 ans, 17/12/2026 — premier fichier traité avec le skill)
+- `Dark black`, `text/active` → `$text-title-grey` (écart de nuance accepté).
+- `Shadow/lg` → `$shadow-lg` ; `Bleu engagé` (#070191) → `$blue-france-sun-113` (écart accepté).
+- `JVA Orange` → `$yellow-moutarde-850` ; **`JVA SECONDAIRES/Jaune` est gardé tel quel** (décision de Nicolas).
+- `Archipel` #009099 → `$green-archipel-main-557` ; `Archipel` #34bab5, `Bleu light`, `Secondary/2` : lien vers le style retiré, couleur gardée.
+- `BLANC` appliqué à un texte → `$text-inverted-grey` (sur un fond, il reste `$background-default-grey`).
+- Ancienne version de `$background-action-high-blue-france` → la version 1.15 (même couleur).
+- Composants → Composants JVA : « Bouton radio riche », « add and delete », « Bloc étape », « tag activité » → « activités ».
+- Composants → DSFR 1.15 : `fr-quote` → `fr--quote`, `fr-info` → `fr--info`, `success` → `fr--success`, `fr-bold` → `fr--bold`, flèches `fr-arrow-left-s-first/last` et `arrow-s-line`, icônes réseaux sociaux, `search`, « Message info », « Label ».
+- « Message Fiche » : détaché.
+- **Piège** : un « _🚫Éléments - Base MD » posé seul dans une rangée de tags (les « Certifs ») a perdu son texte en étant remplacé par « Label ». Ne jamais faire correspondre un `_🚫…` automatiquement : l'inspecter et demander.
+- **Piège** : les logos dessinés à la main dans un pied de page en auto-layout se retrouvaient sous le pied de page. Les placer en absolu, à droite du bloc Marianne.

@@ -25,6 +25,7 @@ le besoin utilisateur réel, maquettes dans le style DSFR actuel
 | Tout texte d'interface | [`produit/redaction.md`](produit/redaction.md) (voix, lexique, règles d'écriture) |
 | Créer ou modifier un prototype ou une page de doc | La checklist ci-dessous |
 | Lire un composant dans Figma | [`design-system/GUIDE-FIGMA.md`](design-system/GUIDE-FIGMA.md) (règles de budget MCP) |
+| Nettoyer un fichier Figma vers le DSFR 1.15 | Le skill [`.claude/skills/migration-figma-dsfr/`](.claude/skills/migration-figma-dsfr/SKILL.md) |
 
 Un arbitrage pris en session (« on dit X, pas Y », « ce composant fait Z »)
 s'ajoute à `produit/decisions.md` pour ne pas avoir à le redemander.

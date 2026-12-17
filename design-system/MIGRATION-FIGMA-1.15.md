@@ -149,3 +149,24 @@ pour ne pas avoir à le redemander au fichier suivant.
 - « Message Fiche » : détaché.
 - **Piège** : un « _🚫Éléments - Base MD » posé seul dans une rangée de tags (les « Certifs ») a perdu son texte en étant remplacé par « Label ». Ne jamais faire correspondre un `_🚫…` automatiquement : l'inspecter et demander.
 - **Piège** : les logos dessinés à la main dans un pied de page en auto-layout se retrouvaient sous le pied de page. Les placer en absolu, à droite du bloc Marianne.
+
+## Ajouts (Participations, 17/12/2026)
+
+| Ancien | Remplacé par | Remarque |
+|---|---|---|
+| Header Responsable | Composants JVA `navigation/desktop/header/XL`, Variant=Logged In | La 2ᵉ ligne de navigation et « Poster une mission » disparaissent (absentes du composant) |
+| Pied de page dessiné à la main | Composants JVA `navigation/desktop/footer`, Type=complet | Celui déjà utilisé par les autres écrans du fichier |
+| `checkbox/element/uncheck` (case seule) | DSFR 1.15 Case à cocher, Taille SM, non cochée | Textes masqués, instance réduite à 20 × 20 |
+| « Case à cocher - Item » avec libellé | DSFR 1.15 Case à cocher | Libellé remis, « Texte de description additionnel » masqué |
+| `_🚫Éléments - Base SM` utilisé comme tag | Tag non-cliquable SM 1.15 | Rendu vérifié en capture |
+| « Séparateur - Défaut » | Séparateur 1.15, pris dans un pied de page 1.15 | Le composant n'est pas publié seul dans la bibliothèque |
+| « 🔄 Contenu en symbole », bouton « 3 » `_🚫 Base SM` | Détachés | Relancer le remplacement après : les instances détachées changent d'identifiant |
+| `Color/Dark Grey 1` | `$grey-925` | Écart accepté |
+| `map-pin-2` (ancienne version) | `map-pin-2` 1.15 | |
+| Anciennes versions de `$text-active-grey`, `$border-plain-grey`, `$text-default-info`, « LG - Texte article Medium » | Leur version 1.15 | Même nom, autre clé |
+| `shadow/sm`, `overlap` (anciens) | `$shadow-sm`, `overlap` 1.15 | Écart de rendu accepté par Nicolas (ombres plus marquées / plus courtes) |
+| Pictogrammes `human-cooperation`, `send-mail`, `calendar` (anciens) | Pictogrammes 1.15 `human-cooperation`, `mail-send`, `calendar` | |
+| Badges « Erreur » / « Succès » SM, « Tag - Non cliquable » MD, « Alerte », « Pagination - Complète », boutons « Tertiaire SM » / « Secondaire MD » 1.14 | Leur version 1.15 | Pagination : texte remis à la main |
+| `_🚫Éléments - Interrupteur - Seul` | « Thème clair / 🚫 / Interrupteur » 1.15 | |
+| `_🚫Éléments - Liste de liens`, `Marianne`, `Logo partenaire`, `Base LG`, `Base MD` seuls (pieds de page dessinés à la main, page Archives) | Détachés | |
+| Styles internes aux composants 1.15 (badges, alerte, tertiaire) | Considérés à jour (`styles_ok_prefixes`) | Leur clé diffère de celle du style 1.15 publié |

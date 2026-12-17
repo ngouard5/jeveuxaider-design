@@ -3,7 +3,7 @@ et signale ceux déjà couverts par correspondances.json.
 Usage : python3 trier.py audit_page1.json [audit_page2.json …]  (retours de use_figma enregistrés tels quels)"""
 import json, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ok = json.load(open(os.path.join(root, "cles-a-jour.json"))); keep = set(ok["styles_ok"]) | set(ok["styles_ios_a_ignorer"])
+ok = json.load(open(os.path.join(root, "cles-a-jour.json"))); keep = set(ok["styles_ok"]) | set(ok["styles_ios_a_ignorer"]) | set(ok.get("styles_ok_prefixes", []))
 m = json.load(open(os.path.join(root, "correspondances.json")))
 mapped = set(m.get("styles", {})) | set(m.get("detacher_styles", []))
 for f in sys.argv[1:]:

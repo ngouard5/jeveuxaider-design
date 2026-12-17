@@ -503,7 +503,19 @@
 "fcc39b0b",
 "fe7ce332",
 "fe9b20ea",
-"ffc1562f"
+"ffc1562f",
+"694f0f1b",
+"18526ecb",
+"8bef6624",
+"a4982eeabac63adbd9139507a5532d0afaa0b6ca",
+"a1a9cb16d92f118042f706971740649d591f7962",
+"46563e719a47d58123ee96f64509776c161ecc32",
+"0cb3093ccb319b2b6ca3344e6d587203b65ae84b",
+"ef543b52640f67727ac9e58ce83dbce1a6d824d7",
+"b180adc462b70ad2f07bce04c4381f509b5cfa16",
+"0695261f3fd61bdf534adeb33f0d7e229a7abe7b",
+"d3030f0d8cb0c3c2796c2864804c91cc721afd20",
+"c2e6fb456a7f2f14c8b1f41baca1d846aabafafc"
 ],
 "styles_ios_a_ignorer": [
 "d387970f",
@@ -512,5 +524,18 @@
 "311b4534",
 "6b5f000f",
 "c5a86b96"
+],
+"styles_ok_prefixes": [
+"3a6f696d",
+"d7a192f9",
+"12f5e7c1",
+"1724938e",
+"1f99d557",
+"d74899d2",
+"fad874b7",
+"b1055802",
+"75d3b2cc",
+"8f561a3a",
+"9e8590a9"
 ]
 }

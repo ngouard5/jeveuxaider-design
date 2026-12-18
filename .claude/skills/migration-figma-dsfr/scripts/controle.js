@@ -5,7 +5,7 @@ const raw = figma.root.getSharedPluginData("jvamigr", "ok"); if (!raw) throw new
 const OK = new Set(JSON.parse(raw)); const MAPC = JSON.parse(figma.root.getSharedPluginData("jvamigr", "map"));
 const NEWK = new Set([...Object.values(MAPC.icones_par_nom || {}).flat().map(v => (Array.isArray(v) ? v[1] : v).slice(0, 8)), ...Object.values(MAPC.composants || {}).map(v => v[1].slice(0, 8))]);
 const OLDICON = /^(success|theme-fill|external-link-line|settings-line|fr-(?!-)[a-z-]+|checkbox|task|send-mail)$/;
-const IOS = /Status Bar|TabBar|Home Indicator|HomeIndicator|iPhone|iOS|Keyboard/i;
+const IOS = /Status Bar|TabBar|Home Indicator|HomeIndicator|iPhone|iOS|Keyboard|URL Bar|Search Bottom|Home bar/i;
 const sc = new Map(), S = {};
 async function chk(v) { if (!v || typeof v !== "string") return; if (!sc.has(v)) { const s = await figma.getStyleByIdAsync(v).catch(() => null);
   sc.set(v, !s ? "(introuvable)" : s.remote && !OK.has(s.key.slice(0, 8)) && !IOS.test(s.name) ? s.key.slice(0, 8) + " " + s.name.slice(-45) : null); }

@@ -202,7 +202,13 @@ pour ne pas avoir à le redemander au fichier suivant.
 | Ancien | Remplacé par | Note |
 |---|---|---|
 | `task` | `tableau de bord/tache onboarding` (Composants JVA) | |
-| `checkbox` (cases à emoji) | « Case à cocher riche » (Composants JVA) | **L'emoji est perdu** : le calque emoji du composant ne s'instancie pas. 9 cases d'Itérations concernées |
+| `checkbox` (cases à emoji) | « Case à cocher riche » (Composants JVA) | Emoji conservé (déc. 2026) : activer d'abord la propriété « Show icon », puis écrire le texte du calque « 🗣 » (masqué, il n'existe pas avant). Charger les polices par segments (`getStyledTextSegments`), la police est « mixte ». Fichier Quiz : 285 cases remplacées |
+| Pictogrammes `national-identity-card`, `map` (version antérieure à la 1.14) | Le pictogramme 1.15 du même nom | Fichier Quiz |
+| « Thème clair / Bouton radio - Item », « Thème clair / Primaire / LG » (anciens) | Le composant 1.15 du même nom | Fichier Quiz |
+| « Séparateur - Défaut » (ancien) | `Séparateur - Défaut` 1.15 (`5cd7a57d…`) | L'ancienne entrée de la table pointait vers une clé qui ne s'importe plus |
+| « Thème clair / 🚫 / SM » (racine) | Détaché | Règle déjà notée plus haut, ajoutée par clé |
+| `URL Bar/Pro`, `Bottom Bar Light`, textes `Body/Regular` et `Callout/Regular` | Non touchés (iOS) | Regex iOS des scripts étendue à `URL Bar`, `Search Bottom`, `Home bar` |
+| Style `black` (#000) | `$text-title-grey` | Décision de Nicolas ; écart de valeur accepté (Archives) |
 | Bouton flottant | `bouton/flottant` (Composants JVA) | |
 | `accordeon title` | Détaché | |
 | `Screen Color/White` | `$background-default-grey` ; sur un texte `$text-inverted-grey` | |

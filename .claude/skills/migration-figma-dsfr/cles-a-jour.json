@@ -525,7 +525,9 @@
   "fcc39b0b",
   "fe7ce332",
   "fe9b20ea",
-  "ffc1562f"
+  "ffc1562f",
+  "579484b9a3f050e24c701e625c2ba5a97456136f",
+  "f0a6660a5c1cc9bbccdf5aabc6f644ad3e024ab9"
  ],
  "styles_ios_a_ignorer": [
   "d387970f",
@@ -533,7 +535,10 @@
   "5d942ef2",
   "311b4534",
   "6b5f000f",
-  "c5a86b96"
+  "c5a86b96",
+  "d45a4f33",
+  "23ab7d39",
+  "6eec5c3b"
  ],
  "styles_ok_prefixes": [
   "3a6f696d",

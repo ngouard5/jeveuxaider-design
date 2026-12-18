@@ -199,7 +199,8 @@
   "c62f12cd": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "0d2343e6": "3bfaf51291ccbe469ac96f6632999433d8004967",
   "d0d8588d": "653b9c4d80c308f4f66edb342fd29ff54ecd9c2d",
-  "30efe7b2": "46563e719a47d58123ee96f64509776c161ecc32"
+  "30efe7b2": "46563e719a47d58123ee96f64509776c161ecc32",
+  "9a448d6a": "58cc0e58390d94e14f58666fb49dd7ae244d67f8"
  },
  "composants": {
   "b6e4a088": [
@@ -328,7 +329,7 @@
   ],
   "367eabf2": [
    "set",
-   "dac41a255c27d3acede36c5162d8be0b0c18b03a"
+   "5cd7a57d76dbd594646e57fb9f248019e8d83a68"
   ],
   "17f6c3a0": [
    "set",
@@ -513,6 +514,22 @@
   "1f725248": [
    "set",
    "9e292f7271eb0d50a1bc20f72f6218fc065d19be"
+  ],
+  "a5f6ebbe": [
+   "comp",
+   "68c1cf57cc036cbacf0203fe9a6568363b1ca49d"
+  ],
+  "3d987c31": [
+   "comp",
+   "4950aa3c03bf3894c38ae3a644d3cffc36141362"
+  ],
+  "e418b25c": [
+   "set",
+   "356fa316ecd268ecbf68a8744a6db7b5fc6ef70f"
+  ],
+  "908afec1": [
+   "set",
+   "bb9e1410f0a6a66bacf1a008e90e9ebf6bf7b443"
   ]
  },
  "icones_par_nom": {
@@ -574,7 +591,8 @@
   "cf81d0ef",
   "bf160969",
   "12c31cc8",
-  "1a9caac3"
+  "1a9caac3",
+  "9a448d6a"
  ],
  "styles_sur_texte": {
   "1abcd155": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
@@ -728,7 +746,8 @@
   "5d29dc3c",
   "5aae8fd1",
   "7de7c664",
-  "ea6889a0"
+  "ea6889a0",
+  "6d83829f"
  ],
  "logos_dessines": {
   "styles": [

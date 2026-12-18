@@ -9,7 +9,7 @@ const page = await figma.getNodeByIdAsync("__PAGE__"); await figma.setCurrentPag
 const MAP = JSON.parse(figma.root.getSharedPluginData("jvamigr", "map") || "null"); if (!MAP) throw new Error("Lancer d'abord charger.js sur ce fichier");
 const NEWK = new Set([...Object.values(MAP.icones_par_nom).flat().map(v => (Array.isArray(v) ? v[1] : v).slice(0, 8)), ...Object.values(MAP.composants).map(v => v[1].slice(0, 8))]);
 const OLDICON = /^(success|theme-fill|external-link-line|settings-line|fr-(?!-)[a-z-]+|checkbox|task|send-mail)$/;
-const IOS = /Status Bar|TabBar|Home Indicator|iPhone|iOS|Keyboard/i;
+const IOS = /Status Bar|TabBar|Home Indicator|iPhone|iOS|Keyboard|URL Bar|Search Bottom|Home bar/i;
 const hex = c => "#" + [c.r, c.g, c.b].map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
 const sc = new Map(), S = {};
 async function chk(v, n) { if (!v || typeof v !== "string") return;

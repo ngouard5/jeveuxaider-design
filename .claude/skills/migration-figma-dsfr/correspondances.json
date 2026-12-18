@@ -189,7 +189,11 @@
   "35faa777": "bc2a7c2021870217e18c2e199e39963356715fcd",
   "d00d6069": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
   "a1c3e10a": "e59af3062f3e4b7e99381d6bc8fe6dc0e4375c4c",
-  "1a7b5a22": "2178330be96b92b75d98d4986de570688e85059d"
+  "1a7b5a22": "2178330be96b92b75d98d4986de570688e85059d",
+  "9b96a839": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "b70b7d35": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "009780a6": "0626c8d6cf022e1ef79f2c2db437752b7ec90b1c",
+  "70013883": "0681dc29443c325b205201c66cf6397236055a4d"
  },
  "composants": {
   "ef96b130": [
@@ -463,6 +467,22 @@
   "6a3fc859": [
    "set",
    "91ce3d6ff06b6cd8b09c62ea291eea7192d43510"
+  ],
+  "a8ea4ed0": [
+   "set",
+   "6db5743ff4055437ff72d49ce1ccf5e04493ef92"
+  ],
+  "4d9a0226": [
+   "set",
+   "7de0e4284c1151455b96ca1e52cec7a2072d5a47"
+  ],
+  "2591da07": [
+   "set",
+   "6bbc746ce724cc5a98ae926b1e4d8e3513c6fab8"
+  ],
+  "6c7823fd": [
+   "comp",
+   "61ea1d5792da4f0a5b750b6de8678d0812bdc91c"
   ]
  },
  "icones_par_nom": {
@@ -518,7 +538,10 @@
   "4a7e817b",
   "6343d71e",
   "f102c818",
-  "cf81d0ef"
+  "cf81d0ef",
+  "bf160969",
+  "12c31cc8",
+  "1a9caac3"
  ],
  "styles_sur_texte": {
   "1abcd155": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
@@ -526,7 +549,8 @@
   "d963e3d1": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "5790234f": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "6b830e98": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
-  "2345ef0a": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5"
+  "2345ef0a": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "b70b7d35": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5"
  },
  "detacher_styles": [
   "429d0d0c",
@@ -663,7 +687,8 @@
   "e34193c7",
   "5d29dc3c",
   "5aae8fd1",
-  "7de7c664"
+  "7de7c664",
+  "ea6889a0"
  ],
  "logos_dessines": {
   "styles": [

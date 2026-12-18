@@ -183,3 +183,26 @@ pour ne pas avoir à le redemander au fichier suivant.
 | Ancien deck de slides : `jva` (#1e0097), `Corps de texte`, `Orange`, `Green`, `Body Copy`, `Shadow CTA`, `/shadow/lg` | Lien vers le style retiré, apparence gardée | |
 | Icônes `menu-fill`, `arrow-line` d'une ancienne version | `menu-fill`, `arrow-line` 1.15 | |
 | `JVA AUTRE/Bleu light logo` | À corriger dans Composants JVA (« marque/logo carré »), puis publier | Interne au composant de bibliothèque |
+
+## Ajouts (Landing Pages – SEO, page Archives – Écrans, 18/12/2026)
+
+| Ancien | Remplacé par | Note |
+|---|---|---|
+| Fil d'Ariane – Complet, Accordéon – Desktop, Onglet – Item, Pagination (numéro, incrément), autre version du Tag non cliquable | Leur version 1.15 | Textes gardés |
+| `shadow-md` / `shadow/xl`, `shadow/2xl` | `$shadow-md` / `$shadow-lg` | Écart accepté |
+| `dark/text/mention-grey` | `Dark/…/$text-mention-grey` 1.15 | Décision de Nicolas |
+| Pictogramme `environment` (ancien) | `environment` 1.15 (bibliothèque Pictogrammes) | Il existe bien en 1.15 |
+| Badge Nouveauté, tag activité | « Nouveau MD » 1.15, « activités » (Composants JVA) | |
+| `light/border/default-grey`, `light/background/warm-neutral`, `Bleu dark` | `$border-default-grey`, `background-warm-neutral` JVA, `$blue-france-sun-113` | Écarts acceptés (bloqués par le contrôle de valeur, appliqués par nom) |
+| Couleurs sans équivalent (`Base/Grey-30`, `Grey-85`, `Neutral/90`, `Color 3/4`, `Text Color`, `Primary Grey`, `OLD Grey`…) | Lien vers le style retiré | |
+
+## Ajouts (Alertes de missions, 18/12/2026)
+
+| Ancien | Remplacé par | Note |
+|---|---|---|
+| `task` | `tableau de bord/tache onboarding` (Composants JVA) | |
+| `checkbox` (cases à emoji) | « Case à cocher riche » (Composants JVA) | **L'emoji est perdu** : le calque emoji du composant ne s'instancie pas. 9 cases d'Itérations concernées |
+| Bouton flottant | `bouton/flottant` (Composants JVA) | |
+| `accordeon title` | Détaché | |
+| `Screen Color/White` | `$background-default-grey` ; sur un texte `$text-inverted-grey` | |
+| `$yellow-tournesol-sun-407` (ancienne version) | Sa version 1.15 | Même nom, autre clé |

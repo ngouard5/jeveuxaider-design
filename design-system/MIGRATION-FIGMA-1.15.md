@@ -259,3 +259,76 @@ Ces décisions remplacent les lignes plus anciennes sur le même sujet (`Badge -
 | `gray/200`, `Grey / Lighter`, `Snow / Lighter` | Détachés (couleur gardée) |
 
 Piège : une entrée de `composants_selon_variante` seule ne suffit pas, il faut aussi l'entrée `composants` (le script écarte sinon l'instance).
+
+## Ajouts (Messagerie, 18/12/2026)
+
+| Ancien | Remplacé par |
+|---|---|
+| `dark/primary/$blue-france-625`, `dark/accent/$green-emeraude-moon-753`, `light/artwork/major-blue-france`, `light/accent/$orange-terre-battue-950` | Leur équivalent 1.15 (même valeur) |
+| `/shadow/base` (2 clés), `gray/500` | Détachés (couleur ou ombre gardée) |
+| `white` | Fond `$background-default-grey`, texte `$text-inverted-grey` |
+| `Accordéon - Desktop` (autre clé), `Séparateur - Défaut - 0px`, `Champ - Item` | `Accordéon - Desktop`, `Séparateur - Défaut - 0px`, `Thème clair / Champ de saisie` 1.15 |
+| `fr-quote` | `fr--quote` |
+| `Badge - Personnalisé` (clé `074ee7b3`) | `Thème clair / Personnalisable/ MD` 1.15 (plus détaché ; l'autre clé `a7f61395`, 22×22, reste détachée) |
+| `Thème clair / Tertiaire / MD` (v1.14) | Même composant en 1.15 |
+
+Déclarés à jour dans `cles-a-jour.json` : `cd790269`, `4ea50e41`, `49dcf721`, `d0ad6e5b`, `d96571ab` (styles 1.15 absents de la liste).
+
+Cas en attente (Messagerie) :
+
+| Élément | Situation |
+|---|---|
+| `icons/tag` (icône d'un tag « Libellé tag », ×4, Itérations) | Aucune icône « tag » dans le DSFR 1.15 ; la bibliothèque « Icônes bonus » en propose une. Laissée en place |
+| `_🚫Éléments - Base` utilisé seul (×4, Archives) | Non touché : le texte serait perdu |
+
+Piège : un texte vide dont la police n'est pas chargée fait échouer `remplacer.js` (`getRangeAllFontNames`) ; corriger à la main avec `loadFontAsync` puis `setTextStyleIdAsync`.
+
+## Ajouts (Admin - Statistiques, 18/12/2026)
+
+| Ancien | Remplacé par |
+|---|---|
+| `light/background/flat-error` (a8b74f6d) | `$background-flat-error` |
+| `shadow / light / overlap` (5abd9504) | `Light/Decisions/shadow/overlap` |
+
+Déclarés à jour dans `cles-a-jour.json` : `b5b10026`, `e34db7bf`, `fec2526c`, `17a741be`, `d7c56b18`, `4e71fe71`, `c02cddec`, `2e10b114` (styles 1.15 absents de la liste).
+
+**Tableau « Colonne » (v1.14) : refait à la main, pas de correspondance par clé.** Le composant `Colonne` (colonne complète : titre + cellules empilées) et `Cellule - Titre` / `Cellule - Donnée` n'existent plus en 1.15, qui n'a que des cellules séparées. Le tableau se reconstruit : lignes en auto-layout, une instance de `Thème clair / Cellule en-tête / Colonne / MD` (1 donnée) pour l'en-tête, `Thème clair / Cellule donnée / MD` pour les lignes.
+- « 1 donnée » pour un texte simple ; « 2 données à la verticale » pour e-mail + mention, avec `Donnée 1` en `Type=Titre` (par défaut c'est un badge d'alerte) et `Donnée 2` en `Type=Texte`.
+- Largeurs de colonnes fixées par instance ; chaque cellule en `layoutAlign=STRETCH` pour que la ligne prenne la hauteur de la plus haute.
+- Les textes des cellules ne passent à la ligne qu'après : `textTruncation=DISABLED`, `textAutoResize=HEIGHT`, et `layoutSizingHorizontal=FILL` sur toute la chaîne de calques jusqu'à l'instance de cellule (sans ça le texte reste étroit et se coupe).
+- Cellule d'action (bouton « … ») : le DSFR 1.15 n'a pas de cellule « bouton » utilisable en instance (on ne peut pas ajouter d'enfant dans une instance) ; le cadre de l'ancienne cellule est cloné tel quel.
+- Rendu différent de l'ancien : texte centré verticalement, couleur de texte standard (l'ancien « mention » en gris disparaît pour l'organisation).
+- Les styles `99de0cc9`, `8636ef5c`, `206cce40`, `bf478bb0` apparaissent dans les cellules 1.15 : ils viennent de la bibliothèque, à ne pas corriger.
+
+## Ajouts (Landing Pages – Opé, 18/12/2026)
+
+| Ancien | Remplacé par |
+|---|---|
+| `JVA PRIMAIRES/BLEU ENGAGE` (3532468a) | `$blue-france-sun-113` |
+| `JVA PRIMAIRES/Rouge engagé` (9a51e20a, 11e3a528) | `$red-marianne-625` |
+| `BLANC` (35449b5f, 2f38e94c) | `$background-default-grey` (`$text-inverted-grey` sur les textes) |
+| `light/border/default-blue-france` (f0ae6c7e) | `$border-default-blue-france` |
+| `light/artwork/minor-blue-france` (d94ee593) | `$artwork-minor-blue-france` |
+| `light/background/alt-blue-france` (94ac305e) | `$background-alt-blue-france` |
+| `light/system/$info-425` (0df335f3) | `$text-default-info` |
+| `$artwork-major-blue-france` v1.14 (77669ef8) | `$artwork-major-blue-france` 1.15 |
+| `checkbox` (1f63d841) | Case à cocher riche (comme les autres checkbox) |
+| `Pagination - Incrément` (97b9810e) | `Pagination - Incrément` 1.15 |
+| `Onglet - Complet` (2e3ccd53) | `Onglet - Complet` 1.15 |
+
+**Couleur sans équivalent, lien retiré, couleur gardée :** `JVA SECONDAIRES/` (Bleu ciel, Bleu ciel light, Corail clair, Crème, Vert peps), `JVA AUTRE/Bleu medium logo` et `Bleu light logo`, `Thématiques couleurs website/Coopération`, `FRESQUE/clair`, `OmbreJVA`, `gray/900`, `dark/primary/$blue-france-100`, un `BLANC` à deux fills (d31d7594).
+
+**`CharteMarqueEtat/…` conservé** (bibliothèque JVA Adds & Kits COMM, déclarée à jour). Exceptions déjà décidées avant : Archipel `429d0d0c` détaché, `9ce3a8db` mappé.
+
+Déclarés à jour dans `cles-a-jour.json` : `aabcce28`, `4110c932`, `3198a866`, `8706fc67`, `e6ee4fa3`, `c6deb3e1`, `08e995ed`.
+
+**Décisions du 18/12 (suite) :**
+- `Carte - JVA` (c2232a5b) : détaché.
+- `Bouton - Tertiaire` (e9d81393) → `Thème clair / Tertiaire / SM, MD ou LG` selon la taille.
+- `Lettre d'information & réseaux sociaux` (5f4e076e) → `Thème clair / Desktop` ou `/ Mobile` selon `Support`.
+- `Badge - Nouveauté` (13ed129e) → `Thème clair / Nouveau / MD`.
+- `fr-quote` (158ed5d9), `city-hall` (bc0a334b), `building` (e2e4377f) → équivalents 1.15.
+- `JVA SECONDAIRES/…` : conservés (déclarés à jour). Les liens avaient été retirés par erreur avant cette décision sur Décembre ensemble, La tournée d'été, Février et Septembre : couleurs gardées, plus de lien de style.
+- `Pied de page - Complet` (46fa49c8) → `Thème clair / Desktop / Pied de page` ou `/ Mobile/ Pied de page` : **le remplacement est annulé par le script**, car le composant 1.15 n'a pas les calques de texte de l'ancien (liens de navigation). Instance laissée telle quelle.
+
+**Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, `light/decisions/artwork/decorative-blue-france` (#cacafb ≠ #ececfe).

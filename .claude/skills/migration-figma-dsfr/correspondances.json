@@ -1,6 +1,11 @@
 {
  "_note": "Correspondances par clé, déjà validées. styles : préfixe 8 car. de l'ancienne clé -> clé 1.15. styles_sur_texte : même chose, prioritaire quand le style est posé sur un texte. ecarts_acceptes : anciennes clés remplacées malgré une valeur différente (validé par Nicolas). detacher_styles : retirer le lien, garder la couleur. composants : préfixe ancienne clé -> [set|comp, clé]. composants_selon_variante : cible différente selon la variante d'origine. detacher_composants : instances racines à détacher. icones_par_nom : sets 1.15 pour repointer les propriétés d'icône par nom. logos_dessines : groupes « Logo » dessinés à la main, repérés par ces styles, remplacés par la cible.",
  "styles": {
+  "2c173a63": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "4ed74dcc": "116dc321f8c51322b37706378d288d95f22178c8",
+  "124c6134": "d96571abeb1a43375eb64f42e5256c99620a29cb",
+  "30783111": "c8c6e6901c13d51868b14930cb25616226ac13af",
+  "e76983ee": "8ff9bb4f776584c96e15531c2dc10bff6cfd8e27",
   "041b901d": "21eb2ca44ee7b42f546474ee18a850132bb4063b",
   "87b0b68b": "abad73246588b1ed09da4e5087cbe99b824d6508",
   "7d8430f5": "f4461a60209b25e2341c7b3aac8bc01a0faaefba",
@@ -212,9 +217,48 @@
   "9bc1782d": "a59d6c17320c5168db47d9239c3fd5eb884ea155",
   "9cd102e3": "b9588c0884257f160bc605f8268cec10183be0f3",
   "e46cfa78": "bf3818bf3aa3fa9d6fd2f796ca77155ea6756491",
-  "ca7411f2": "a478a635b0ae8550ece9569e3a4d39ea85c7fae4"
+  "ca7411f2": "a478a635b0ae8550ece9569e3a4d39ea85c7fae4",
+  "a8b74f6d": "abb1ecbf842b239246eeb372bd4957bd8a6338f8",
+  "5abd9504": "4f39c4a2b6d7358d9e9132827c69009f35c60b42",
+  "3532468a": "b6419a63f800d672550be3736f1337bda0a01c30",
+  "9a51e20a": "3ca5ea1e0566cba0b14ddb9b69c2886f46764392",
+  "11e3a528": "3ca5ea1e0566cba0b14ddb9b69c2886f46764392",
+  "35449b5f": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "2f38e94c": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "f0ae6c7e": "11e0355273e0409a93e509b6674f20ea2a8dae2d",
+  "d94ee593": "fe7ce33243be5ce5306c52fa64680e0318b5df08",
+  "94ac305e": "2b3a9e81e4eaa7c6df8dd5b34cd34174c81ffaca",
+  "0df335f3": "5629b86eb4ae47f1e7cc4cbf5f18ee85440f4475",
+  "77669ef8": "c8c6e6901c13d51868b14930cb25616226ac13af",
+  "796262d7": "c0047a554262b8bf55e76c99221fd28fd5280a4b",
+  "a9aeeccd": "11e0355273e0409a93e509b6674f20ea2a8dae2d",
+  "76e74a53": "bfa1cc611801593a0bb36422219e9aecf95e80ae"
  },
  "composants": {
+  "529e0f27": [
+   "set",
+   "ac0a064d7a608063e28b891d5845ca9c40bb8e97"
+  ],
+  "614093ce": [
+   "set",
+   "8d489bc40f18edc1dba3f6cbc62fbc6746905fb3"
+  ],
+  "334e7d61": [
+   "set",
+   "0955fb6a11d4b3fea9a471880cc1e22a06a25566"
+  ],
+  "61cfded1": [
+   "set",
+   "e7750fb586fadc7bf5523a15c215c661bdea8f85"
+  ],
+  "074ee7b3": [
+   "comp",
+   "8cd178af0d9958fd1ed3ac7e2e1b4b40f05a8d0c"
+  ],
+  "223f931c": [
+   "set",
+   "00d3782d95b46ae48d404cdcdc764f122d333a2c"
+  ],
   "b6e4a088": [
    "set",
    "061412c86ab9c72cb42fd407caafa7bf14859b78"
@@ -558,6 +602,46 @@
   "e002e5cb": [
    "set",
    "644e127242a9362102e0ab12f700451d93bc7d7e"
+  ],
+  "1f63d841": [
+   "set",
+   "644e127242a9362102e0ab12f700451d93bc7d7e"
+  ],
+  "97b9810e": [
+   "set",
+   "70e00ababe5372efe4ae59a953df1c212dad052b"
+  ],
+  "2e3ccd53": [
+   "set",
+   "271843eb0702f6173e1b47ce0a788de1085638c2"
+  ],
+  "e9d81393": [
+   "set",
+   "00d3782d95b46ae48d404cdcdc764f122d333a2c"
+  ],
+  "46fa49c8": [
+   "comp",
+   "8ca7ef7e28d4e666254e9d441d779b922dcd1523"
+  ],
+  "5f4e076e": [
+   "set",
+   "f6791f75d5009e18ce2462355ca4ebaa6da7b1a8"
+  ],
+  "13ed129e": [
+   "comp",
+   "9c18d71a774d5ae430d40373528740a7fc2b3ceb"
+  ],
+  "158ed5d9": [
+   "set",
+   "0955fb6a11d4b3fea9a471880cc1e22a06a25566"
+  ],
+  "e2e4377f": [
+   "set",
+   "774875ff102987b93f676ddab64b7a9a7dd74449"
+  ],
+  "bc0a334b": [
+   "comp",
+   "120a92e75be7ff5ffab0e6d02cee05da94f06ebc"
   ]
  },
  "icones_par_nom": {
@@ -591,6 +675,9 @@
   ],
   "fr--capslock": [
    "397a4bd62ccf79d19d5b84043a88469c3e2568da"
+  ],
+  "building": [
+   "774875ff102987b93f676ddab64b7a9a7dd74449"
   ]
  },
  "ecarts_acceptes": [
@@ -626,6 +713,7 @@
   "ca7411f2"
  ],
  "styles_sur_texte": {
+  "2c173a63": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "1abcd155": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "d7038185": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "d963e3d1": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
@@ -636,9 +724,14 @@
   "df43a954": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "b763618d": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "27ac6d8d": "c97a1cbb0f618306754199307c4d6ecddd021dde",
-  "12073756": "e4795cc03711b3511b375f727b182e07be95c1cc"
+  "12073756": "e4795cc03711b3511b375f727b182e07be95c1cc",
+  "35449b5f": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "2f38e94c": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5"
  },
  "detacher_styles": [
+  "c51415b0",
+  "3ac98d10",
+  "27913525",
   "429d0d0c",
   "d9f5ff3e",
   "e4087ac1",
@@ -685,7 +778,16 @@
   "2cd2700f",
   "316dd469",
   "208e8573",
-  "18ae01b1"
+  "18ae01b1",
+  "41622c72",
+  "f84ad8ff",
+  "916f309e",
+  "46a3ca8b",
+  "0cf45182",
+  "8a6be459",
+  "a63f5aae",
+  "d31d7594",
+  "2b09b9a5"
  ],
  "composants_selon_variante": {
   "39db8e18": [
@@ -792,6 +894,65 @@
      "Coché": "False"
     }
    }
+  ],
+  "1f63d841": [
+   {
+    "si": {},
+    "cible": [
+     "set",
+     "644e127242a9362102e0ab12f700451d93bc7d7e"
+    ],
+    "proprietes": {
+     "Taille": "SM",
+     "Coché": "False"
+    }
+   }
+  ],
+  "e9d81393": [
+   {
+    "si": {
+     "Taille": "SM"
+    },
+    "cible": [
+     "set",
+     "959e95d1f744a3ed3c6a0ca66477aae0ad8d910a"
+    ],
+    "proprietes": {}
+   },
+   {
+    "si": {
+     "Taille": "LG"
+    },
+    "cible": [
+     "set",
+     "68ff99238ef702a3488b49296a45f49c2e58748d"
+    ],
+    "proprietes": {}
+   }
+  ],
+  "46fa49c8": [
+   {
+    "si": {
+     "Support": "Mobile"
+    },
+    "cible": [
+     "comp",
+     "f14c9f18ec290dce0ae40304cab836ab6a72a7a5"
+    ],
+    "proprietes": {}
+   }
+  ],
+  "5f4e076e": [
+   {
+    "si": {
+     "Support": "Mobile"
+    },
+    "cible": [
+     "set",
+     "72b6706eb25d6d1d04e63c2cd93034d48f926354"
+    ],
+    "proprietes": {}
+   }
   ]
  },
  "detacher_composants": [
@@ -811,7 +972,8 @@
   "5aae8fd1",
   "7de7c664",
   "ea6889a0",
-  "6d83829f"
+  "6d83829f",
+  "c2232a5b"
  ],
  "logos_dessines": {
   "styles": [

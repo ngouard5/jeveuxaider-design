@@ -200,7 +200,19 @@
   "0d2343e6": "3bfaf51291ccbe469ac96f6632999433d8004967",
   "d0d8588d": "653b9c4d80c308f4f66edb342fd29ff54ecd9c2d",
   "30efe7b2": "46563e719a47d58123ee96f64509776c161ecc32",
-  "9a448d6a": "58cc0e58390d94e14f58666fb49dd7ae244d67f8"
+  "9a448d6a": "58cc0e58390d94e14f58666fb49dd7ae244d67f8",
+  "d5e5615a": "a1cc166dd34c354ea7b823ce657c6e3b82b4c438",
+  "42ad1f4b": "cc68618024fe9b69c35641bcb5003b90939cce0b",
+  "8614c913": "fc00801b1a3d705ae206f55feb2cf36fe6013608",
+  "7aa9bde2": "5629b86eb4ae47f1e7cc4cbf5f18ee85440f4475",
+  "36c98d28": "dbb1c0cc1c070240483523d6f2b30c7f559d8135",
+  "9f672732": "3bfaf51291ccbe469ac96f6632999433d8004967",
+  "df43a954": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "b763618d": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
+  "9bc1782d": "a59d6c17320c5168db47d9239c3fd5eb884ea155",
+  "9cd102e3": "b9588c0884257f160bc605f8268cec10183be0f3",
+  "e46cfa78": "bf3818bf3aa3fa9d6fd2f796ca77155ea6756491",
+  "ca7411f2": "a478a635b0ae8550ece9569e3a4d39ea85c7fae4"
  },
  "composants": {
   "b6e4a088": [
@@ -530,6 +542,22 @@
   "908afec1": [
    "set",
    "bb9e1410f0a6a66bacf1a008e90e9ebf6bf7b443"
+  ],
+  "a38d5bee": [
+   "comp",
+   "9c18d71a774d5ae430d40373528740a7fc2b3ceb"
+  ],
+  "bb9b1a37": [
+   "comp",
+   "a880e6d28d38a63c531ca1b8a06bace9f0495626"
+  ],
+  "bde2b551": [
+   "set",
+   "b9ea8a2c5cf08a9aea2aa47ccc35bff505351e04"
+  ],
+  "e002e5cb": [
+   "set",
+   "644e127242a9362102e0ab12f700451d93bc7d7e"
   ]
  },
  "icones_par_nom": {
@@ -592,7 +620,10 @@
   "bf160969",
   "12c31cc8",
   "1a9caac3",
-  "9a448d6a"
+  "9a448d6a",
+  "9f672732",
+  "e46cfa78",
+  "ca7411f2"
  ],
  "styles_sur_texte": {
   "1abcd155": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
@@ -601,7 +632,11 @@
   "5790234f": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "6b830e98": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
   "2345ef0a": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
-  "b70b7d35": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5"
+  "b70b7d35": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "df43a954": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "b763618d": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "27ac6d8d": "c97a1cbb0f618306754199307c4d6ecddd021dde",
+  "12073756": "e4795cc03711b3511b375f727b182e07be95c1cc"
  },
  "detacher_styles": [
   "429d0d0c",
@@ -647,7 +682,10 @@
   "31c122d1",
   "c3ab6b3b",
   "2be5d4ee",
-  "2cd2700f"
+  "2cd2700f",
+  "316dd469",
+  "208e8573",
+  "18ae01b1"
  ],
  "composants_selon_variante": {
   "39db8e18": [
@@ -726,6 +764,32 @@
     ],
     "proprietes": {
      "Version": "Contour"
+    }
+   }
+  ],
+  "e002e5cb": [
+   {
+    "si": {
+     "Checked": "True"
+    },
+    "cible": [
+     "set",
+     "644e127242a9362102e0ab12f700451d93bc7d7e"
+    ],
+    "proprietes": {
+     "Taille": "SM",
+     "Coché": "True"
+    }
+   },
+   {
+    "si": {},
+    "cible": [
+     "set",
+     "644e127242a9362102e0ab12f700451d93bc7d7e"
+    ],
+    "proprietes": {
+     "Taille": "SM",
+     "Coché": "False"
     }
    }
   ]

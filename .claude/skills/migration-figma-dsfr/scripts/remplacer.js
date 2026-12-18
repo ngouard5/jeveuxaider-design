@@ -65,6 +65,7 @@ for (const [, id] of cands) { const n = await figma.getNodeByIdAsync(id); if (!n
     const setT = async (t, s) => { if (t.characters === s) return; await loadFonts(t); t.characters = s; };
     if (after.length === before.length) { for (let i = 0; i < after.length; i++) await setT(after[i], before[i][1]); }
     else { const used = new Set(), extra = []; for (const t of after) { const i = before.findIndex((b, j) => b[0] === t.name && !used.has(j)); if (i < 0) { extra.push(t); continue; } used.add(i); await setT(t, before[i][1]); }
+      for (let j = 0; j < before.length && extra.length; j++) if (!used.has(j)) { const t = extra.shift(); used.add(j); await setT(t, before[j][1]); } // noms différents : on apparie dans l'ordre
       if (used.size !== before.length) { // un texte d'origine n'a pas de place dans la cible : on annule
         n.swapComponent(mc); const back = vis(n); if (back.length === before.length) for (let i = 0; i < back.length; i++) await setT(back[i], before[i][1]);
         res.annules.push(id + " " + o.name + " : " + before.map(b => b[1]).join(" | ").slice(0, 80)); continue; }

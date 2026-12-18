@@ -237,3 +237,25 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `light/background/active-inverted` | Gardé | Style utilisé par le composant Interrupteur 1.15 lui-même (ajouté aux styles à jour) |
 | Champ mot de passe « Thème clair » personnalisé (propriétés Chiffres, Afficher le mot de passe…) | Remplacement vers `Champ de saisie` demandé, **annulé par le script** | Le texte « Afficher » n'a pas de place dans le composant 1.15 : laissé tel quel (1 par page d'Itérations Double authentification) |
 | `_🚫Éléments - Action` (masqué ×22), `_🚫Éléments - Base SM` (« Renvoyer le code » ×8) utilisés seuls | Laissés | Décision en attente : Nicolas ne les a pas localisés |
+
+## Ajouts (Recherche inversée, 18/12/2026)
+
+Ces décisions remplacent les lignes plus anciennes sur le même sujet (`Badge - Information`, `Checkbox item`, `OLD COLORS JVA API/Green` et `Rouge`).
+
+| Ancien | Remplacé par |
+|---|---|
+| `Badge - Information` | `Thème clair / Information/ MD` (plus détaché) |
+| `Badge - Nouveauté` | `Thème clair / Nouveau/ MD` |
+| `Checkbox item` | `Thème clair / Case à cocher - Item` 1.15, Taille SM, état repris de `Checked` ; le libellé va dans « Libellé » (les noms de textes diffèrent, `remplacer.js` apparie dans l'ordre) |
+| `fr-error` isolée | `fr--error` |
+| `OLD COLORS JVA API/Green` et `/Rouge` | **Conservés tels quels** (décision de Nicolas), déclarés à jour dans `cles-a-jour.json` |
+| `dark/primary/$blue-france-200`, `dark/neutral/$grey-1000` | Leurs équivalents Dark 1.15 |
+| `light/text/action-high-blue-france`, `light/border/action-high-blue-france`, `light/background/contrast-info`, `light/text/default-info`, `light/text/disabled-grey` | Leur équivalent `Light/Decisions/…` 1.15 |
+| `Main Color/White`, `Other / White` | Comme `white` : fond `$background-default-grey`, texte `$text-inverted-grey` |
+| `light/system/$error-425`, `$success-425` (sur texte) | `$text-default-error`, `$text-default-success` |
+| `Snow / Lightest` (#f6f7f7) | `$background-alt-grey` (#f6f6f6), écart accepté |
+| `shadow-sm` | `shadow/raised`, écart accepté |
+| `Neutrals/6` (2e clé) | `$border-default-grey`, écart accepté |
+| `gray/200`, `Grey / Lighter`, `Snow / Lighter` | Détachés (couleur gardée) |
+
+Piège : une entrée de `composants_selon_variante` seule ne suffit pas, il faut aussi l'entrée `composants` (le script écarte sinon l'instance).

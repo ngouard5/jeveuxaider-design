@@ -4,7 +4,7 @@
 //    éléments internes à un composant à jour sont laissés) ; 3) détachements ;
 // 4) propriétés d'icône ; 5) styles (valeur identique, sauf écart accepté) et détachements de styles.
 const page = await figma.getNodeByIdAsync("__PAGE__"); await figma.setCurrentPageAsync(page);
-const MAP = __MAP__;
+const MAP = JSON.parse(figma.root.getSharedPluginData("jvamigr", "map") || "null"); if (!MAP) throw new Error("Lancer d'abord charger.js sur ce fichier");
 const CM = MAP.composants || {}, CMV = MAP.composants_selon_variante || {}, KM = MAP.styles || {}, KT = MAP.styles_sur_texte || {}, ICONS = MAP.icones_par_nom || {};
 const DETC = new Set(MAP.detacher_composants || []), DETS = new Set(MAP.detacher_styles || []), ALLOW = new Set(MAP.ecarts_acceptes || []);
 const res = {logos: 0, composants: {}, ignores_internes: 0, detaches: 0, textes_a_verifier: [], annules: [], echecs: [], proprietes: 0, styles: {}, styles_detaches: 0, ecarts: []};

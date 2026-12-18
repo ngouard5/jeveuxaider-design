@@ -1,12 +1,30 @@
-"""Remplit les marqueurs d'un script Figma et l'affiche, prêt à passer à use_figma.
-Usage : python3 preparer.py <script.js> <page_id>
-Marqueurs : __PAGE__, __OK__ (cles-a-jour.json), __MAP__ (correspondances.json)."""
-import json, os, sys
+"""Prépare un script Figma, prêt à coller dans use_figma.
+Usage : python3 preparer.py charger            (1er appel sur un fichier : range les données)
+        python3 preparer.py controle <page_id>  (nombres seulement, rapide)
+        python3 preparer.py passe <page_id>     (remplacement puis contrôle, en un appel)
+        python3 preparer.py audit <page_id>     (détail, pour soumettre les cas nouveaux)"""
+import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
-code = open(os.path.join(here, sys.argv[1])).read().replace("__PAGE__", sys.argv[2])
-ok = json.load(open(os.path.join(root, "cles-a-jour.json")))
-code = code.replace("__OK__", json.dumps(ok["styles_ok"] + ok["styles_ios_a_ignorer"] + ok.get("styles_ok_prefixes", [])))
-m = {k: v for k, v in json.load(open(os.path.join(root, "correspondances.json"))).items() if not k.startswith("_")}
-code = code.replace("__MAPCOMP__", json.dumps({"composants": m.get("composants", {}), "icones_par_nom": m.get("icones_par_nom", {})}))
-code = code.replace("__MAP__", json.dumps({k: v for k, v in json.load(open(os.path.join(root, "correspondances.json"))).items() if not k.startswith("_")}))
+def src(name):  # sans commentaires ni lignes vides
+    return "\n".join(l for l in open(os.path.join(here, name + ".js")).read().splitlines() if l.strip() and not l.lstrip().startswith("//"))
+def body(name):  # sans la ligne de changement de page, dans une fonction
+    lines = src(name).splitlines()
+    return "await (async () => {\n" + "\n".join(l for l in lines if "setCurrentPageAsync" not in l) + "\n})()"
+mode = sys.argv[1]
+if mode == "charger":
+    ok = json.load(open(os.path.join(root, "cles-a-jour.json")))
+    ok8 = sorted({k[:8] for k in ok["styles_ok"] + ok["styles_ios_a_ignorer"] + ok.get("styles_ok_prefixes", [])})
+    m = {k: v for k, v in json.load(open(os.path.join(root, "correspondances.json"))).items() if not k.startswith("_")}
+    O, M = json.dumps(ok8, separators=(",", ":")), json.dumps(m, separators=(",", ":"), ensure_ascii=False)
+    part = sys.argv[2] if len(sys.argv) > 2 else ""
+    if part == "ok": code = f'figma.root.setSharedPluginData("jvamigr", "ok", JSON.stringify({O}));\nreturn "ok";'
+    elif part == "map": code = f'figma.root.setSharedPluginData("jvamigr", "map", JSON.stringify({M}));\nreturn "map";'
+    else: code = src("charger").replace("__OK8__", O).replace("__MAP__", M)
+    if len(code) > 49000: sys.exit("Trop long pour un appel : lancer « charger ok » puis « charger map »")
+elif mode == "passe":
+    page = sys.argv[2]
+    code = (f'const page = await figma.getNodeByIdAsync("{page}"); await figma.setCurrentPageAsync(page);\n'
+            f"const fait = {body('remplacer')};\nconst reste = {body('controle')};\nreturn {{fait, reste}};")
+else:
+    code = src(mode).replace("__PAGE__", sys.argv[2])
 print(code)

@@ -24,33 +24,38 @@ Les mêmes correspondances, par clé, pour les scripts :
 
 ## Déroulé par fichier
 
-1. `create_session`, puis lister les pages (un `use_figma` qui rend `figma.root.children`).
+**Coût** : une session neuve par fichier (`/migration-figma-dsfr <lien>`), jamais à la suite
+d'une longue conversation. Chaque appel renvoie tout l'historique : c'est le premier poste de coût.
+
+1. `create_session`, puis lister les pages en les chargeant (une page non chargée annonce 0 enfant) :
+   un seul `use_figma` qui fait `await page.loadAsync()` sur chaque page et rend `id | nom | nombre de nœuds`.
 2. `save_file_version` : « Avant nettoyage DSFR 1.15 (Claude) ».
-3. **Audit, sans rien modifier**, une page par appel, tous les appels en parallèle :
-   `python3 scripts/preparer.py audit.js <page_id>` → coller la sortie dans `use_figma`.
-   Il rend les styles dont la **clé** n'est pas dans `cles-a-jour.json`, les composants
-   inaccessibles ou aux anciens noms d'icône, les noms présents en plusieurs versions
-   (`doublons`), les propriétés d'icône qui pointent vers un ancien composant, les instances cassées.
-4. **Trier les résultats** : enregistrer chaque retour d'audit dans un fichier JSON
-   (`<page>.json` dans le scratchpad), puis `python3 scripts/trier.py <fichiers…>`.
-   Il marque chaque style ou composant [couvert] ou [NOUVEAU]. Ensuite :
-   - déjà dans `correspondances.json` → s'applique sans redemander ;
-   - style 1.15 du même rôle et de même valeur trouvable par `search_design_system`
-     (toujours avec `includeLibraryKeys` sur DSFR 1.15, sinon la recherche renvoie des doublons 1.14) → l'ajouter à `correspondances.json`, il passe le contrôle de valeur ;
-   - tout le reste (valeur différente, composant sans équivalent évident, détachement) →
-     **une seule liste** à Nicolas, avec le remplaçant proposé. Attendre sa réponse.
-5. **Remplacer**, une page par appel, en parallèle :
-   `python3 scripts/preparer.py remplacer.js <page_id>`.
-   Lire `annules`, `textes_a_verifier`, `echecs` et `ecarts` : un écart n'est jamais appliqué de force.
-   `annules` liste les remplacements défaits parce qu'un texte ne retrouvait pas sa place :
-   les traiter à la main ou les soumettre à Nicolas.
-6. **Relancer l'audit** sur toutes les pages. Un détachement ou un remplacement peut
-   faire apparaître des éléments qui étaient cachés dedans.
-7. Capture d'un écran touché par page modifiée (`node.screenshot()`), comparer. Regarder
-   en particulier les logos remplacés (position dans le pied de page) et les tags sélectionnés.
+3. `python3 scripts/preparer.py charger` → coller dans `use_figma` (une fois par fichier).
+   Il range la table et les styles à jour dans le fichier : les autres scripts les y relisent.
+   S'il est trop long : `charger ok` puis `charger map`.
+4. **Contrôle rapide**, une page par appel, tous en parallèle, pages non vides seulement :
+   `python3 scripts/preparer.py controle <page_id>`. Il ne rend que des nombres par élément.
+   - Tout à zéro : la page est propre, on n'y touche pas.
+   - Tous les éléments déjà dans `correspondances.json` (`python3 scripts/trier.py` sur les retours,
+     ou lecture directe des préfixes) : passer à l'étape 6.
+   - Des cas nouveaux : étape 5.
+5. **Cas nouveaux seulement** : `preparer.py audit <page_id>` pour le détail (valeurs, exemples),
+   puis **une seule liste** à Nicolas avec le remplaçant proposé. Style 1.15 de même rôle et de même
+   valeur (via `search_design_system` avec `includeLibraryKeys` DSFR 1.15) : l'ajouter sans demander.
+   Après mise à jour des JSON : relancer `charger`.
+6. **Passe complète**, une page par appel, en parallèle : `preparer.py passe <page_id>`.
+   Remplacement puis contrôle dans le même appel : `fait` (ce qui a été changé, `annules`,
+   `textes_a_verifier`, `echecs`, `ecarts`) et `reste` (le contrôle après coup). Si `reste` n'est
+   pas vide et que tout y est couvert, relancer `passe` une fois (un remplacement peut révéler
+   des surcharges cachées). Un écart n'est jamais appliqué de force.
+7. **Une capture**, seulement si des logos ou des tags ont été remplacés.
 8. `save_file_version` : « Nettoyage DSFR 1.15 terminé (Claude) ».
-9. Ajouter les nouveaux cas tranchés à `correspondances.json` **et** à
-   `MIGRATION-FIGMA-1.15.md`, puis faire le bilan en français.
+9. Nouveaux cas tranchés : dans `correspondances.json` **et** `MIGRATION-FIGMA-1.15.md`.
+   Bilan court en français.
+
+Ne jamais réécrire un script à la main dans `use_figma` quand `preparer.py` en fournit un :
+c'est ce qui faisait exploser le coût. Ne jamais alléger la table de correspondance d'un script :
+les surcharges cachées n'apparaissent qu'après remplacement de leur conteneur.
 
 ## Pièges (tous déjà rencontrés)
 

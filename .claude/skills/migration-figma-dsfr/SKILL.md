@@ -44,6 +44,10 @@ d'une longue conversation. Chaque appel renvoie tout l'historique : c'est le pre
    valeur (via `search_design_system` avec `includeLibraryKeys` DSFR 1.15) : l'ajouter sans demander.
    Après mise à jour des JSON : relancer `charger`.
 6. **Passe complète**, une page par appel, en parallèle : `preparer.py passe <page_id>`.
+   **Moins cher** : `preparer.py charger passe` (une fois, range le script dans le fichier), puis
+   `preparer.py passe-court <page_id>` (appel de 3 lignes, même retour). Relancer `charger passe`
+   après toute modif de `remplacer.js` ou `controle.js`, et `charger map` après toute modif des JSON.
+   Repli si `new AsyncFunction` est un jour bloqué : `passe` classique.
    Remplacement puis contrôle dans le même appel : `fait` (ce qui a été changé, `annules`,
    `textes_a_verifier`, `echecs`, `ecarts`) et `reste` (le contrôle après coup). Si `reste` n'est
    pas vide et que tout y est couvert, relancer `passe` une fois (un remplacement peut révéler

@@ -206,3 +206,11 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `accordeon title` | Détaché | |
 | `Screen Color/White` | `$background-default-grey` ; sur un texte `$text-inverted-grey` | |
 | `$yellow-tournesol-sun-407` (ancienne version) | Sa version 1.15 | Même nom, autre clé |
+
+## Ajouts (Projet France TV, 18/12/2026)
+
+| Ancien | Remplacé par | Note |
+|---|---|---|
+| `Green emeraude/950 hover` (#77EDA5) | `$green-emeraude-950-hover` 1.15 | Même valeur |
+| `0.Titres alternatifs/LG/Mobile`, `SM/Mobile` | — | Déjà en 1.15 (clés ajoutées aux styles à jour) |
+| `JVA PRIMAIRES/Rouge engagé`, `JVA AUTRE/Bleu light logo`, `Bleu medium logo`, `Thématiques couleurs website/JVA SECONDAIRES/Bleu ciel` | Gardés tels quels | Décision de Nicolas. Les trois « logo » sont internes au composant `marque/logo carré` (Composants JVA), pas des logos dessinés : à corriger dans la bibliothèque |

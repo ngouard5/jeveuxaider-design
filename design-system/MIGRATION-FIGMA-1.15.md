@@ -214,3 +214,19 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `Green emeraude/950 hover` (#77EDA5) | `$green-emeraude-950-hover` 1.15 | Même valeur |
 | `0.Titres alternatifs/LG/Mobile`, `SM/Mobile` | — | Déjà en 1.15 (clés ajoutées aux styles à jour) |
 | `JVA PRIMAIRES/Rouge engagé`, `JVA AUTRE/Bleu light logo`, `Bleu medium logo`, `Thématiques couleurs website/JVA SECONDAIRES/Bleu ciel` | Gardés tels quels | Décision de Nicolas. Les trois « logo » sont internes au composant `marque/logo carré` (Composants JVA), pas des logos dessinés : à corriger dans la bibliothèque |
+
+## Ajouts (Inscription et connexion, 18/12/2026)
+
+| Ancien | Remplacé par | Note |
+|---|---|---|
+| `light / background / active-blue-france`, `light / text / inverted-grey`, `light / border / default-grey` (noms avec espaces) | `$background-active-blue-france`, `$text-inverted-grey`, `$border-default-grey` 1.15 | Même valeur |
+| `yellow-moutarde-850` (version sans `$`) | `$yellow-moutarde-850` 1.15 | Même valeur |
+| `Dark/…/$green-emeraude-main-632` (dans un fichier clair) | `Light/…/$green-emeraude-main-632` | Même valeur (#00a95f) |
+| `Thème clair / Champ de saisie - Groupe` (1.14) | Même composant en 1.15 | |
+| `Thème clair / Éléments / Message de formulaire / Information` (1.14) | Même composant en 1.15 | |
+| `Icônes` (ancienne bibliothèque, clé 1f725248) | `Icônes` 1.15 (propriété Taille) | Apparaît après le détachement de `accordeon title` |
+| `fr-capslock` (propriété d'icône) | `fr--capslock` 1.15 | |
+| Styles Tailwind (`gray/200`, `gray/300`, `gray/500`, `gray/900`, `white`, `indigo/700`, `text-sm/leading-5/font-normal`) | Lien vers le style retiré | Décision de Nicolas, pages Archives |
+| `light/background/active-inverted` | Gardé | Style utilisé par le composant Interrupteur 1.15 lui-même (ajouté aux styles à jour) |
+| Champ mot de passe « Thème clair » personnalisé (propriétés Chiffres, Afficher le mot de passe…) | Remplacement vers `Champ de saisie` demandé, **annulé par le script** | Le texte « Afficher » n'a pas de place dans le composant 1.15 : laissé tel quel (1 par page d'Itérations Double authentification) |
+| `_🚫Éléments - Action` (masqué ×22), `_🚫Éléments - Base SM` (« Renvoyer le code » ×8) utilisés seuls | Laissés | Décision en attente : Nicolas ne les a pas localisés |

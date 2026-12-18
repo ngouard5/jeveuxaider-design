@@ -194,7 +194,12 @@
   "9b96a839": "b6419a63f800d672550be3736f1337bda0a01c30",
   "b70b7d35": "f3de5946b41e0ee6ce75719f10a19587c2447b57",
   "009780a6": "0626c8d6cf022e1ef79f2c2db437752b7ec90b1c",
-  "70013883": "0681dc29443c325b205201c66cf6397236055a4d"
+  "70013883": "0681dc29443c325b205201c66cf6397236055a4d",
+  "c33eda40": "5bae9085b08e0e1f06fee76969fec04fac7c5c22",
+  "c62f12cd": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",
+  "0d2343e6": "3bfaf51291ccbe469ac96f6632999433d8004967",
+  "d0d8588d": "653b9c4d80c308f4f66edb342fd29ff54ecd9c2d",
+  "30efe7b2": "46563e719a47d58123ee96f64509776c161ecc32"
  },
  "composants": {
   "ef96b130": [
@@ -484,6 +489,22 @@
   "6c7823fd": [
    "comp",
    "61ea1d5792da4f0a5b750b6de8678d0812bdc91c"
+  ],
+  "106deb18": [
+   "set",
+   "b644b2fed01c380150219bb587d8fc7714466d93"
+  ],
+  "f47be6a6": [
+   "comp",
+   "16df257e333ade6cedbee7ed4a1772b7eb21b406"
+  ],
+  "3158823f": [
+   "set",
+   "e7750fb586fadc7bf5523a15c215c661bdea8f85"
+  ],
+  "1f725248": [
+   "set",
+   "9e292f7271eb0d50a1bc20f72f6218fc065d19be"
   ]
  },
  "icones_par_nom": {
@@ -514,6 +535,9 @@
   ],
   "map-pin-2": [
    "d0d6e9474c3837b58d1cfd4cc9bf70f053db6b88"
+  ],
+  "fr--capslock": [
+   "397a4bd62ccf79d19d5b84043a88469c3e2568da"
   ]
  },
  "ecarts_acceptes": [
@@ -590,7 +614,14 @@
   "eecacc80",
   "62fd2e62",
   "4f1a9b6a",
-  "9992775f"
+  "9992775f",
+  "4c476cbe",
+  "9dcdd9d8",
+  "55a49e93",
+  "31c122d1",
+  "c3ab6b3b",
+  "2be5d4ee",
+  "2cd2700f"
  ],
  "composants_selon_variante": {
   "39db8e18": [

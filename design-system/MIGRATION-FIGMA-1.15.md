@@ -167,6 +167,7 @@ pour ne pas avoir à le redemander au fichier suivant.
 | `shadow/sm`, `overlap` (anciens) | `$shadow-sm`, `overlap` 1.15 | Écart de rendu accepté par Nicolas (ombres plus marquées / plus courtes) |
 | Pictogrammes `human-cooperation`, `send-mail`, `calendar` (anciens) | Pictogrammes 1.15 `human-cooperation`, `mail-send`, `calendar` | |
 | Badges « Erreur » / « Succès » SM, « Tag - Non cliquable » MD, « Alerte », « Pagination - Complète », boutons « Tertiaire SM » / « Secondaire MD » 1.14 | Leur version 1.15 | Pagination : texte remis à la main |
+| « Thème clair / Secondaire / MD » et « Thème clair / Champ de saisie » 1.14 seuls (Projet Viviers Collectivités, 18/12/2026) | Même set en 1.15 (`061412c8…`, `e7750fb5…`) | Validé par Nicolas ; textes conservés |
 | `_🚫Éléments - Interrupteur - Seul` | « Thème clair / 🚫 / Interrupteur » 1.15 | |
 | `_🚫Éléments - Liste de liens`, `Marianne`, `Logo partenaire`, `Base LG`, `Base MD` seuls (pieds de page dessinés à la main, page Archives) | Détachés | |
 | Styles internes aux composants 1.15 (badges, alerte, tertiaire) | Considérés à jour (`styles_ok_prefixes`) | Leur clé diffère de celle du style 1.15 publié |

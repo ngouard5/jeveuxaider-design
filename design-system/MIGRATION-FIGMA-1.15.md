@@ -336,6 +336,7 @@ Déclarés à jour dans `cles-a-jour.json` : `aabcce28`, `4110c932`, `3198a866`,
 - `light/decisions/artwork/decorative-blue-france` (5d344eb8, #cacafb) → 1.15 (#ececfe) : écart accepté.
 - `light/accent/$brown-caramel-925` (967e26cb) → `Light/Options/Illustration/$color-925/Default/$brown-caramel-925` (7e7436c2).
 - `Thématiques couleurs website / Bénévolat compétences` (6ff7b15b, #006a6f) → `$green-archipel-sun-391` (même valeur).
+- `JVA PRIMAIRES/Vert engagé` (1d1162bb, #21ab8e) : conservé, c'est une couleur JVA (déclaré à jour).
 - Déjà en 1.15, déclarés à jour : `$green-menthe-975` (95819ec3), `$green-menthe-850` (083ab0c9), `$green-archipel-sun-391` (41708f68), `$brown-caramel-925` (7e7436c2).
 
-**Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, `JVA PRIMAIRES/Vert engagé` (1d1162bb, #21ab8e), composants d'Archives (`france-localization`, `Logo partenaire`, `Mentions - Item`, `Titre`, `Séparateur - Défaut` c3d76764).
+**Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, composants d'Archives (`france-localization`, `Logo partenaire`, `Mentions - Item`, `Titre`, `Séparateur - Défaut` c3d76764).

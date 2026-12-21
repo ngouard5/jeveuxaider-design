@@ -1,5 +1,5 @@
 {
- "_note": "Préfixes (8 caractères) des clés de styles considérés comme à jour : DSFR 1.15 + Composants JVA. Ajouter ici tout style vérifié. « JVA SECONDAIRES/Jaune » (20e44160) est conservé à la demande de Nicolas.",
+ "_note": "Préfixes (8 caractères) des clés de styles considérés comme à jour : DSFR 1.15 + Composants JVA. Ajouter ici tout style vérifié. « JVA SECONDAIRES/Jaune » (20e44160) et « JVA PRIMAIRES/Vert engagé » (1d1162bb) sont conservés à la demande de Nicolas.",
  "styles_ok": [
   "00ea760d",
   "01496c08",
@@ -619,6 +619,7 @@
   "95819ec3",
   "083ab0c9",
   "41708f68",
-  "7e7436c2"
+  "7e7436c2",
+  "1d1162bb"
  ]
 }

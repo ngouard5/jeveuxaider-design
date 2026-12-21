@@ -363,3 +363,10 @@ Déclarés à jour dans `cles-a-jour.json` : `aabcce28`, `4110c932`, `3198a866`,
 - Déjà en 1.15, déclaré à jour : `$green-emeraude-925-hover` (58d59418).
 - Composants anciens de même nom → leur version 1.15 (validé par Nicolas) : `Tuile / Thème clair / ⚙️ / Contenu / Desktop, Mobile / Horizontale / SM` (cbf97547), `Mise en avant` (08172a37), `Thème clair / Desktop / Pied de page` (ede755a1, contenu JVA conservé à l'identique).
 - `_🚫Éléments - Base - Titre + Description` (74e03c50) utilisé seul : détaché.
+
+## Ajouts (Projet France Travail, 21/12/2026)
+
+- Composants d'une ancienne bibliothèque inaccessible → même nom en 1.15 (règle « même nom ») : `Thème clair / 🚫 / Interrupteur` (5324b430), `Message de formulaire / Information` (bb8f5c4a), `Desktop/Barre de navigation - Complète` (4a64ff64), `Tuile / … / Zone de précision / SM` (d7910a46), `Carte / … / Zone d'action / SM/Détails + Icône` (271ec774), `Thème clair / Primaire / LG` (0741f254), `Fil d'Ariane - Complet` (f595cd5a), `Éléments / Label / Default` (df67e361), `Éléments - Champ de saisie` (0f818352), `Onglet - Groupe` (2f6ed3fa), `Lien` (4c8168f3), icône `settings` (73322a34). Aucun texte perdu, aucun remplacement annulé.
+- Styles anciens (`active-inverted` 2dc3a4f9, `$red-marianne-425` dc69f275, `border/plain-grey` 3816bd36, `$red-marianne-main-472` 4703a926) : ils n'existaient que dans les interrupteurs et les « Champ - Item ». Ils ont disparu avec le remplacement de ces composants, donc rien à ajouter à la table.
+- `_🚫Éléments - Base` (5c8ebe55) posé seul comme libellé « Situation * » (×3, dans des cadres « Champ - Item » détachés) → `Éléments / Label / Default` 1.15, validé par Nicolas. Remplacé un par un, sans l'ajouter à `composants` : texte et largeur vérifiés. Ce sont ces libellés qui laissaient `light/text/label-grey` et `light/text/mention-grey` dans « Missing libraries ».
+- `light / text / action-high-blue-france` encore listé dans « Missing libraries », absent de tout calque et de tout composant : surcharge fantôme, laissée (règle de Nicolas).

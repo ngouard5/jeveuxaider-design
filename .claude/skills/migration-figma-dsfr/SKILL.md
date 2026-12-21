@@ -83,6 +83,7 @@ les surcharges cachées n'apparaissent qu'après remplacement de leur conteneur.
 | Un détachement donne de nouveaux identifiants aux instances qu'il contenait : `remplacer.js` ne les traite pas dans le même passage | Relancer `remplacer.js` (ou l'audit) sur la page après tout détachement |
 | Une page non chargée annonce 0 enfant (`figma.root.children[i].children.length`) : on la croit vide et on ne l'audite pas | Toujours `setCurrentPageAsync(page)` puis compter avant de déclarer une page vide |
 | Script trop long ou retour trop gros | Une page par appel ; tronquer le retour (déjà fait dans `audit.js`) |
+| Grosse page (~11 000 nœuds) : la passe échoue avec `null`, `[unsupported type]` ou « out of memory » dans `findAll` | Lancer le script rangé (`passe`) sur chaque section ou cadre de premier niveau (`new AF("page", raw)(section)`), 3 à 8 par appel ; puis `controle` sur la page entière, qui passe |
 
 ## Mettre à jour les correspondances
 

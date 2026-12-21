@@ -19,7 +19,7 @@ const k8 = o => o.key.slice(0, 8);
 const vis = n => n.findAllWithCriteria({types: ["TEXT"]}).filter(t => { for (let p = t; p && p !== n.parent; p = p.parent) if (!p.visible) return false; return true; });
 const inInstance = n => { for (let p = n.parent; p && p.type !== "PAGE"; p = p.parent) if (p.type === "INSTANCE") return p; return null; };
 const depth = n => { let d = 0; for (let p = n.parent; p && p.type !== "PAGE"; p = p.parent) d++; return d; };
-const loadFonts = async t => { for (const f of t.getRangeAllFontNames(0, Math.max(1, t.characters.length))) await figma.loadFontAsync(f); };
+const loadFonts = async t => { const fs = t.characters.length ? t.getRangeAllFontNames(0, t.characters.length) : t.fontName !== figma.mixed ? [t.fontName] : []; for (const f of fs) await figma.loadFontAsync(f); };
 const pick = (tg, vp, force) => { if (tg.type !== "COMPONENT_SET") return tg; const want = Object.assign({}, vp, force || {});
   return [...tg.children].sort((a, b) => { const s = c => Object.entries(c.variantProperties || {}).reduce((x, [k, v]) => x + (want[k] === v ? (force && k in force ? 10 : 2) : 0), 0); return s(b) - s(a); })[0]; };
 
@@ -42,7 +42,7 @@ const inside = async mc => { if (keysIn.has(mc.id)) return keysIn.get(mc.id); co
   for (const i of mc.findAllWithCriteria({types: ["INSTANCE"]})) { const m = await i.getMainComponentAsync().catch(() => null); if (m) s.add(k8(top(m))); } keysIn.set(mc.id, s); return s; };
 const cands = [];
 for (const n of page.findAllWithCriteria({types: ["INSTANCE"]})) { const mc = await n.getMainComponentAsync().catch(() => null); if (!mc || !mc.remote) continue;
-  const o = top(mc); if (!CM[k8(o)] && !DETC.has(k8(o))) continue;
+  const o = top(mc); if (!CM[k8(o)] && !CMV[k8(o)] && !DETC.has(k8(o))) continue;
   const anc = inInstance(n);
   if (anc) { const am = await anc.getMainComponentAsync().catch(() => null);
     if (DETC.has(k8(o))) continue;

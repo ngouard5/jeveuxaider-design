@@ -77,6 +77,7 @@ les surcharges cachées n'apparaissent qu'après remplacement de leur conteneur.
 | Après un remplacement, des calques imbriqués changent d'identifiant : un script qui parcourt `findAll` puis modifie peut échouer sur « node does not exist » | Collecter les identifiants d'abord, puis relire chaque nœud avec `getNodeByIdAsync` en ignorant ceux qui ont disparu |
 | Un `_🚫Éléments - …` utilisé seul (catégorie `racine`) mappé vers un composant 1.15 : texte perdu, irrécupérable | Ne jamais l'ajouter à `composants` : l'inspecter et le soumettre à Nicolas |
 | Logo dessiné à la main dans un pied de page en auto-layout : l'instance se retrouve sous le pied de page | `remplacer.js` met l'instance en absolu avant de la positionner ; vérifier en capture qu'il est à droite du bloc Marianne |
+| Logo dessiné dans un groupe sans « logo » dans son nom (ex. « Group 12 » : `JVA`, `By RC`, `GOUV`) : `reste` signale encore `Bleu medium` | Renommer le groupe en « Logo JVA » puis relancer la passe |
 | Une même clé de style a deux valeurs selon le fichier (ex. `focus-525`) | Ne pas se fier à une valeur notée ailleurs : le contrôle de valeur se fait dans le fichier |
 | L'audit importe les composants pour tester leur accès : il ajoute des références de bibliothèque au fichier | Sans effet visible ; ne pas présenter l'audit comme strictement en lecture seule |
 | Un détachement donne de nouveaux identifiants aux instances qu'il contenait : `remplacer.js` ne les traite pas dans le même passage | Relancer `remplacer.js` (ou l'audit) sur la page après tout détachement |

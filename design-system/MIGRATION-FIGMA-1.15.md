@@ -340,3 +340,26 @@ Déclarés à jour dans `cles-a-jour.json` : `aabcce28`, `4110c932`, `3198a866`,
 - Déjà en 1.15, déclarés à jour : `$green-menthe-975` (95819ec3), `$green-menthe-850` (083ab0c9), `$green-archipel-sun-391` (41708f68), `$brown-caramel-925` (7e7436c2).
 
 **Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, composants d'Archives (`france-localization`, `Logo partenaire`, `Mentions - Item`, `Titre`, `Séparateur - Défaut` c3d76764).
+
+## Ajouts (Profil bénévole, 21/12/2026)
+
+- Même nom, autre version → style 1.15 de même valeur : `$text-title-grey` (e6fc8254), `$purple-glycine-sun-319` (8403298d), `$background-overlap-grey` (4c531110), `shadow/overlap` (c388f0f0), `1.Titres/H5 - XS/Mobile` (5d8b1e1e).
+- Déjà en 1.15, déclarés à jour : `$orange-terre-battue-925-active` (7cdfaa54), `$background-open-blue-france-hover` (846d4521).
+- `Charte/$G400` autre version (5b2fa5cf, #C4C4C4) → `$grey-850` (#CECECE) : écart accepté par Nicolas.
+- `Séparateur - Défaut - 0px` ancien (a61875bb), pièce de cartes détachées → `Séparateur - Défaut - 0px` 1.15.
+- Styles iOS ajoutés à la liste à ignorer : `System Background/Light/Primary`, `Body/Regular`, `Default/SystemGray/02/Light`, `Title2 / Regular`, `Default/Regular/Callout`, `Default/SystemBlue/Light`, `Title3/Regular`, `Title3/Bold`. `ActionSheet` (iOS) laissé tel quel.
+- Logo JVA dessiné dans un groupe sans « logo » dans son nom (« Group 12 » : vecteurs `JVA`, `By RC`, `GOUV`) : le script ne le voit pas. Renommer le groupe en « Logo JVA », puis relancer la passe.
+- **Encore à décider :** `_🚫Éléments - Action` (42c96d27, 2 instances masquées et vides dans des cartes détachées). Nicolas a demandé de remplacer, mais il n'existe pas d'équivalent 1.15 publié : laissé tel quel.
+
+**Correctifs de `remplacer.js` :** une chaîne vide faisait échouer `getRangeAllFontNames(0, 1)`, et le style n'était pas appliqué. Le script charge maintenant `fontName`. Une clé présente seulement dans `composants_selon_variante` (ex. `external-link-line`) était ignorée : elle est maintenant prise en compte.
+
+## Ajouts (Notifications, 21/12/2026)
+
+- `dark/border/plain-error` (cd67e5ad, #FF5655, `$error-625`) → `Dark/Decisions/Border/$border-plain-error` 1.15 (6f80fdb0), même valeur. Utilisé sur les pastilles « non lu » des notifications.
+
+## Ajouts (Modérer des organisations, 21/12/2026)
+
+- Même nom, autre version → style 1.15 de même valeur : `light/accent/$yellow-moutarde-925-active` (892c7dce, #dfb135) → `$yellow-moutarde-925-active` (15bfe1b7) ; `light/accent/$yellow-tournesol-950-hover` (2c0bfc8c, #fbd335) → `$yellow-tournesol-950-hover` (8c257c0c).
+- Déjà en 1.15, déclaré à jour : `$green-emeraude-925-hover` (58d59418).
+- Composants anciens de même nom → leur version 1.15 (validé par Nicolas) : `Tuile / Thème clair / ⚙️ / Contenu / Desktop, Mobile / Horizontale / SM` (cbf97547), `Mise en avant` (08172a37), `Thème clair / Desktop / Pied de page` (ede755a1, contenu JVA conservé à l'identique).
+- `_🚫Éléments - Base - Titre + Description` (74e03c50) utilisé seul : détaché.

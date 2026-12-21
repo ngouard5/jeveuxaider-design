@@ -331,4 +331,11 @@ Déclarés à jour dans `cles-a-jour.json` : `aabcce28`, `4110c932`, `3198a866`,
 - `JVA SECONDAIRES/…` : conservés (déclarés à jour). Les liens avaient été retirés par erreur avant cette décision sur Décembre ensemble, La tournée d'été, Février et Septembre : couleurs gardées, plus de lien de style.
 - `Pied de page - Complet` (46fa49c8) → `Thème clair / Desktop / Pied de page` ou `/ Mobile/ Pied de page` : **le remplacement est annulé par le script**, car le composant 1.15 n'a pas les calques de texte de l'ancien (liens de navigation). Instance laissée telle quelle.
 
-**Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, `light/decisions/artwork/decorative-blue-france` (#cacafb ≠ #ececfe).
+**Décisions du 21/12 :** remplacer les styles restants par des couleurs DSFR, même avec un écart de valeur.
+- `light/border/default-grey` (95ad8c6f, #e5e5e5) → `$border-default-grey` (#dddddd) : écart accepté.
+- `light/decisions/artwork/decorative-blue-france` (5d344eb8, #cacafb) → 1.15 (#ececfe) : écart accepté.
+- `light/accent/$brown-caramel-925` (967e26cb) → `Light/Options/Illustration/$color-925/Default/$brown-caramel-925` (7e7436c2).
+- `Thématiques couleurs website / Bénévolat compétences` (6ff7b15b, #006a6f) → `$green-archipel-sun-391` (même valeur).
+- Déjà en 1.15, déclarés à jour : `$green-menthe-975` (95819ec3), `$green-menthe-850` (083ab0c9), `$green-archipel-sun-391` (41708f68), `$brown-caramel-925` (7e7436c2).
+
+**Encore à décider :** `_🚫Éléments - Exemple de logo horizontal`, `Pied de page - Complet`, `JVA PRIMAIRES/Vert engagé` (1d1162bb, #21ab8e), composants d'Archives (`france-localization`, `Logo partenaire`, `Mentions - Item`, `Titre`, `Séparateur - Défaut` c3d76764).

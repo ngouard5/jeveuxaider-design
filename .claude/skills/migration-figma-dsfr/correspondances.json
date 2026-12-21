@@ -232,7 +232,9 @@
   "77669ef8": "c8c6e6901c13d51868b14930cb25616226ac13af",
   "796262d7": "c0047a554262b8bf55e76c99221fd28fd5280a4b",
   "a9aeeccd": "11e0355273e0409a93e509b6674f20ea2a8dae2d",
-  "76e74a53": "bfa1cc611801593a0bb36422219e9aecf95e80ae"
+  "76e74a53": "bfa1cc611801593a0bb36422219e9aecf95e80ae",
+  "967e26cb": "7e7436c2cd615f6a5478f194ebf516d9a51fb7f9",
+  "6ff7b15b": "41708f68cf2eb8399a1aa61664bbe4e09541845c"
  },
  "composants": {
   "529e0f27": [
@@ -710,7 +712,9 @@
   "9a448d6a",
   "9f672732",
   "e46cfa78",
-  "ca7411f2"
+  "ca7411f2",
+  "95ad8c6f",
+  "5d344eb8"
  ],
  "styles_sur_texte": {
   "2c173a63": "3db5516db0ed345fde59f7dfc7ea1d28dbd88ee5",

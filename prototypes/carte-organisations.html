@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Carte des organisations (défilement et filtres)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<!-- Leaflet : vraie carte déplaçable pour ressentir le lien liste ↔ zone de la carte.
+     Chargé hors cascade layers, il gagne donc sur le reset Tailwind. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  /* BASE À NE PAS RETIRER — voir design-system/GUIDE-PROTOTYPAGE.md */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{overflow-x:clip}
+  [hidden]{display:none!important}
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-warm-neutral);color:var(--text-default-grey);font-synthesis:none}
+
+
+  /* ---------- Header : mesuré sur la prod (jeveuxaider.gouv.fr/organisations, 22/12/2026),
+     composant components/layout/Header.vue. Ligne logos 117 px + navigation secondaire 58 px. ---------- */
+  .jva-header{background:var(--background-default-grey);box-shadow:0 2px 3px rgba(0,0,18,.16);position:relative;z-index:50}
+  .jva-header__row{max-width:1348px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 32px 25px}
+  .jva-header__brand{display:flex;align-items:center;gap:24px;flex:none}
+  /* rf.svg contient 16 px de marge : affiché à 108×98 pour un bloc visible de 76×66, comme en prod */
+  .jva-header__rf{height:98px;width:auto;margin:-16px}
+  .jva-header__logo{height:41px;width:auto}
+  .jva-header__tools{display:flex;align-items:center}
+  .jva-header__tool-link{display:inline-flex;align-items:center;gap:12px;padding:4px 12px;font-size:16px;line-height:24px;color:var(--text-action-high-blue-france);text-decoration:none;background-image:none;white-space:nowrap}
+  .jva-header__tool-link + .jva-header__tool-link{border-left:1px solid var(--border-default-grey)}
+  .jva-header__tool-link--bordered{margin-left:24px;padding:4px 14px;border:1px solid var(--border-default-grey)!important;height:34px}
+  .jva-nav{border-top:1px solid var(--border-default-grey)}
+  .jva-nav ul{max-width:1348px;margin:0 auto;padding:0 32px;list-style:none;display:flex}
+  .jva-nav ul > li:first-child a{margin-left:-16px}
+  .jva-nav a{display:flex;align-items:center;gap:8px;padding:16px;font-size:14px;line-height:24px;color:var(--text-default-grey);text-decoration:none;background-image:none;border-bottom:2px solid transparent}
+  .jva-nav a:hover{background:var(--background-default-grey-hover)}
+  .jva-nav a[aria-current=page]{color:var(--text-action-high-blue-france);border-bottom-color:var(--border-active-blue-france)}
+
+  /* Tablette / petit desktop : outils du header et navigation qui défilent */
+  @media (max-width:1199px){
+    .jva-header__row{flex-wrap:wrap;padding:16px 32px}
+    .jva-header__tool-link{font-size:14px;padding:4px 8px}
+    .jva-header__tool-link--bordered{margin-left:12px}
+    .jva-nav ul{overflow-x:auto;white-space:nowrap}
+  }
+
+  /* ---------- Page (AlgoliaSearch.vue : container md:px-8, xl:max-w 1284) ---------- */
+  .page{max-width:1348px;margin:0 auto;padding:0 32px}
+  .page-heading{padding:56px 0 48px}
+  .page-heading h1{font-size:40px;line-height:48px;font-weight:700;color:var(--text-title-grey);margin:0 0 8px}
+  .page-heading p{margin:0;font-size:22px;line-height:32px;color:var(--text-mention-grey)}
+  .page-heading p strong{font-weight:700}
+
+  /* ---------- Filtres principaux (PrimaryFilters.vue) ----------
+     bg-white shadow-xl lg:py-6, 4 colonnes séparées (divide-x), cellules px-12.
+     Sticky top:-1px, pleine largeur une fois épinglée (classe full-bleed). */
+  .filters-sentinel{height:1px}
+  .filters{position:sticky;top:0;z-index:40}
+  .filters__bar{background:var(--background-default-grey);box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+  .filters.is-pinned .filters__bar{margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%)}
+  .filters__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:stretch;padding:24px 0;transition:padding .15s}
+  .filters:not([data-variant="0"]).is-pinned .filters__grid{padding:14px 0}
+  .pf{display:flex;flex-direction:column;justify-content:center;padding:0 48px;border-left:1px solid var(--border-default-grey);min-width:0}
+  .pf:first-child{border-left:0}
+  .pf__label{font-size:16px;line-height:24px;color:var(--text-mention-grey);margin:0 0 4px;display:inline-block}
+  .pf__value{display:flex;align-items:center;gap:8px;width:100%;height:24px;color:var(--text-default-grey);background:none;border:0;padding:0;font-size:16px;line-height:24px;cursor:pointer;text-align:left;min-width:0}
+  .pf__value > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0}
+  .pf__value .ico{flex:none;width:16px;height:16px;opacity:.25;transition:opacity .15s}
+  .pf__value:hover .ico{opacity:1}
+  .pf__value .ph{font-style:italic;color:var(--text-mention-grey)}
+  .pf__value .chev{flex:none;width:16px;height:16px;color:var(--text-mention-grey)}
+  .pf__value:hover .chev{color:var(--text-title-grey)}
+  .pf__search{display:flex;align-items:center;gap:8px;height:24px}
+  .pf__search input{border:0;background:none;font:inherit;font-size:16px;padding:0;width:100%;color:var(--text-default-grey);outline-offset:2px}
+  .pf__search input::placeholder{font-style:italic;color:var(--text-mention-grey);opacity:1}
+  .pf--more{display:none;padding:0 32px}
+  .filters[data-variant=B].is-pinned .pf--more{display:flex;align-items:center}
+
+  /* ---------- Filtres secondaires (SecondaryFilters.vue) ----------
+     !mt-8 lg:!mb-4, tags décalés de lg:ml-6 xl:ml-12, « Réinitialiser » à droite. */
+  .sf{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:32px 0 40px;padding:0 48px}
+  .sf__tags{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .sf__reset{color:var(--text-action-high-blue-france);background:none;border:0;font-size:16px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+  .sf__reset[hidden]{display:inline-block!important;visibility:hidden}
+  .sf--inbar{display:none;margin:0;padding:10px 48px 14px;border-top:1px solid var(--border-default-grey);align-items:center}
+  .filters[data-variant=A].is-pinned .sf--inbar{display:flex}
+
+  /* Tag-déclencheur (DsfrTag cliquable dans DsfrComboboxPanel) :
+     h-8 px-3 text-sm, bg #E3E3FD / hover #C1C1FB / texte jva-blue-500 ; sélectionné = bleu plein. */
+  .tagbtn{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--background-action-low-blue-france);color:var(--text-action-high-blue-france);font-size:14px;line-height:24px;cursor:pointer;white-space:nowrap}
+  .tagbtn:hover{background:var(--background-action-low-blue-france-hover)}
+  .tagbtn:active{background:var(--background-action-low-blue-france-active)}
+  .tagbtn svg{width:16px;height:16px;flex:none}
+  .tagbtn.is-active{background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france)}
+  .tagbtn.is-active:hover{background:var(--background-action-high-blue-france-hover)}
+  .tagbtn .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--background-default-grey);color:var(--text-action-high-blue-france);font-size:12px;font-weight:700;line-height:20px}
+
+  /* Panneau d'options (DsfrComboboxPanel, simplifié) */
+  .popover{position:absolute;z-index:60;background:var(--background-overlap-grey);box-shadow:0 6px 18px rgba(0,0,18,.24);padding:16px;min-width:280px;max-height:360px;overflow:auto}
+  .popover[hidden]{display:none}
+  .popover h3{font-size:16px;margin:0 0 12px;color:var(--text-title-grey)}
+  .popover .fr-checkbox-group + .fr-checkbox-group,.m-filters .fr-checkbox-group + .fr-checkbox-group{margin-top:12px}
+  .popover__more-tags{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+  /* ---------- Liste + carte ---------- */
+  /* Figma « Map » (1501:3427) : colonne « Left » sur fond blanc ($background-default-grey),
+     du bord gauche de l'écran jusqu'à la carte, padding 48 en haut, 32 à droite. */
+  .results{display:grid;grid-template-columns:minmax(0,690px) 1fr;align-items:stretch}
+  .results__list{background:var(--background-default-grey);padding:48px 32px 0 0;margin-left:calc(-1 * max(32px, (100vw - 1284px) / 2));padding-left:max(32px, (100vw - 1284px) / 2)}
+  .results__map{position:sticky;top:var(--bar-h,96px);height:calc(100vh - var(--bar-h,96px));margin-right:calc(-1 * max(32px, (100vw - 1284px) / 2))}
+  .results__map .map{position:absolute;inset:0}
+  /* Figma « Chapô » : Marianne 20/32, $text-mention-grey, nombre en gras */
+  .list__count{font-size:20px;line-height:32px;font-weight:400;color:var(--text-mention-grey);margin:0 0 24px}
+  .list__count strong{font-weight:700}
+  .list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+  .list__more{margin:24px 0 64px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .list__progress{font-size:14px;color:var(--text-mention-grey);margin:0}
+
+  /* Carte en ligne — composant Figma « organisations/card ligne »,
+     contenu de CardOrganisationWithLogo.vue (domaine, nom, ville, bénévoles). */
+  .oc{position:relative;display:flex;gap:16px;align-items:center;padding:16px;background:var(--background-default-grey);border:1px solid var(--border-default-grey);transition:box-shadow .15s}
+  .oc:hover,.oc.is-hover{box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .oc:hover .oc__name a,.oc.is-hover .oc__name a{color:var(--text-action-high-blue-france)}
+  .oc__logo{flex:none;width:72px;height:72px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default-grey);border-radius:8px;background:var(--background-alt-grey);font-weight:700;font-size:20px;color:var(--text-title-blue-france)}
+  .oc__body{min-width:0;display:flex;flex-direction:column;gap:6px}
+  .oc__tags{display:flex;gap:4px}
+  .dtag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:12px;line-height:20px;font-weight:500;white-space:nowrap}
+  .dtag--more{background:var(--background-contrast-grey);color:var(--text-title-grey)}
+  .oc__name{margin:0;font-size:16px;line-height:24px;font-weight:700}
+  .oc__name a{color:var(--text-title-grey);text-decoration:none;background-image:none}
+  .oc__name a::after{content:"";position:absolute;inset:0}
+  .oc__name a:focus-visible{outline:none}
+  .oc:focus-within{outline:2px solid var(--border-active-blue-france, #0a76f6);outline-offset:2px}
+  .oc__meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;line-height:16px;color:var(--text-mention-grey)}
+  .oc__meta span{display:inline-flex;align-items:center;gap:4px}
+
+  /* Domaines : couleurs illustratives DSFR (fond contrast + texte label) */
+  .d-solidarite{background:var(--background-contrast-pink-tuile);color:var(--text-label-pink-tuile)}
+  .d-education{background:var(--background-contrast-blue-cumulus);color:var(--text-label-blue-cumulus)}
+  .d-nature{background:var(--background-contrast-green-emeraude);color:var(--text-label-green-emeraude)}
+  .d-sante{background:var(--background-contrast-pink-macaron);color:var(--text-label-pink-macaron)}
+  .d-sport{background:var(--background-contrast-orange-terre-battue);color:var(--text-label-orange-terre-battue)}
+  .d-culture{background:var(--background-contrast-purple-glycine);color:var(--text-label-purple-glycine)}
+
+  /* Repères (pins) et info-bulle */
+  .pin{width:32px;height:40px;display:block;color:var(--background-action-high-blue-france);transition:transform .12s;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,18,.3))}
+  .pin.is-active{transform:scale(1.5);color:var(--text-title-blue-france)}
+  .leaflet-div-icon{background:none;border:0}
+  /* Info-bulle : composant Figma « organisations/info-bulle carte ».
+     Toute la carte mène à la fiche (lien du nom étiré, modèle stretched-link des cartes
+     de la liste) ; la croix est un bouton frère du lien, posé au-dessus (z-index). */
+  .bubble .leaflet-popup-content-wrapper{border-radius:0;padding:0;background:var(--background-overlap-grey);color:var(--text-default-grey);box-shadow:0 6px 18px rgba(0,0,18,.24)}
+  .bubble .leaflet-popup-tip{background:var(--background-overlap-grey)}
+  .bubble .leaflet-popup-content{margin:0;width:auto!important;font-family:Marianne,sans-serif;font-size:inherit;line-height:inherit}
+  .bubble .leaflet-popup-content p,.m-bubble p{margin:0}
+  .bub{position:relative;display:flex;gap:16px;align-items:center;width:340px;max-width:100%;padding:16px 48px 16px 16px;background:var(--background-overlap-grey);cursor:pointer}
+  .bub:hover{background:var(--background-overlap-grey-hover)}
+  .bub .oc__logo{width:72px;height:72px;font-size:18px}
+  .bub__body{min-width:0;display:flex;flex-direction:column;gap:4px}
+  .bub__name{font-weight:700;font-size:16px;line-height:24px}
+  .bub__name a{color:var(--text-title-grey);text-decoration:none;background-image:none}
+  .bub__name a::after{content:"";position:absolute;inset:0}
+  .bub:hover .bub__name a{color:var(--text-action-high-blue-france)}
+  .bub:focus-within{outline:2px solid #0a76f6;outline-offset:2px}
+  .bub__name a:focus-visible{outline:none}
+  .bub__close{position:absolute;top:4px;right:4px;z-index:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--text-mention-grey);cursor:pointer}
+  .bub__close:hover{background:var(--background-default-grey-hover);color:var(--text-title-grey)}
+  .leaflet-container{font-family:Marianne,sans-serif;background:var(--background-alt-grey)}
+  /* Fond de carte en couleur ; simplement assombri en mode sombre */
+  [data-fr-theme=dark] .leaflet-tile-pane{filter:brightness(.7) contrast(1.1)}
+
+  /* Toast (navigation non maquettée) */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:var(--background-inverted-grey, #161616);color:var(--text-inverted-grey, #fff);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.is-on{opacity:1}
+
+  .footer-stub{background:var(--background-default-grey);border-top:2px solid var(--border-active-blue-france);padding:48px 32px;color:var(--text-mention-grey);font-size:14px;text-align:center}
+
+  /* Comme en prod : 2 colonnes et pas de barre fixe sous lg (1024 px) */
+  @media (max-width:1023px){
+    .page-heading{padding:40px 0 32px}
+    .page-heading h1{font-size:32px;line-height:40px}
+    .page-heading p{font-size:18px;line-height:28px}
+    .filters{position:static}
+    .filters__grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+    .pf{padding:20px 24px;border-left:0}
+    .pf:nth-child(2n){border-left:1px solid var(--border-default-grey)}
+    .pf:nth-child(-n+2){border-bottom:1px solid var(--border-default-grey)}
+    .sf{padding:0}
+    .results__map{top:0!important;height:100vh!important}
+  }
+  @media (max-width:1023px){ .results{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .results__list .oc{padding:12px;gap:12px} .results__list .oc__logo{width:56px;height:56px;font-size:16px} }
+
+  /* ---------- Mobile (< 768 px) : page plein écran, carte + panneau ---------- */
+  @media (max-width:767px){ #desktop{display:none} html,body{overflow:hidden;height:100%} }
+  @media (min-width:768px){ #mobile{display:none} }
+  .phone{position:fixed;inset:0;height:100dvh;overflow:hidden;background:var(--background-default-grey)}
+  .m-header{position:absolute;inset:0 0 auto 0;height:90px;z-index:500;background:var(--background-default-grey);box-shadow:0 2px 3px rgba(0,0,18,.16);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .m-header__brand{display:flex;align-items:center;gap:10px}
+  .m-header__brand{gap:24px}
+  .m-header__brand img:first-child{height:84px;margin:-14px}
+  .m-header__brand img:last-child{height:26px}
+  .m-header__tools{display:flex;align-items:center;gap:4px}
+  .m-header button{background:none;border:0;color:var(--text-action-high-blue-france);padding:6px;display:flex}
+  .m-header button + button{border:1px solid var(--border-default-grey)}
+  .m-map{position:absolute;top:90px;left:0;right:0;bottom:0;z-index:0}
+  /* Bloc de recherche mobile flottant (composant local « Bloc filtres mobile ») */
+  .m-search{position:absolute;top:102px;left:12px;right:12px;z-index:450;display:flex;background:var(--background-default-grey);box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .m-search__loc{flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer;min-width:0}
+  .m-search__loc svg{flex:none;color:var(--text-action-high-blue-france)}
+  .m-search__loc small{display:block;font-size:16px;line-height:24px;color:var(--text-mention-grey)}
+  .m-search__loc strong{display:block;font-size:16px;line-height:24px;font-weight:400;color:var(--text-default-grey)}
+  .m-search__filters{position:relative;flex:none;width:56px;border:0;border-left:1px solid var(--border-default-grey);background:none;color:var(--text-action-high-blue-france);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .m-search__badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);font-size:11px;font-weight:700;line-height:18px}
+  .m-search__badge[hidden]{display:none}
+
+  .sheet{position:absolute;left:0;right:0;top:0;height:100%;z-index:400;background:var(--background-default-grey);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,18,.16);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  .sheet.is-dragging{transition:none}
+  .sheet__head{flex:none;padding:8px 16px 12px;cursor:grab;touch-action:none;user-select:none}
+  .sheet__handle{display:block;margin:0 auto 8px;width:48px;height:20px;border:0;background:none;cursor:pointer;position:relative}
+  .sheet__handle::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:4px;border-radius:2px;background:var(--border-plain-grey)}
+  .sheet__count{margin:0;text-align:center;font-weight:700;font-size:16px;line-height:24px;color:var(--text-title-grey)}
+  .sheet__list{flex:1;overflow:hidden;padding:0 16px 120px;overscroll-behavior:contain}
+  .sheet[data-snap=full] .sheet__list{overflow:auto}
+  .sheet .oc{padding:12px;gap:12px}
+  .sheet .oc__logo{width:56px;height:56px;font-size:16px}
+  .sheet .list__more{margin:16px 0}
+
+  .m-mapbtn{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:420;display:none;box-shadow:inset 0 0 0 1px var(--border-action-high-blue-france),0 6px 18px rgba(0,0,18,.24);background:var(--background-default-grey)}
+  .m-mapbtn.is-on{display:inline-flex}
+  .m-mapbtn:hover{background:var(--background-default-grey-hover)}
+
+  .m-bubble{position:absolute;left:12px;right:12px;z-index:430;box-shadow:0 6px 18px rgba(0,0,18,.24);display:none}
+  .m-bubble.is-on{display:block}
+  .m-bubble .bub{width:auto}
+
+  .m-filters{position:absolute;inset:0;z-index:600;background:var(--background-default-grey);display:none;flex-direction:column}
+  .m-filters.is-on{display:flex}
+  .m-filters__head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border-default-grey)}
+  .m-filters__head h2{font-size:20px;line-height:28px;margin:0;color:var(--text-title-grey)}
+  .m-filters__body{flex:1;overflow:auto;padding:16px}
+  .m-filters__body fieldset{border:0;margin:0 0 24px;padding:0}
+  .m-filters__body legend{font-weight:700;font-size:16px;margin-bottom:12px;color:var(--text-title-grey)}
+  .m-filters__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-top:1px solid var(--border-default-grey);box-shadow:0 -4px 12px rgba(0,0,18,.08)}
+</style>
+</head>
+<body>
+
+
+<!-- ================= DESKTOP ================= -->
+<div id="desktop">
+<header class="jva-header">
+  <div class="jva-header__row">
+    <div class="jva-header__brand">
+      <img src="ressources/rf.svg" alt="République Française" class="jva-header__rf">
+      <img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr — Par la réserve civique" class="jva-header__logo">
+    </div>
+    <div class="jva-header__tools">
+      <a href="#" class="jva-header__tool-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m18.031 16.617 4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617Zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15Z"/></svg>Trouver une mission</a>
+      <a href="#" class="jva-header__tool-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4V1h2v2h6V1h2v2ZM4 9v10h16V9H4Zm2 2h2v2H6v-2Z"/></svg>Publier une mission</a>
+      <a href="#" class="jva-header__tool-link jva-header__tool-link--bordered"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 22a8 8 0 1 1 16 0h-2a6 6 0 0 0-12 0H4Zm8-9c-3.315 0-6-2.685-6-6s2.685-6 6-6 6 2.685 6 6-2.685 6-6 6Zm0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Z"/></svg>Mon compte</a>
+    </div>
+  </div>
+  <nav class="jva-nav" aria-label="Navigation secondaire">
+    <ul>
+      <li><a href="#">Trouver une mission de bénévolat <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 13.172 4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z"/></svg></a></li>
+      <li><a href="#"><span aria-hidden="true">🔥</span>En ce moment</a></li>
+      <li><a href="#"><span aria-hidden="true">🤲🏻</span>Décembre Ensemble</a></li>
+      <li><a href="#"><span aria-hidden="true">👋</span>Bénévolat 16 - 18 ans</a></li>
+      <li><a href="#" aria-current="page">Annuaire</a></li>
+      <li><a href="#">Centre d'aide</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page" id="main">
+  <div class="page-heading">
+    <h1>Trouver une organisation près de chez vous</h1>
+    <p><strong>24 703 associations, collectivités territoriales et organisations publiques</strong> inscrites sur JeVeuxAider.gouv.fr</p>
+  </div>
+
+  <div class="filters-sentinel" id="sentinel"></div>
+  <div class="filters" id="filters" data-variant="A">
+    <div class="filters__bar">
+      <div class="filters__grid">
+        <!-- LocalisationFilter / FacetFilterToggle (trigger-variant="primaryFilter") :
+             icône 16 px à 25 % d'opacité, valeur vide en italique gris, chevron gris. -->
+        <div class="pf">
+          <label class="pf__label" for="f-loc">Localisation</label>
+          <button class="pf__value" id="f-loc" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.364 17.364 12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+            <span>Nantes (44000)</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z"/></svg>
+          </button>
+        </div>
+        <div class="pf">
+          <label class="pf__label" for="f-act">Activités</label>
+          <button class="pf__value" id="f-act" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2h16a1 1 0 0 1 1 1v19.276a.5.5 0 0 1-.704.457L12 19.03l-8.296 3.702A.5.5 0 0 1 3 22.276V3a1 1 0 0 1 1-1Zm8 11.5 2.939 1.545-.561-3.272 2.377-2.318-3.286-.478L12 6l-1.47 2.977-3.285.478 2.377 2.318-.56 3.272L12 13.5Z"/></svg>
+            <span class="ph">Toutes</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z"/></svg>
+          </button>
+        </div>
+        <div class="pf">
+          <label class="pf__label" for="f-pub">Publics aidés</label>
+          <button class="pf__value" id="f-pub" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14v8H4a8 8 0 0 1 8-8Zm0-1c-3.315 0-6-2.685-6-6s2.685-6 6-6 6 2.685 6 6-2.685 6-6 6Zm5.793 6.778 2.121-2.121 1.415 1.414-3.536 3.536-2.122-2.122 1.415-1.414.707.707Z"/></svg>
+            <span class="ph">Tous</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z"/></svg>
+          </button>
+        </div>
+        <div class="pf">
+          <label class="pf__label" for="q">Recherche</label>
+          <div class="pf__search pf__value">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m18.031 16.617 4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617Z"/></svg>
+            <input id="q" type="search" placeholder="Mots clés">
+          </div>
+        </div>
+        <div class="pf pf--more">
+          <button class="tagbtn" type="button" id="moreBtn" aria-expanded="false" aria-controls="morePop">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.17 18a3.001 3.001 0 0 1 5.66 0H22v2H11.83a3.001 3.001 0 0 1-5.66 0H2v-2h4.17Zm6-7a3.001 3.001 0 0 1 5.66 0H22v2h-4.17a3.001 3.001 0 0 1-5.66 0H2v-2h10.17Zm-6-7a3.001 3.001 0 0 1 5.66 0H22v2H11.83a3.001 3.001 0 0 1-5.66 0H2V4h4.17Z"/></svg>
+            Plus de filtres <span class="count" data-total-count hidden></span>
+          </button>
+        </div>
+      </div>
+      <!-- Variante A : les filtres secondaires restent dans la barre épinglée -->
+      <div class="sf sf--inbar" data-sf></div>
+    </div>
+  </div>
+
+  <!-- Filtres secondaires « à leur place » (état non épinglé, et variante Actuel) -->
+  <div class="sf" data-sf id="sfMain"></div>
+
+  <div class="results">
+    <section class="results__list" aria-labelledby="listCount">
+      <h2 class="list__count" id="listCount" aria-live="polite">— organisations dans cette zone</h2>
+      <ul class="list" id="list"></ul>
+      <div class="list__more">
+        <p class="list__progress" id="progress" aria-live="polite"></p>
+        <button class="fr-btn fr-btn--secondary" type="button" id="moreList">Afficher plus d'organisations</button>
+      </div>
+    </section>
+    <div class="results__map" aria-label="Carte des organisations">
+      <div class="map" id="map"></div>
+    </div>
+  </div>
+</main>
+<div class="footer-stub">Pied de page JeVeuxAider.gouv.fr</div>
+
+<!-- Panneaux d'options des filtres (partagés) -->
+<div class="popover" id="pop" role="dialog" aria-modal="false" hidden></div>
+<div class="popover" id="morePop" role="dialog" aria-label="Plus de filtres" hidden>
+  <h3>Plus de filtres</h3>
+  <div class="popover__more-tags" data-sf-more></div>
+</div>
+</div>
+
+<!-- ================= MOBILE ================= -->
+<div id="mobile">
+  <div class="phone" id="phone">
+    <header class="m-header">
+      <div class="m-header__brand">
+        <img src="ressources/rf.svg" alt="République Française">
+        <img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr">
+      </div>
+      <div class="m-header__tools">
+        <button type="button" aria-label="Rechercher"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m18.031 16.617 4.283 4.282-1.415 1.415-4.282-4.283A8.96 8.96 0 0 1 11 20c-4.968 0-9-4.032-9-9s4.032-9 9-9 9 4.032 9 9a8.96 8.96 0 0 1-1.969 5.617Zm-2.006-.742A6.977 6.977 0 0 0 18 11c0-3.868-3.133-7-7-7-3.868 0-7 3.132-7 7 0 3.867 3.132 7 7 7a6.977 6.977 0 0 0 4.875-1.975l.15-.15Z"/></svg></button>
+        <button type="button" aria-label="Ouvrir le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18v2H3V4Zm0 7h18v2H3v-2Zm0 7h18v2H3v-2Z"/></svg></button>
+      </div>
+    </header>
+    <div class="m-map" id="mmap" aria-label="Carte des organisations"></div>
+    <div class="m-search">
+      <button class="m-search__loc" type="button">
+        <svg style="opacity:.25;color:var(--text-default-grey)" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.364 17.364 12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+        <span><small>Localisation</small><strong>Autour de moi</strong></span>
+      </button>
+      <button class="m-search__filters" type="button" id="mFiltersBtn" aria-label="Filtres">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.17 18a3.001 3.001 0 0 1 5.66 0H22v2H11.83a3.001 3.001 0 0 1-5.66 0H2v-2h4.17Zm6-7a3.001 3.001 0 0 1 5.66 0H22v2h-4.17a3.001 3.001 0 0 1-5.66 0H2v-2h10.17Zm-6-7a3.001 3.001 0 0 1 5.66 0H22v2H11.83a3.001 3.001 0 0 1-5.66 0H2V4h4.17Z"/></svg>
+        <span class="m-search__badge" data-total-count hidden></span>
+      </button>
+    </div>
+
+    <div class="m-bubble" id="mBubble" role="dialog" aria-label="Organisation sélectionnée">
+      <div id="mBubbleBody"></div>
+    </div>
+
+    <section class="sheet" id="sheet" data-snap="half" aria-labelledby="mCount">
+      <div class="sheet__head" id="sheetHead">
+        <button class="sheet__handle" type="button" id="sheetHandle" aria-label="Afficher la liste"></button>
+        <h2 class="sheet__count" id="mCount" aria-live="polite">—</h2>
+      </div>
+      <div class="sheet__list" id="sheetList">
+        <ul class="list" id="mlist"></ul>
+        <div class="list__more"><button class="fr-btn fr-btn--secondary fr-btn--sm" type="button" id="mMore">Afficher plus d'organisations</button></div>
+      </div>
+    </section>
+
+    <button class="fr-btn fr-btn--secondary m-mapbtn" type="button" id="mMapBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-right:8px"><path d="m2 5 7-3 6 3 6.303-2.701a.5.5 0 0 1 .697.46V19l-7 3-6-3-6.303 2.701a.5.5 0 0 1-.697-.46V5Zm12 14.395V7.401l-4-2v11.994l4 2Zm-6-2.011V5.408L4 7.12v12.27l4-1.715Zm8 2.011 4-1.715V6.033l-4 1.715v12.002Z"/></svg>
+      Carte
+    </button>
+
+    <div class="m-filters" id="mFilters" role="dialog" aria-modal="true" aria-labelledby="mFiltersTitle">
+      <div class="m-filters__head">
+        <h2 id="mFiltersTitle">Filtres</h2>
+        <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm" type="button" id="mFiltersClose">Fermer</button>
+      </div>
+      <div class="m-filters__body" id="mFiltersBody"></div>
+      <div class="m-filters__foot">
+        <button class="sf__reset" type="button" id="mReset">Réinitialiser</button>
+        <button class="fr-btn" type="button" id="mApply">Afficher les organisations</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ===================== Données fictives (48 organisations autour de Nantes) ===================== */
+const DOMAINES = {
+  solidarite:{label:"Solidarité et insertion"}, education:{label:"Éducation pour tous"},
+  nature:{label:"Protection de la nature"}, sante:{label:"Santé pour tous"},
+  sport:{label:"Sport pour tous"}, culture:{label:"Art et culture pour tous"}
+};
+const RESEAUX = ["Restos du Cœur","Croix-Rouge française","Secours populaire","France Bénévolat","Aucun réseau"];
+const TYPES = ["Association","Collectivité territoriale","Organisation publique"];
+const NAMES = ["La Cravate Solidaire","Bureaux du Cœur","Afev Nantes","Les Restos du Cœur 44","SINGA Nantes","Article 1","E.S.A Ouest","Écopôle","Banque alimentaire 44","Les Petits Frères des Pauvres","Lire et faire lire","Unis-Cité Pays de la Loire","Emmaüs Nantes","Secours populaire 44","Croix-Rouge Nantes","Handisport Nantes","Ligue contre le cancer 44","Bretagne Vivante","Surfrider Loire","Les Ateliers du Bocage","Habitat et Humanisme","Le Carillon Nantes","Médecins du Monde Nantes","Apprentis d'Auteuil","Solidarités Nouvelles","Graine de jardins","Nantes Ville Amie des Aînés","Les Amis de la Terre","Ciné Solidaire","Maison des Échanges","Entourage Nantes","Wake up Café","Sport dans la Ville","Musique et Santé","L'Outil en main","Association Valentin Haüy","AIDES Pays de la Loire","Les Compagnons Bâtisseurs","Repair Café Nantes","Fondation Abbé Pierre","Coup de Pouce Nantes","Mairie de Rezé","CCAS de Saint-Herblain","Centre social Bellevue","Planète Sciences","Ateliers Partagés","Voisins Solidaires","Énergie Jeunes"];
+const CITIES = [["Nantes","44000"],["Nantes","44100"],["Nantes","44200"],["Nantes","44300"],["Rezé","44400"],["Saint-Herblain","44800"],["Orvault","44700"],["La Chapelle-sur-Erdre","44240"],["Saint-Sébastien-sur-Loire","44230"],["Carquefou","44470"],["Bouguenais","44340"],["Vertou","44120"]];
+const CENTER = [47.2184,-1.5536];
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+const dKeys = Object.keys(DOMAINES);
+const ORGS = NAMES.map((name,i) => {
+  const d1 = dKeys[i % dKeys.length];
+  const extra = rnd() < .35 ? Math.ceil(rnd()*2) : 0;
+  const city = CITIES[Math.floor(rnd()*CITIES.length)];
+  return {
+    id:i, name, domaine:d1, extra, city:city[0], zip:city[1],
+    places: rnd() < .15 ? 0 : Math.ceil(rnd()*rnd()*120),
+    reseau: RESEAUX[Math.floor(rnd()*RESEAUX.length)],
+    type: i >= 41 && i <= 43 ? TYPES[1] : (rnd() < .1 ? TYPES[2] : TYPES[0]),
+    lat: CENTER[0] + (rnd()-.5)*0.12, lng: CENTER[1] + (rnd()-.5)*0.2,
+    initials: name.replace(/^(Les?|La|L')\s*/,'').split(/[\s-]+/).filter(w=>/^[A-ZÉ0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('') || name[0]
+  };
+});
+
+/* ===================== État partagé ===================== */
+const FILTERS = [
+  {key:"domaine", label:"Domaines", options: dKeys.map(k=>({value:k,label:DOMAINES[k].label}))},
+  {key:"reseau", label:"Réseaux", options: RESEAUX.map(r=>({value:r,label:r}))},
+  {key:"type", label:"Types d’organisation", options: TYPES.map(t=>({value:t,label:t}))}
+];
+const state = { active:Object.fromEntries(FILTERS.map(f=>[f.key,new Set()])), q:"" };
+const PAGE = 10;
+const fmt = n => n.toLocaleString('fr-FR');
+const plural = (n, s, p) => `${fmt(n)} ${n>1?p:s}`;
+const matches = o => FILTERS.every(f => !state.active[f.key].size || (f.test ? [...state.active[f.key]].some(v=>f.test(o,v)) : state.active[f.key].has(o[f.key])))
+  && (!state.q || o.name.toLowerCase().includes(state.q.toLowerCase()));
+const totalActive = () => FILTERS.reduce((s,f)=>s+state.active[f.key].size,0);
+
+const ICON_PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 20.9 4.95-4.95a7 7 0 1 0-9.9 0L12 20.9Zm0 2.828-6.364-6.364a9 9 0 1 1 12.728 0L12 23.728ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 2a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg>';
+const ICON_GROUP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 22a8 8 0 1 1 16 0h-2a6 6 0 0 0-12 0H2Zm8-9c-3.315 0-6-2.685-6-6s2.685-6 6-6 6 2.685 6 6-2.685 6-6 6Zm0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Zm8.284 3.703A8.002 8.002 0 0 1 23 22h-2a6.001 6.001 0 0 0-3.537-5.473l.82-1.824Zm-.688-11.29A5.5 5.5 0 0 1 21 8.5a5.499 5.499 0 0 1-5 5.478v-2.013a3.5 3.5 0 0 0 1.041-6.609l.555-1.943Z"/></svg>';
+
+function cardHTML(o){
+  return `<li class="oc" data-id="${o.id}">
+    <div class="oc__logo" aria-hidden="true">${o.initials}</div>
+    <div class="oc__body">
+      <div class="oc__tags"><span class="dtag d-${o.domaine}">${DOMAINES[o.domaine].label}</span>${o.extra?`<span class="dtag dtag--more">+${o.extra}</span>`:''}</div>
+      <h3 class="oc__name"><a href="#" data-open="${o.id}">${o.name}</a></h3>
+      <p class="oc__meta" style="margin:0"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${plural(o.places,'bénévole recherché','bénévoles recherchés')}</span></p>
+    </div></li>`;
+}
+function bubbleHTML(o){
+  return `<div class="bub">
+    <div class="oc__logo" aria-hidden="true">${o.initials}</div>
+    <div class="bub__body">
+      <p class="bub__name"><a href="#" data-open="${o.id}">${o.name}</a></p>
+      <p class="oc__meta"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${plural(o.places,'bénévole recherché','bénévoles recherchés')}</span></p>
+    </div>
+    <button class="bub__close" type="button" data-close-bubble aria-label="Fermer l'aperçu de ${o.name.replace(/"/g,'&quot;')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 10.586 4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
+  </div>`;
+}
+const toastEl = document.getElementById('toast'); let toastT;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('is-on'),2200); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-open]');
+  if (a){ e.preventDefault(); toast(`Ouverture de la fiche « ${ORGS[+a.dataset.open].name} » (non maquettée)`); }
+}, true); // capture : Leaflet bloque la propagation des clics dans ses info-bulles
+
+/* ===================== Carte (factory desktop / mobile) ===================== */
+function tiles(){ return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {attribution:'&copy; contributeurs OpenStreetMap', maxZoom:18}); }
+const pinIcon = active => L.divIcon({className:'', iconSize:[32,40], iconAnchor:[16,40], popupAnchor:[0,-40],
+  html:`<svg class="pin${active?' is-active':''}" viewBox="0 0 32 40" aria-hidden="true"><path fill="currentColor" d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 40 16 40s16-12.5 16-24.3C32 7 24.8 0 16 0Z"/><circle cx="16" cy="15.5" r="6" fill="var(--background-default-grey)"/></svg>`});
+
+function makeMap(el, opts){
+  const map = L.map(el, {zoomControl:!opts.mobile, attributionControl:true}).setView(CENTER, opts.zoom);
+  tiles().addTo(map);
+  const markers = {};
+  ORGS.forEach(o => {
+    const m = L.marker([o.lat,o.lng], {icon:pinIcon(false), keyboard:true, title:o.name, alt:o.name}).addTo(map);
+    m.on('click', () => opts.onPin(o));
+    markers[o.id] = m;
+  });
+  return {map, markers,
+    sync(){ ORGS.forEach(o => { const m = markers[o.id]; const on = matches(o); if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) m.remove(); }); },
+    visible(){ const b = map.getBounds(); return ORGS.filter(o => matches(o) && b.contains([o.lat,o.lng])); },
+    highlight(id, on){ markers[id] && markers[id].setIcon(pinIcon(on)); if (on) markers[id].setZIndexOffset(1000); else markers[id].setZIndexOffset(0); }
+  };
+}
+
+/* ===================== DESKTOP ===================== */
+const D = { shown: PAGE, selected: null };
+const filtersEl = document.getElementById('filters');
+const listEl = document.getElementById('list');
+let dmap;
+
+function renderTags(){
+  document.querySelectorAll('[data-sf]').forEach(host => {
+    host.innerHTML = `<div class="sf__tags">${FILTERS.map(f => {
+      const n = state.active[f.key].size;
+      return `<button type="button" class="tagbtn${n?' is-active':''}" data-filter="${f.key}" aria-expanded="false" aria-haspopup="dialog">${f.label}${n?` <span class="count">${n}</span>`:''}
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z"/></svg></button>`;
+    }).join('')}</div><button type="button" class="sf__reset" data-reset ${totalActive()?'':'hidden'}>Réinitialiser</button>`;
+  });
+  document.querySelectorAll('[data-sf-more]').forEach(host => {
+    host.innerHTML = FILTERS.map(f => { const n = state.active[f.key].size;
+      return `<button type="button" class="tagbtn${n?' is-active':''}" data-filter="${f.key}" aria-haspopup="dialog">${f.label}${n?` <span class="count">${n}</span>`:''}</button>`; }).join('')
+      + `<button type="button" class="sf__reset" data-reset ${totalActive()?'':'hidden'}>Réinitialiser</button>`;
+  });
+  const t = totalActive();
+  document.querySelectorAll('[data-total-count]').forEach(el => { el.textContent = t; el.hidden = !t; });
+  document.getElementById('mFiltersBtn').setAttribute('aria-label', t ? `Filtres, ${t} actif${t>1?'s':''}` : 'Filtres');
+}
+
+const pop = document.getElementById('pop');
+const morePop = document.getElementById('morePop');
+let popFor = null;
+function openPop(btn, key){
+  const f = FILTERS.find(x=>x.key===key);
+  pop.setAttribute('aria-label', f.label);
+  pop.innerHTML = `<h3>${f.label}</h3>` + f.options.map((o,i) => {
+    const id = `opt-${key}-${i}`;
+    const count = ORGS.filter(x=> f.test ? f.test(x,o.value) : x[key]===o.value).length;
+    return `<div class="fr-checkbox-group"><input type="checkbox" id="${id}" data-key="${key}" ${f.single?'data-single':''} value="${o.value}" ${state.active[key].has(o.value)?'checked':''}><label class="fr-label" for="${id}">${o.label}&nbsp;<span style="color:var(--text-mention-grey);font-weight:400">(${count})</span></label></div>`;
+  }).join('');
+  const r = btn.getBoundingClientRect();
+  pop.style.left = `${r.left + scrollX}px`;
+  pop.style.top = `${r.bottom + scrollY + 8}px`;
+  pop.style.position = 'absolute';
+  if (getComputedStyle(btn.closest('.filters') || document.body).position === 'sticky' && btn.closest('.filters')){ pop.style.position='fixed'; pop.style.left=`${r.left}px`; pop.style.top=`${r.bottom+8}px`; }
+  if (btn.closest('#morePop')){ pop.style.position='fixed'; pop.style.left=`${r.right+8}px`; pop.style.top=`${r.top}px`; }
+  pop.hidden = false; popFor = btn; btn.setAttribute('aria-expanded','true');
+  pop.querySelector('input').focus();
+}
+function closePop(){ if (popFor){ popFor.setAttribute('aria-expanded','false'); } pop.hidden = true; popFor = null; }
+function closeMore(){ morePop.hidden = true; document.getElementById('moreBtn').setAttribute('aria-expanded','false'); }
+
+document.addEventListener('click', e => {
+  const tag = e.target.closest('[data-filter]');
+  const reset = e.target.closest('[data-reset]');
+  if (tag){ const same = popFor && popFor.dataset.filter === tag.dataset.filter && popFor === tag; closePop(); if (!same) openPop(tag, tag.dataset.filter); return; }
+  if (reset){ FILTERS.forEach(f=>state.active[f.key].clear()); closePop(); applyFilters(); return; }
+  if (e.target.closest('#moreBtn')){ const b = e.target.closest('#moreBtn'); const r = b.getBoundingClientRect();
+    morePop.style.position='fixed'; morePop.style.left=`${r.right - 280}px`; morePop.style.top=`${r.bottom+8}px`;
+    morePop.hidden = !morePop.hidden; b.setAttribute('aria-expanded', String(!morePop.hidden)); closePop(); return; }
+  if (!e.target.closest('#pop') && !e.target.closest('#morePop')){ closePop(); closeMore(); }
+});
+pop.addEventListener('change', e => {
+  const i = e.target; if (!i.dataset.key) return;
+  const set = state.active[i.dataset.key]; if (i.dataset.single && i.checked) set.clear(); i.checked ? set.add(i.value) : set.delete(i.value);
+  if (i.dataset.single) pop.querySelectorAll('input').forEach(x => x.checked = set.has(x.value));
+  const keep = popFor && popFor.dataset.filter; const inMore = popFor && popFor.closest('#morePop');
+  applyFilters();
+  // Après re-rendu, rattacher le panneau au nouveau tag
+  const host = inMore ? morePop : (filtersEl.classList.contains('is-pinned') && filtersEl.dataset.variant==='A' ? filtersEl : document.getElementById('sfMain'));
+  popFor = host.querySelector(`[data-filter="${keep}"]`) || popFor; popFor && popFor.setAttribute('aria-expanded','true');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const b = popFor; closePop(); closeMore(); b && b.focus(); } });
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; applyFilters(); });
+
+function renderDesktopList(){
+  const vis = dmap.visible();
+  document.getElementById('listCount').innerHTML = vis.length ? `<strong>${fmt(vis.length)}</strong> ${vis.length>1?'organisations':'organisation'} dans cette zone` : 'Aucune organisation dans cette zone';
+  const slice = vis.slice(0, D.shown);
+  listEl.innerHTML = slice.map(cardHTML).join('');
+  document.getElementById('progress').textContent = vis.length ? `${slice.length} organisations affichées sur ${vis.length}` : '';
+  document.getElementById('moreList').hidden = slice.length >= vis.length;
+  if (D.selected != null){ const c = listEl.querySelector(`[data-id="${D.selected}"]`); c && c.classList.add('is-hover'); }
+  return slice.length;
+}
+listEl.addEventListener('mouseover', e => { const c = e.target.closest('.oc'); if (c) dmap.highlight(+c.dataset.id, true); });
+listEl.addEventListener('mouseout', e => { const c = e.target.closest('.oc'); if (c && !c.contains(e.relatedTarget) && +c.dataset.id !== D.selected) dmap.highlight(+c.dataset.id, false); });
+document.getElementById('moreList').addEventListener('click', () => {
+  const before = D.shown; D.shown += PAGE; renderDesktopList();
+  const first = listEl.children[before]; first && first.querySelector('a').focus();
+});
+
+function selectDesktop(o){
+  if (D.selected != null) dmap.highlight(D.selected, false);
+  D.selected = o.id; dmap.highlight(o.id, true);
+  const vis = dmap.visible(); const idx = vis.findIndex(x=>x.id===o.id);
+  if (idx >= D.shown) D.shown = Math.ceil((idx+1)/PAGE)*PAGE;
+  renderDesktopList();
+  L.popup({className:'bubble', closeButton:false, maxWidth:360, minWidth:300, autoPanPadding:[24,24]}).setLatLng([o.lat,o.lng]).setContent(bubbleHTML(o)).openOn(dmap.map);
+  const card = listEl.querySelector(`[data-id="${o.id}"]`);
+  if (card){ const r = card.getBoundingClientRect(); const barH = filtersEl.getBoundingClientRect().bottom;
+    if (r.top < barH || r.bottom > innerHeight) scrollBy({top: r.top - barH - 24, behavior:'smooth'}); }
+}
+
+/* Barre épinglée : détection + hauteur exposée à la carte sticky */
+new IntersectionObserver(([e]) => { filtersEl.classList.toggle('is-pinned', !e.isIntersecting); closePop(); closeMore(); }).observe(document.getElementById('sentinel'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${filtersEl.offsetHeight}px`)).observe(filtersEl);
+
+/* ===================== MOBILE ===================== */
+const phone = document.getElementById('phone');
+const sheet = document.getElementById('sheet');
+const sheetList = document.getElementById('sheetList');
+const mlist = document.getElementById('mlist');
+const mMapBtn = document.getElementById('mMapBtn');
+const mBubble = document.getElementById('mBubble');
+const M = { shown: PAGE, selected: null, snap: 'half' };
+const SNAP = {};
+function computeSnaps(){ const H = phone.clientHeight; SNAP.full = 186; SNAP.collapsed = H - 84; SNAP.half = Math.max(SNAP.full + 80, Math.round(H * 0.55)); }
+computeSnaps();
+let mmap;
+
+function setSnap(s, y){
+  M.snap = s; sheet.dataset.snap = s;
+  sheet.style.transform = `translateY(${y ?? SNAP[s]}px)`;
+  mMapBtn.classList.toggle('is-on', s === 'full');
+  document.getElementById('sheetHandle').setAttribute('aria-label', s === 'full' ? 'Réduire la liste' : 'Afficher la liste');
+  if (s !== 'collapsed') hideBubble();
+  if (s === 'full') sheetList.scrollTop = sheetList.scrollTop; else sheetList.scrollTop = 0;
+  if (mmap) setTimeout(() => mmap.map.invalidateSize(), 300);
+}
+function renderMobileList(){
+  const vis = mmap.visible();
+  document.getElementById('mCount').textContent = vis.length ? `${plural(vis.length,'organisation','organisations')} dans cette zone` : 'Aucune organisation dans cette zone';
+  mlist.innerHTML = vis.slice(0, M.shown).map(cardHTML).join('');
+  document.getElementById('mMore').hidden = M.shown >= vis.length;
+}
+document.getElementById('mMore').addEventListener('click', () => { const b = M.shown; M.shown += PAGE; renderMobileList(); const f = mlist.children[b]; f && f.querySelector('a').focus(); });
+mMapBtn.addEventListener('click', () => setSnap('collapsed'));
+document.getElementById('sheetHandle').addEventListener('click', e => { e.stopPropagation(); setSnap(M.snap === 'full' ? 'collapsed' : 'full'); });
+
+/* Glisser le panneau (poignée + titre), et défilement qui déplie/replie */
+(() => {
+  const head = document.getElementById('sheetHead');
+  let start = null, moved = false;
+  const curY = () => new DOMMatrix(getComputedStyle(sheet).transform).m42;
+  function down(e){ if (e.target.closest('#sheetHandle')) return; start = {y:e.clientY, top:curY(), t:Date.now()}; moved = false; sheet.classList.add('is-dragging'); head.setPointerCapture(e.pointerId); }
+  function move(e){ if (!start) return; const dy = e.clientY - start.y; if (Math.abs(dy) > 4) moved = true;
+    sheet.style.transform = `translateY(${Math.min(SNAP.collapsed, Math.max(SNAP.full, start.top + dy))}px)`; }
+  function up(e){ if (!start) return; sheet.classList.remove('is-dragging');
+    if (!moved){ start = null; setSnap(M.snap === 'collapsed' ? 'half' : M.snap === 'half' ? 'full' : 'half'); return; }
+    const y = curY(), v = (e.clientY - start.y) / Math.max(1, Date.now() - start.t);
+    let target;
+    if (v < -0.5) target = y < SNAP.half ? 'full' : 'half';
+    else if (v > 0.5) target = y > SNAP.half ? 'collapsed' : 'half';
+    else target = Object.keys(SNAP).reduce((a,b) => Math.abs(SNAP[b]-y) < Math.abs(SNAP[a]-y) ? b : a);
+    start = null; setSnap(target);
+  }
+  head.addEventListener('pointerdown', down); head.addEventListener('pointermove', move); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+  // Molette / pavé tactile sur la liste : à mi-hauteur, faire défiler vers le bas déplie d'abord le panneau
+  let lock = 0;
+  sheetList.addEventListener('wheel', e => {
+    if (Date.now() < lock) { e.preventDefault(); return; }
+    if (M.snap === 'half' && e.deltaY > 4){ e.preventDefault(); setSnap('full'); lock = Date.now()+400; }
+    else if (M.snap === 'full' && sheetList.scrollTop <= 0 && e.deltaY < -12){ e.preventDefault(); setSnap('half'); lock = Date.now()+400; }
+    else if (M.snap === 'collapsed' && e.deltaY > 4){ e.preventDefault(); setSnap('half'); lock = Date.now()+400; }
+  }, {passive:false});
+  // Toucher : même logique que le glissement de la poignée, hors état « full »
+  let ts = null;
+  sheetList.addEventListener('touchstart', e => { ts = e.touches[0].clientY; }, {passive:true});
+  sheetList.addEventListener('touchmove', e => {
+    if (ts == null) return; const dy = e.touches[0].clientY - ts;
+    if (M.snap === 'half' && dy < -24){ setSnap('full'); ts = null; }
+    else if (M.snap === 'full' && sheetList.scrollTop <= 0 && dy > 40){ setSnap('half'); ts = null; }
+  }, {passive:true});
+})();
+
+function hideBubble(){ mBubble.classList.remove('is-on'); if (M.selected != null){ mmap.highlight(M.selected,false); M.selected = null; } }
+function selectMobile(o){
+  if (M.selected != null) mmap.highlight(M.selected, false);
+  setSnap('collapsed');
+  M.selected = o.id; mmap.highlight(o.id, true);
+  document.getElementById('mBubbleBody').innerHTML = bubbleHTML(o);
+  mBubble.style.bottom = `${phone.clientHeight - SNAP.collapsed + 12}px`;
+  mBubble.classList.add('is-on');
+}
+// Croix de l'info-bulle (desktop et mobile) ; Échap ferme aussi
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-close-bubble]')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.target.closest('#mBubble')) hideBubble(); else dmap && dmap.map.closePopup();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ dmap && dmap.map.closePopup(); if (mmap) hideBubble(); } });
+
+/* Écran Filtres mobile (structure de l'écran prod : groupes à cocher + pied fixe) */
+const mFilters = document.getElementById('mFilters');
+function renderMobileFilters(){
+  document.getElementById('mFiltersBody').innerHTML = FILTERS.map(f => `<fieldset><legend>${f.label}</legend>${f.options.map((o,i) => {
+    const id = `m-${f.key}-${i}`;
+    return `<div class="fr-checkbox-group"><input type="checkbox" id="${id}" data-key="${f.key}" ${f.single?'data-single':''} value="${o.value}" ${state.active[f.key].has(o.value)?'checked':''}><label class="fr-label" for="${id}">${o.label}</label></div>`;
+  }).join('')}</fieldset>`).join('');
+  const n = mmap.visible().length;
+  document.getElementById('mApply').textContent = n ? `Afficher ${plural(n,'organisation','organisations')}` : 'Aucune organisation';
+}
+document.getElementById('mFiltersBtn').addEventListener('click', () => { renderMobileFilters(); mFilters.classList.add('is-on'); document.getElementById('mFiltersClose').focus(); });
+document.getElementById('mFiltersClose').addEventListener('click', () => { mFilters.classList.remove('is-on'); document.getElementById('mFiltersBtn').focus(); });
+document.getElementById('mApply').addEventListener('click', () => { mFilters.classList.remove('is-on'); document.getElementById('mFiltersBtn').focus(); });
+document.getElementById('mReset').addEventListener('click', () => { FILTERS.forEach(f=>state.active[f.key].clear()); applyFilters(); renderMobileFilters(); });
+document.getElementById('mFiltersBody').addEventListener('change', e => {
+  const i = e.target; const set = state.active[i.dataset.key]; if (i.dataset.single && i.checked) set.clear(); i.checked ? set.add(i.value) : set.delete(i.value);
+  applyFilters(); renderMobileFilters(); const n = mmap.visible().length;
+  document.getElementById('mApply').textContent = n ? `Afficher ${plural(n,'organisation','organisations')}` : 'Aucune organisation';
+});
+
+/* ===================== Commun ===================== */
+function applyFilters(){
+  D.shown = PAGE; M.shown = PAGE;
+  dmap && dmap.sync(); mmap && mmap.sync();
+  renderTags(); dmap && renderDesktopList(); mmap && renderMobileList();
+}
+
+function initDesktop(){
+  if (dmap) { dmap.map.invalidateSize(); return; }
+  dmap = makeMap(document.getElementById('map'), {zoom:12, onPin:selectDesktop});
+  dmap.map.on('moveend', () => { D.shown = PAGE; renderDesktopList(); });
+  dmap.map.on('popupclose', () => { if (D.selected != null){ dmap.highlight(D.selected,false); const c = listEl.querySelector(`[data-id="${D.selected}"]`); c && c.classList.remove('is-hover'); D.selected = null; } });
+  dmap.sync(); renderDesktopList();
+}
+renderTags();
+
+function initMobile(){
+  if (mmap) { mmap.map.invalidateSize(); return; }
+  mmap = makeMap(document.getElementById('mmap'), {zoom:11, mobile:true, onPin:selectMobile});
+  mmap.map.on('moveend', () => { M.shown = PAGE; renderMobileList(); });
+  mmap.map.on('click', hideBubble);
+  mmap.sync(); setSnap('half'); renderMobileList();
+}
+
+/* Une seule mise en page à la fois : chaque carte n'est créée que quand sa vue s'affiche */
+const mq = matchMedia('(max-width:767px)');
+function applyLayout(){ if (mq.matches){ computeSnaps(); initMobile(); setSnap(M.snap); } else initDesktop(); }
+mq.addEventListener('change', applyLayout);
+addEventListener('resize', () => { if (mq.matches){ computeSnaps(); setSnap(M.snap); } });
+applyLayout();
+
+</script>
+</body>
+</html>

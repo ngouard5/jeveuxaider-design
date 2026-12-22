@@ -517,7 +517,14 @@ const toastEl = document.getElementById('toast'); let toastT;
 function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('is-on'),2200); }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-open]');
-  if (a){ e.preventDefault(); toast(`Ouverture de la fiche « ${ORGS[+a.dataset.open].name} » (non maquettée)`); }
+  if (a){
+    e.preventDefault();
+    // Fiche organisation : prototype fiche-organisation.html, alimenté par les données de la carte
+    const o = ORGS.find(x => x.id === +a.dataset.open);
+    const q = new URLSearchParams({nom: o.name, ville: o.city, cp: o.zip, places: o.places, dom: o.dom.join(',')});
+    if (o.logo) q.set('logo', o.logo);
+    location.href = `fiche-organisation.html?${q}`;
+  }
 }, true); // capture : Leaflet bloque la propagation des clics dans ses info-bulles
 
 /* ===================== Carte (factory desktop / mobile) ===================== */

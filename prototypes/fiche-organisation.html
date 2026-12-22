@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype — Fiche organisation (missions remontées, abonnement)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.setAttribute("data-fr-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<style>
+  /* BASE À NE PAS RETIRER — voir design-system/GUIDE-PROTOTYPAGE.md */
+  @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
+  @import url("../design-system/dsfr.min.css") layer(dsfr-base);
+  @import url("../design-system/compiled.css") layer(dsfr-utilitaires);
+  @import url("../design-system/patches.css") layer(site-patches);
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Marianne,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--background-default-grey);color:var(--text-default-grey);font-synthesis:none;overflow-x:clip}
+  [hidden]{display:none!important}
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+
+  /* ==========================================================================
+     Sources : pages/organisations/[slug].vue et components/section/organisation/*
+     (code réel, lecture seule) pour les sections inchangées ; Figma « Organisations »,
+     section « Page organisation - Abonnement » (V2 1518:25125, mobile 1547:102, soft gate
+     1531:364 / 1531:462 / 1531:512) pour ce qui change : ordre des sections, bloc missions
+     avec contrôle segmenté, encart d'abonnement, soft gate d'abonnement.
+     Couleurs figées du code (#F3EDE5, bg-white, #6A6AF4…) remplacées par les variables DSFR.
+     ========================================================================== */
+
+  /* container : mx-auto px-4 sm:px-6 xl:px-8, xl:max-w 1280 (comme fiche-mission.html) */
+  .container{margin:0 auto;padding:0 16px;max-width:1348px}
+  @media (min-width:640px){.container{padding:0 24px}}
+  @media (min-width:1280px){.container{padding:0 32px}}
+  .bg-beige{background:var(--background-contrast-beige-gris-galet)}
+
+  /* ---------- Header organisation (Header.vue) : bg-white shadow-xl border-b, fixe en desktop ---------- */
+  .oh{position:sticky;top:0;z-index:40;background:var(--background-default-grey);border-bottom:1px solid var(--border-default-grey);box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+  .oh__row{display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .oh__rf{padding:16px;border-right:1px solid var(--border-default-grey)}
+  .oh__rf img{display:block;width:76px;height:auto}
+  @media (min-width:1024px){.oh__row{justify-content:flex-start;gap:32px}.oh__rf{padding:16px 40px}}
+  .oh__mid{display:none;flex:1;height:98px;align-items:center}
+  @media (min-width:1024px){.oh__mid{display:flex}}
+  .oh__logo{display:none;height:40px;width:auto;margin-right:24px}
+  @media (min-width:1280px){.oh__logo{display:block}}
+  .oh__nav{display:flex;gap:8px;height:100%}
+  .oh__nav a{display:flex;align-items:center;gap:8px;padding:0 16px;font-size:14px;line-height:24px;color:var(--text-default-grey);text-decoration:none;background-image:none;border-bottom:2px solid transparent}
+  .oh__nav a:hover{background:var(--background-default-grey-hover)}
+  .oh__nav a[aria-current=true]{color:var(--text-action-high-blue-france);border-bottom-color:var(--border-active-blue-france)}
+  .oh__by{display:flex;align-items:center;gap:12px;padding:16px;font-size:14px;color:var(--text-mention-grey)}
+  .oh__by span{display:none}
+  @media (min-width:1280px){.oh__by span{display:inline}}
+  .oh__by img{width:150px;height:auto}
+  @media (min-width:1024px){.oh__by{padding:16px 40px}.oh__by img{width:193px}}
+  section[id],div[id]{scroll-margin-top:110px}
+
+  /* ---------- Hero (Presentation.vue) ---------- */
+  .hero{display:grid;grid-template-columns:1fr}
+  @media (min-width:1024px){.hero{grid-template-columns:1fr 1fr}}
+  .hero__text{display:flex;align-items:center;justify-content:flex-end;padding:32px 16px}
+  @media (min-width:1024px){.hero__text{padding:32px 48px 32px 32px}}
+  .hero__inner{max-width:640px;width:100%}
+  .hero h1{margin:0 0 32px;font-size:30px;line-height:1.1;letter-spacing:-.025em;font-weight:700;color:var(--text-title-grey)}
+  @media (min-width:1024px){.hero h1{font-size:56px}}
+  .hero h1 .pre{position:relative;font-weight:600}
+  .sparkle{display:none;position:absolute;pointer-events:none}
+  @media (min-width:1024px){.sparkle{display:block}}
+  .hero h1 .sparkle{width:61px;height:67px;top:-14px;right:-47px}
+  .hero__lead{margin:0 0 32px;font-size:18px;line-height:28px;color:var(--text-default-grey)}
+  @media (min-width:1024px){.hero__lead{font-size:24px;line-height:40px}}
+  .hero__cta{display:none}
+  @media (min-width:640px){.hero__cta{display:block}}
+  .hero__places{margin:16px 0 0;font-size:16px;line-height:24px}
+  @media (min-width:1024px){.hero__places{font-size:18px}}
+  .hero__img{display:none}
+  @media (min-width:1024px){.hero__img{display:block;min-height:700px;background:var(--background-contrast-grey) center/cover no-repeat}}
+
+  /* ---------- Intro (Details.vue, 1re partie) ---------- */
+  .intro{padding:32px 0}
+  @media (min-width:1024px){.intro{padding:112px 0}}
+  .h-alt{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.025em;font-weight:400;color:var(--text-title-grey)}
+  @media (min-width:640px){.h-alt{font-size:48px}}
+  .h-alt b{position:relative;font-weight:700}
+  .h-alt .sparkle{width:61px;height:67px;top:-25px;left:-47px}
+  .intro__grid{margin-top:24px;display:grid;gap:24px}
+  @media (min-width:1024px){.intro__grid{margin-top:48px;grid-template-columns:7fr 5fr;gap:48px}}
+  .intro__desc{margin:0;font-size:18px;line-height:28px;color:var(--text-default-grey)}
+  @media (min-width:1024px){.intro__desc{font-size:24px;line-height:40px}}
+  .intro__side{display:grid;gap:24px;align-content:start}
+  @media (min-width:1024px){.intro__side{gap:40px;padding-left:40px;border-left:1px solid var(--border-default-grey)}}
+  .intro__side h3{margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
+  .tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+  .tags li{padding:0}
+  /* DsfrTag custom-theme text-jva-blue-500 bg-[#E3E3FD] : couleurs d'un tag cliquable, sans lien */
+  .tag-blue{color:var(--text-action-high-blue-france);background-color:var(--background-action-low-blue-france)}
+
+  /* ---------- Missions (SectionSlideshowMissions.vue + Figma V2) ---------- */
+  .missions{padding:48px 0}
+  @media (min-width:1280px){.missions{padding:96px 0}}
+  /* Missions similaires : fond blanc dans la V2 Figma (1518:25408) */
+  .m-head{display:flex;flex-direction:column;gap:24px}
+  @media (min-width:1024px){.m-head{flex-direction:row;align-items:center;justify-content:space-between}}
+  /* DsfrHeading size="alt-sm" */
+  .h-sec{margin:0;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  @media (min-width:1024px){.h-sec{font-size:40px;line-height:48px}}
+  .m-actions{display:flex;gap:8px;flex:none}
+  .arrow-btn{width:48px;height:48px;padding:0;justify-content:center;font-size:24px}
+  .seg.m-switch{margin-top:24px}
+  .m-carousel{margin-top:24px}
+  @media (min-width:1024px){.seg.m-switch{margin-top:40px}.m-carousel{margin-top:40px}}
+
+  /* Contrôle segmenté DSFR (fr-segmented, absent du bundle dsfr.min.css : reproduit d'après
+     le composant Figma « Contrôle segmenté » de DSFR 1.15, comme dans fiche-organisation-admin.html).
+     Légende horizontale en desktop, au-dessus en mobile. */
+  .seg{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  @media (min-width:640px){.seg{flex-direction:row;align-items:center;gap:16px}}
+  .seg legend{float:left;padding:0;margin:0;font-size:16px;line-height:24px;color:var(--text-mention-grey)}
+  @media (max-width:639px){.seg legend{float:none;margin-bottom:8px}}
+  .seg__els{display:inline-flex;align-self:flex-start;box-shadow:inset 0 0 0 1px var(--border-default-grey);border-radius:4px}
+  .seg__el{position:relative}
+  .seg__el input{position:absolute;opacity:0;width:1px;height:1px}
+  .seg__el label{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font-size:16px;line-height:24px;font-weight:500;color:var(--text-action-high-grey);cursor:pointer;border-radius:4px;white-space:nowrap}
+  .seg__el label svg{font-size:16px}
+  .seg__el label:hover{background:var(--background-default-grey-hover)}
+  .seg__el input:checked + label{color:var(--text-active-blue-france);box-shadow:inset 0 0 0 1px var(--border-active-blue-france)}
+  .seg__el input:focus-visible + label{outline:2px solid #0a76f6;outline-offset:2px}
+  @media (max-width:389px){.seg__el label{padding:8px 12px 8px 8px;font-size:14px}}
+
+  /* Carrousel (BaseSlideshow) : défilement horizontal avec accroche ; en mobile la carte est
+     centrée et on voit le bord des cartes voisines (comme en prod). */
+  .track{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 16px}
+  .track::-webkit-scrollbar{display:none}
+  .track > *{flex:0 0 calc((100% - 96px)/4);scroll-snap-align:start}
+  @media (max-width:1279px){.track > *{flex-basis:calc((100% - 64px)/3)}}
+  @media (max-width:1023px){.track > *{flex-basis:calc((100% - 32px)/2)}}
+  @media (max-width:639px){
+    .track{gap:16px;margin:0 -16px;padding:2px 32px 24px;scroll-padding:0 32px}
+    .track > *{flex-basis:calc(100% - 48px);scroll-snap-align:center}
+  }
+  .dots{display:flex;gap:8px;justify-content:flex-start;margin-top:8px}
+  @media (min-width:1024px){.dots{margin-top:24px}}
+  @media (max-width:639px){.dots{justify-content:center}}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--border-default-grey)}
+  .dots span.is-on{background:var(--text-mention-grey)}
+  .m-empty{margin:24px 0 0;font-size:20px;line-height:28px;color:var(--text-mention-grey)}
+
+  /* CardMission (components/card/CardMission.vue, doc cardmission.html) */
+  .mc{position:relative;display:flex;flex-direction:column;background:var(--background-default-grey);border:1px solid var(--border-default-grey);min-width:0}
+  .mc__media{position:relative;aspect-ratio:384/216;background:var(--background-contrast-grey) center/cover no-repeat}
+  .mc__badges{position:absolute;top:16px;left:16px;right:56px;display:flex;flex-wrap:wrap;gap:8px}
+  .mc__fav{position:absolute;top:15px;right:15px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--background-default-grey);color:var(--text-title-grey);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 9px rgba(0,0,18,.16);cursor:pointer;font-size:16px}
+  .mc__fav:hover{background:var(--background-default-grey-hover)}
+  .mc__body{padding:32px;display:flex;flex-direction:column;gap:16px}
+  .mc__tags{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+  .mc__title{margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .mc__title a{color:inherit;text-decoration:none;background-image:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mc__title a::after{content:"";position:absolute;inset:0;z-index:1}
+  .mc:hover{box-shadow:0 6px 18px rgba(0,0,18,.16)}
+  .mc__meta{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
+  .mc__meta p{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:20px}
+  .mc__meta svg{margin-top:2px;font-size:16px}
+
+  /* Disponibilités */
+  .dispo{margin-top:32px;display:flex;flex-direction:column;gap:24px}
+  @media (min-width:1280px){.dispo{flex-direction:row;align-items:center}}
+  @media (min-width:1024px){.dispo{margin-top:40px}.sub{margin-top:64px}}
+  .dispo p{margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  @media (min-width:1280px){.dispo p{font-size:24px;line-height:32px}}
+
+  /* Encart d'abonnement : composant Figma local « Abonnement organisation / Encart »
+     (1540:166). Desktop horizontal (pad 32/48, gap 40), mobile vertical (pad 24, gap 16). */
+  .sub{margin-top:48px;display:flex;flex-direction:column;gap:16px;padding:24px;background:var(--background-default-grey);box-shadow:0 2px 6px rgba(0,0,18,.16)}
+  @media (min-width:768px){.sub{flex-direction:row;align-items:center;gap:40px;padding:32px 48px}}
+  .sub__picto{width:80px;height:80px;flex:none}
+  @media (min-width:768px){.sub__picto{width:160px;height:160px}}
+  .sub__content{display:flex;flex-direction:column;gap:24px;align-items:flex-start;min-width:0}
+  .sub__title{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .sub__text{margin:0;font-size:16px;line-height:24px;color:var(--text-default-grey)}
+  .btn-ico{display:inline-flex;align-items:center;gap:8px}
+  @media (max-width:767px){.sub .fr-btn{width:100%;justify-content:center}}
+
+  /* ---------- Chiffres clés et réseaux (Details.vue, 2e partie) ---------- */
+  .facts{padding:32px 0}
+  @media (min-width:1024px){.facts{padding:112px 0}}
+  .facts__grid{display:grid;gap:32px}
+  @media (min-width:1024px){.facts__grid{grid-template-columns:1fr 2fr;gap:40px}}
+  @media (min-width:1280px){.facts__grid{grid-template-columns:1fr 1fr}}
+  .facts__photo{position:relative;min-height:250px;background:var(--background-contrast-grey) center/cover no-repeat}
+  @media (min-width:1024px){.facts__photo{min-height:630px}}
+  .facts__photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 75%,rgba(0,0,0,.7))}
+  .socials{position:absolute;z-index:1;left:28px;bottom:28px;display:flex;gap:16px;border:0;margin:0;padding:0}
+  .socials a{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--background-default-grey);color:var(--text-action-high-blue-france);background-image:none}
+  .socials a:hover{background:var(--background-default-grey-hover)}
+  .facts__cards{display:grid;gap:24px}
+  @media (min-width:1024px){.facts__cards{grid-template-columns:1fr 1fr;gap:40px}}
+  .fc{padding:40px;background:var(--background-default-grey);box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
+  .fc--map{padding:0;min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--text-mention-grey);font-size:14px;background:var(--background-alt-grey)}
+  .fc__big{font-size:36px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  @media (min-width:1024px){.fc__big{font-size:48px;line-height:1}}
+  .fc__label{font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
+  .fc p{margin:0}
+  .fc .muted{color:var(--text-mention-grey)}
+  .portraits{display:flex;margin-bottom:16px}
+  .portraits img{width:52px;height:52px;border-radius:50%}
+  .portraits img + img{margin-left:-8px}
+  .fc h3{margin:0;font-size:24px;line-height:32px;font-weight:700;color:var(--text-title-grey)}
+  .info{margin-top:16px;display:flex;flex-direction:column;gap:16px}
+  .info div{display:flex;gap:8px}
+  .info svg{font-size:16px;margin-top:4px;color:var(--text-disabled-grey)}
+  .info dl,.info dd{margin:0}
+  .info dt{font-weight:700;color:var(--text-title-grey)}
+  .info address{font-style:normal}
+
+  /* ---------- Activités (MissionActivities.vue) : Figma #FFA48B (style « orange-terre-battue-moon-672-hover »,
+     valeur du thème sombre). Variable claire la plus proche qui suit le mode sombre : orange terre battue 850. ---------- */
+  .acts{padding:48px 0;background:var(--orange-terre-battue-850-200)}
+  @media (min-width:1280px){.acts{padding:96px 0}}
+  .acts h2{margin:0 0 32px;max-width:900px}
+  .acts ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+  @media (min-width:1280px){.acts ul{gap:32px}}
+  .acts li{padding:0;width:100%}
+  @media (min-width:640px){.acts li{width:auto}}
+  .acts a{display:inline-flex;gap:12px;width:100%;padding:16px;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey);background:var(--background-default-grey);text-decoration:none;background-image:none;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1)}
+  @media (min-width:1280px){.acts a{padding:20px 32px;font-size:22px;box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}}
+  .acts a:hover{background:var(--background-default-grey-hover)}
+
+  /* ---------- Témoignages (SectionTemoignages.vue) : fond #6A6AF4 = bleu France 525 ---------- */
+  .temo{padding:48px 0;background:var(--blue-france-main-525);color:#fff}
+  @media (min-width:1280px){.temo{padding:96px 0}}
+  .temo h2{margin:0 0 12px;color:#fff}
+  .temo__sub{margin:0 0 40px;font-size:18px;line-height:28px;color:#fff}
+  .temo .track > *{flex-basis:calc((100% - 64px)/3)}
+  @media (max-width:1023px){.temo .track > *{flex-basis:calc(100% - 48px)}}
+  .tc{background:var(--background-default-grey);padding:32px;display:flex;flex-direction:column;gap:16px}
+  .tc__q{margin:0;font-size:18px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .tc__who{display:flex;align-items:center;gap:12px}
+  .tc__who img{width:48px;height:48px;border-radius:50%}
+  .tc__who p{margin:0;font-size:14px;line-height:20px;color:var(--text-mention-grey)}
+  .tc__who b{display:block;color:var(--text-default-grey)}
+
+  /* ---------- Don (SectionDonation.vue) ---------- */
+  .don{padding:48px 0 64px}
+  .don__motto{margin:0 0 40px;text-align:center;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-grey)}
+  @media (min-width:1024px){.don__motto{font-size:48px;line-height:56px}}
+  .don__motto i{font-style:normal;color:var(--text-label-orange-terre-battue)}
+  .don__card{display:grid;grid-template-columns:1fr;max-width:1000px;margin:0 auto}
+  @media (min-width:1024px){.don__card{grid-template-columns:2fr 1fr}}
+  .don__img{position:relative;min-height:360px;padding:40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;background:#3a3a3a center/cover no-repeat;color:#fff}
+  .don__img::before{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.65),rgba(0,0,0,.1))}
+  .don__img > *{position:relative}
+  .don__img h2{margin:0;font-size:40px;line-height:48px;color:#fff}
+  .don__img p{margin:0;max-width:340px;font-size:20px;line-height:28px}
+  .don__img .fr-btn{background:#fff;color:#000091}
+  .don__img .fr-btn:hover{background:#f6f6f6}
+  .don__logo{display:flex;align-items:center;justify-content:center;padding:32px;background:var(--background-default-grey)}
+  .don__logo img{width:200px;height:auto}
+
+  /* ---------- Ville (LinkToCityAssociations.vue) ---------- */
+  .city{position:relative;overflow:hidden;background:#3a3a3a center/cover no-repeat}
+  .city .container{position:relative;padding-top:32px;padding-bottom:32px}
+  @media (min-width:1024px){.city .container{padding-top:80px;padding-bottom:80px}}
+  .city__box{max-width:648px;padding:32px;background:var(--background-default-grey)}
+  @media (min-width:1024px){.city__box{padding:48px}}
+  .city h3{margin:0 0 16px;font-size:32px;line-height:40px;font-weight:700;color:var(--text-title-blue-france)}
+  @media (min-width:640px){.city h3{font-size:48px;line-height:56px}}
+  .city p{margin:0 0 32px;font-size:18px;line-height:28px;color:var(--text-default-grey)}
+  @media (max-width:1023px){.city .fr-btn{width:100%;justify-content:center}}
+
+  /* ---------- Rejoignez le mouvement (RejoignezLeMouvement.vue) ---------- */
+  .join{position:relative;overflow:hidden}
+  @media (min-width:1025px){.join{min-height:760px}}
+  .join .container{position:relative}
+  .join__text{padding:32px 0;position:relative;z-index:1}
+  @media (min-width:768px){.join__text{max-width:50%}}
+  @media (min-width:1024px){.join__text{padding:112px 0}}
+  .join h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.025em}
+  @media (min-width:640px){.join h2{font-size:48px}}
+  @media (min-width:1024px){.join h2{font-size:60px}}
+  .join h2 > span{position:relative;font-weight:700;color:var(--text-title-blue-france)}
+  .join h2 .sparkle{width:61px;height:67px;top:-25px;left:-47px}
+  .join__logo{display:block;width:256px;height:auto;margin-top:8px}
+  @media (min-width:640px){.join__logo{width:464px;margin-left:-16px}}
+  .join p{margin:40px 0 0;font-size:24px;line-height:40px;color:var(--text-default-grey)}
+  @media (min-width:1024px){.join p{font-size:28px}}
+  .join .fr-btn{margin-top:40px}
+  .join__trombi{display:block;width:100%;height:auto}
+  @media (min-width:768px){.join__trombi{position:absolute;top:35px;left:700px;width:890px}}
+  .join__trombi--m{display:block}
+  .join__trombi--d{display:none}
+  @media (min-width:1025px){.join__trombi--m{display:none}.join__trombi--d{display:block}}
+
+  .fr-footer{margin-top:0}
+
+  /* ---------- Barre fixe mobile (Presentation.vue, bloc CTA MOBILE) ---------- */
+  .cta-m{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:16px;text-align:center;background:var(--background-default-grey);box-shadow:0 25px 20px 30px rgb(0 0 0 / 25%)}
+  .cta-m .fr-btn{width:100%;justify-content:center}
+  .cta-m p{margin:4px 0 0;font-size:14px;line-height:20px}
+  @media (min-width:640px){.cta-m{display:none}}
+  @media (max-width:639px){body{padding-bottom:104px}}
+
+  /* ---------- Soft gate d'abonnement (Figma 1531:364/462/512, mobile 1548:262/352/394) :
+     surcouche bleu France à 95 %, « Fermer » en couleur inversée sur la surcouche, modale de
+     480 px avec barre de progression violette de 8 px en haut, « Retour » dans la modale. ---------- */
+  .sg{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:72px 16px 48px}
+  .sg__veil{position:fixed;inset:0;background:var(--background-action-high-blue-france);opacity:.95}
+  .sg__close{position:fixed;top:16px;right:24px;z-index:2;color:var(--text-inverted-blue-france)!important}
+  .sg__close:hover{background:rgba(255,255,255,.1)!important}
+  .sg__modal{position:relative;z-index:1;width:100%;max-width:480px;background:var(--background-default-grey)}
+  .sg__bar{height:8px;background:var(--background-default-grey-active)}
+  .sg__bar span{display:block;height:100%;background:var(--artwork-minor-blue-france);transition:width .3s}
+  .sg__top{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:16px 24px 0}
+  .sg__step{font-size:14px;color:var(--text-mention-grey)}
+  .sg__body{padding:8px 40px 40px;display:flex;flex-direction:column;gap:24px}
+  @media (max-width:639px){
+    .sg{padding:0;align-items:stretch}
+    .sg__close{display:none}
+    .sg__modal{max-width:none;min-height:100%}
+    .sg__body{padding:8px 24px 32px}
+  }
+  .sg__picto{width:80px;height:80px}
+  .sg h2{margin:0;font-size:28px;line-height:36px;font-weight:700;color:var(--text-title-grey)}
+  .sg__lead{margin:-12px 0 0;font-size:16px;line-height:24px;color:var(--text-default-grey)}
+  .sg__choices{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .sg__city{margin:-4px 0 0 32px}
+  .sg-close-m{display:none}
+  @media (max-width:639px){.sg-close-m{display:inline-flex}}
+  .sg .fr-btn--lg{width:100%;justify-content:center}
+  .sg__links{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .sg__note{margin:0;font-size:12px;line-height:20px;color:var(--text-mention-grey)}
+  body.sg-open{overflow:hidden}
+
+  /* ---------- Panneau de démo (propre au prototype) ---------- */
+  .demo{position:fixed;right:16px;bottom:16px;z-index:60;font-size:14px}
+  @media (max-width:639px){.demo{bottom:120px}}
+  .demo__toggle{border:1px solid var(--border-default-grey);background:var(--background-default-grey);color:var(--text-title-grey);padding:6px 12px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,18,.16);font:inherit}
+  .demo__panel{position:absolute;right:0;bottom:44px;width:300px;padding:16px;background:var(--background-default-grey);border:1px solid var(--border-default-grey);box-shadow:0 6px 18px rgba(0,0,18,.16);display:flex;flex-direction:column;gap:12px}
+  .demo__panel p{margin:0;font-weight:700;color:var(--text-title-grey)}
+  .demo__panel label{display:flex;gap:8px;align-items:center;cursor:pointer}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:200;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(560px,calc(100% - 32px));padding:12px 16px;background:var(--background-inverted-grey,#161616);color:var(--text-inverted-grey,#fff);font-size:14px;line-height:20px;transition:.2s}
+  .toast.is-on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ================= Header organisation ================= -->
+<header class="oh">
+  <div class="oh__row">
+    <div class="oh__rf"><img src="ressources/rf.svg" alt="République Française"></div>
+    <div class="oh__mid">
+      <img class="oh__logo" id="ohLogo" alt="">
+      <nav class="oh__nav" aria-label="Section de navigation">
+        <a href="#presentation" aria-current="true"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 3a1 1 0 0 1 1 1v15h4v-8h-2V9h3a1 1 0 0 1 1 1v9h2v2H1v-2h2V4a1 1 0 0 1 1-1h10Zm-1 2H5v14h8V5Zm-2 6v2H7v-2h4Zm0-4v2H7V7h4Z"/></svg><span>Présentation</span></a>
+        <a href="#missions"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 11a5 5 0 0 1 5 5v6h-2v-6a3 3 0 0 0-2.824-2.995L12 13a3 3 0 0 0-2.995 2.824L9 16v6H7v-6a5 5 0 0 1 5-5Zm-6.5 3c.279 0 .55.033.81.094a5.947 5.947 0 0 0-.301 1.575L6 16v.086a1.492 1.492 0 0 0-.356-.08L5.5 16a1.5 1.5 0 0 0-1.493 1.356L4 17.5V22H2v-4.5A3.5 3.5 0 0 1 5.5 14Zm13 0a3.5 3.5 0 0 1 3.5 3.5V22h-2v-4.5a1.5 1.5 0 0 0-1.356-1.493L18.5 16c-.175 0-.343.03-.5.085V16c0-.666-.108-1.306-.309-1.904A3.42 3.42 0 0 1 18.5 14Zm-13-6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm13 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-13 2a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1Zm13 0a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1ZM12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><span>Missions de bénévolat</span></a>
+        <a href="#donation"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm3.815 4.457L14.114 9.59A2.5 2.5 0 0 0 10.05 11H15v2h-4.95a2.5 2.5 0 0 0 4.064 1.41l1.7 1.133A4.5 4.5 0 0 1 8.028 13H7v-2h1.027a4.5 4.5 0 0 1 7.788-2.543Z"/></svg><span>Faire un don</span></a>
+      </nav>
+    </div>
+    <a class="oh__by" href="#" style="background-image:none;text-decoration:none"><span>Encouragé par</span><img src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr"></a>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Hero -->
+  <section id="presentation" class="hero">
+    <div class="hero__text">
+      <div class="hero__inner">
+        <h1><span class="pre">Découvrez l'association<img class="sparkle" src="ressources/organisation/sparkle-right.svg" alt=""></span><br><span data-org="name"></span></h1>
+        <p class="hero__lead" id="heroLead"></p>
+        <div class="hero__cta">
+          <a class="fr-btn fr-btn--lg" href="#" data-toast="Liste complète des missions, filtrée sur l'organisation (page existante)">Trouver une mission de bénévolat</a>
+          <p class="hero__places" data-places></p>
+        </div>
+      </div>
+    </div>
+    <div class="hero__img" id="heroImg" role="img" aria-label=""></div>
+  </section>
+
+  <!-- 2. Intro : texte, publics aidés, causes défendues (avant les missions, décision du 22/12/2026) -->
+  <section class="intro bg-beige">
+    <div class="container">
+      <h2 class="h-alt"><b><img class="sparkle" src="ressources/organisation/sparkle-left.svg" alt=""><span data-org="name"></span></b> en quelques mots</h2>
+      <div class="intro__grid">
+        <p class="intro__desc" id="desc"></p>
+        <div class="intro__side">
+          <div>
+            <h3>Publics aidés</h3>
+            <ul class="tags">
+              <li><span class="fr-tag tag-blue">Jeunes / enfants</span></li>
+              <li><span class="fr-tag tag-blue">Personnes en difficulté</span></li>
+              <li><span class="fr-tag tag-blue">Personnes en situation d'exclusion</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Causes défendues</h3>
+            <ul class="tags" id="causes"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Missions de l'organisation : contrôle segmenté + carrousel + disponibilités + encart d'abonnement -->
+  <section id="missions" class="missions" aria-labelledby="missionsTitle">
+    <div class="container">
+      <div class="m-head">
+        <h2 class="h-sec" id="missionsTitle"></h2>
+        <div class="m-actions" id="mActions">
+          <button class="fr-btn fr-btn--secondary arrow-btn" type="button" data-scroll="-1" data-track="track" aria-label="Missions précédentes"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m10.828 12 4.95 4.95-1.414 1.414L8 12l6.364-6.364 1.414 1.414-4.95 4.95Z"/></svg></button>
+          <button class="fr-btn fr-btn--secondary arrow-btn" type="button" data-scroll="1" data-track="track" aria-label="Missions suivantes"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m13.172 12-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414 4.95-4.95Z"/></svg></button>
+          <a class="fr-btn fr-btn--secondary" href="#" id="moreMissions">Plus de missions</a>
+        </div>
+      </div>
+
+      <fieldset class="seg m-switch" id="seg">
+        <legend>Afficher les missions</legend>
+        <div class="seg__els">
+          <div class="seg__el"><input type="radio" name="type" id="segTerrain" value="terrain" checked><label for="segTerrain"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18.364 3.636a9 9 0 0 1 0 12.728L12 22.728l-6.364-6.364A9 9 0 0 1 18.364 3.636ZM7.05 5.051a7 7 0 0 0 0 9.899L12 19.9l4.95-4.95a7 7 0 0 0-9.9-9.9ZM12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg><span id="segTerrainLabel"></span></label></div>
+          <div class="seg__el"><input type="radio" name="type" id="segDistance" value="distance"><label for="segDistance"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M21.008 3c.548 0 .992.449.992 1.007v12.986c0 .556-.455 1.007-.992 1.007H13v2h4v2H7v-2h4v-2H2.992A.998.998 0 0 1 2 16.993V4.007C2 3.451 2.455 3 2.992 3h18.016ZM20 5H4v11h16V5Z"/></svg><span id="segDistanceLabel"></span></label></div>
+        </div>
+      </fieldset>
+
+      <div id="mBlock">
+        <div class="m-carousel">
+          <div class="track" id="track" aria-label="Missions de l'organisation"></div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+        </div>
+        <div class="dispo" id="dispo">
+          <p>Quelles sont vos disponibilités ?</p>
+          <ul class="tags">
+            <li><a class="fr-tag" href="#" data-toast="Liste complète filtrée sur l'organisation et « Quelques heures »">Quelques heures</a></li>
+            <li><a class="fr-tag" href="#" data-toast="Liste complète filtrée sur l'organisation et « Quelques jours »">Quelques jours</a></li>
+            <li><a class="fr-tag" href="#" data-toast="Liste complète filtrée sur l'organisation et « De manière récurrente »">De manière récurrente</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Encart d'abonnement (états Non abonné / Abonné) -->
+      <div class="sub" id="sub">
+        <svg class="sub__picto fr-artwork" aria-hidden="true" viewBox="0 0 80 80"><use class="fr-artwork-decorative" href="ressources/pictogrammes/notification.svg#artwork-decorative"></use><use class="fr-artwork-minor" href="ressources/pictogrammes/notification.svg#artwork-minor"></use><use class="fr-artwork-major" href="ressources/pictogrammes/notification.svg#artwork-major"></use></svg>
+        <div class="sub__content">
+          <div>
+            <h3 class="sub__title" id="subTitle"></h3>
+            <p class="sub__text" id="subText"></p>
+          </div>
+          <button class="fr-btn fr-btn--secondary fr-btn--lg btn-ico" type="button" id="subBtn"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Chiffres clés et réseaux (avec la photo) -->
+  <section class="facts bg-beige" aria-label="Chiffres clés">
+    <div class="container facts__grid">
+      <div class="facts__photo" id="factsPhoto">
+        <fieldset class="socials">
+          <legend class="fr-sr-only">Liens externes de l'association</legend>
+          <a href="#" title="Aller sur le site web de l'association"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m18.193 15.364-1.414-1.416 1.414-1.414a5 5 0 1 0-7.07-7.07L9.707 6.877 8.293 5.464 9.71 4.05a7 7 0 1 1 9.9 9.9l-1.415 1.414Zm-2.828 2.828-1.415 1.414a7 7 0 0 1-9.9-9.9l1.415-1.414L6.88 9.708l-1.414 1.414a5 5 0 1 0 7.071 7.071l1.414-1.414 1.415 1.414Zm-.708-10.607L16.072 9l-7.07 7.07-1.416-1.414 7.071-7.07Z"/></svg><span class="fr-sr-only">Site web</span></a>
+          <a href="#" title="Aller sur le compte Instagram de l'association"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153.508.5.902 1.105 1.153 1.772.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122 0 2.717-.01 3.056-.06 4.122-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772c-.5.508-1.105.902-1.772 1.153-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06-2.717 0-3.056-.01-4.122-.06-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12c0-2.717.01-3.056.06-4.122.05-1.066.217-1.79.465-2.428a4.88 4.88 0 0 1 1.153-1.772A4.897 4.897 0 0 1 5.45 2.525c.638-.248 1.362-.415 2.428-.465C8.944 2.013 9.283 2 12 2Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm6.5-.25a1.25 1.25 0 1 0-2.5 0 1.25 1.25 0 0 0 2.5 0ZM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg><span class="fr-sr-only">Instagram</span></a>
+          <a href="#" title="Aller sur la page Facebook de l'association"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12c0-5.523-4.477-10-10-10Z"/></svg><span class="fr-sr-only">Facebook</span></a>
+          <a href="#" title="Aller sur le compte LinkedIn de l'association"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18.335 18.339H15.67v-4.177c0-.996-.02-2.278-1.39-2.278-1.389 0-1.601 1.084-1.601 2.205v4.25h-2.666V9.75h2.56v1.17h.035c.358-.674 1.228-1.387 2.528-1.387 2.7 0 3.2 1.778 3.2 4.091v4.715h-.001ZM7.003 8.575a1.546 1.546 0 0 1-1.548-1.549 1.548 1.548 0 1 1 1.547 1.549h.001Zm1.336 9.764H5.666V9.75H8.34v8.589h-.001ZM19.67 3H4.329C3.593 3 3 3.58 3 4.297v15.406C3 20.42 3.594 21 4.328 21h15.338C20.4 21 21 20.42 21 19.703V4.297C21 3.58 20.4 3 19.666 3h.004Z"/></svg><span class="fr-sr-only">LinkedIn</span></a>
+        </fieldset>
+      </div>
+      <div class="facts__cards">
+        <div class="fc">
+          <p><span class="fc__big" id="factMissions"></span><br><span class="fc__label" id="factMissionsLabel"></span><br><a class="fr-link fr-link--icon-right" href="#missions">sur JeVeuxAider.gouv.fr</a></p>
+        </div>
+        <div class="fc">
+          <div class="portraits"><img src="ressources/organisation/portrait-1.png" alt=""><img src="ressources/organisation/portrait-2.png" alt=""><img src="ressources/organisation/portrait-3.png" alt=""></div>
+          <p><span class="fc__big">320</span><br><span class="fc__label">bénévoles ont proposé leur aide</span><br><span class="muted">grâce à JeVeuxAider.gouv.fr</span></p>
+        </div>
+        <div class="fc">
+          <h3>Informations</h3>
+          <div class="info">
+            <div><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18.364 3.636a9 9 0 0 1 0 12.728L12 22.728l-6.364-6.364A9 9 0 0 1 18.364 3.636ZM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><dl><dt>Siège de l'association</dt><dd><address id="address"></address></dd></dl></div>
+            <div><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9.06 8.683L5.648 6.238 4.353 7.762l7.72 6.555 7.581-6.56-1.308-1.513-6.285 5.439h-.001Z"/></svg><p><a class="fr-link" href="#">contact@exemple.fr</a></p></div>
+            <div><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M21 16.42v3.536a1 1 0 0 1-.93.998c-.437.03-.794.046-1.07.046-8.837 0-16-7.163-16-16 0-.276.015-.633.046-1.07A1 1 0 0 1 4.044 3H7.58a.5.5 0 0 1 .498.45c.023.23.044.413.064.552A13.901 13.901 0 0 0 9.35 8.003c.095.2.033.439-.147.567l-2.158 1.542a13.047 13.047 0 0 0 6.844 6.844l1.54-2.154a.462.462 0 0 1 .573-.149c1.265.6 2.614 1.007 4 1.205.139.02.322.042.55.064a.5.5 0 0 1 .449.498H21Z"/></svg><p>01 84 45 12 78</p></div>
+          </div>
+        </div>
+        <div class="fc fc--map" aria-hidden="true">Carte (Google Maps) — non reproduite dans le prototype</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Le reste, inchangé -->
+  <section class="acts" aria-labelledby="actsTitle">
+    <div class="container">
+      <h2 class="h-sec" id="actsTitle"></h2>
+      <ul id="acts"></ul>
+    </div>
+  </section>
+
+  <section class="missions missions--similar" aria-labelledby="similarTitle">
+    <div class="container">
+      <div class="m-head">
+        <h2 class="h-sec" id="similarTitle">Missions similaires disponibles</h2>
+        <div class="m-actions">
+          <button class="fr-btn fr-btn--secondary arrow-btn" type="button" data-scroll="-1" data-track="track2" aria-label="Missions précédentes"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m10.828 12 4.95 4.95-1.414 1.414L8 12l6.364-6.364 1.414 1.414-4.95 4.95Z"/></svg></button>
+          <button class="fr-btn fr-btn--secondary arrow-btn" type="button" data-scroll="1" data-track="track2" aria-label="Missions suivantes"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m13.172 12-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414 4.95-4.95Z"/></svg></button>
+          <a class="fr-btn fr-btn--secondary" href="#" data-toast="Liste complète filtrée sur les mêmes activités">Plus de missions</a>
+        </div>
+      </div>
+      <div class="m-carousel"><div class="track" id="track2"></div></div>
+    </div>
+  </section>
+
+  <section class="temo" aria-labelledby="temoTitle">
+    <div class="container">
+      <h2 class="h-sec" id="temoTitle"></h2>
+      <p class="temo__sub">Découvrez les témoignages des bénévoles de la communauté JeVeuxAider.gouv.fr</p>
+      <div class="track" id="temo"></div>
+    </div>
+  </section>
+
+  <section id="donation" class="don bg-beige">
+    <div class="container">
+      <p class="don__motto">Liberté<i>.</i> Égalité<i>.</i> Je veux aider<i>.</i></p>
+      <div class="don__card">
+        <div class="don__img" style="background-image:url(ressources/organisation/don.jpg)">
+          <h2 id="donTitle"></h2>
+          <p>Plus que jamais, l'organisation <b data-org="name"></b> a besoin de votre générosité</p>
+          <a class="fr-btn" href="#" data-toast="Ouverture de HelloAsso (site externe)">Faire un don sur HelloAsso</a>
+        </div>
+        <div class="don__logo"><img src="ressources/organisation/helloasso.png" alt="HelloAsso"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="city" style="background-image:url(ressources/organisation/ville-lyon.jpg)">
+    <div class="container">
+      <div class="city__box">
+        <h3 id="cityTitle"></h3>
+        <p><span data-org="city"></span> regorge d'<strong>associations dynamiques et engagées</strong> qui participent à la vie locale</p>
+        <a class="fr-btn" href="carte-organisations.html" id="cityBtn"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="join">
+    <div class="container">
+      <div class="join__text">
+        <h2><span><img class="sparkle" src="ressources/organisation/sparkle-left.svg" alt="">Rejoignez<br>le mouvement</span><img class="join__logo" src="ressources/jva_logohorizontal_bleu.svg" alt="JeVeuxAider.gouv.fr"></h2>
+        <p>Déjà plus de <b>840 000 bénévoles inscrits</b> sur la <b>plateforme publique du bénévolat.</b></p>
+        <a class="fr-btn fr-btn--lg" href="#">Découvrir JeVeuxAider.gouv.fr</a>
+      </div>
+      <img class="join__trombi join__trombi--d" src="ressources/organisation/trombi-organisations-desktop.png" alt="">
+      <img class="join__trombi join__trombi--m" src="ressources/organisation/trombi-organisations.png" alt="">
+    </div>
+  </section>
+</main>
+
+<!-- Pied de page : composant DSFR fr-footer, contenus du pied de page JVA (Figma V2) -->
+<footer class="fr-footer" role="contentinfo">
+  <div class="fr-footer__top">
+    <div class="fr-container">
+      <div class="fr-grid-row fr-grid-row--start fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-sm-3 fr-col-md-4">
+          <p class="fr-footer__top-cat">Le bénévolat en France</p>
+          <ul class="fr-footer__top-list">
+            <li><a class="fr-footer__top-link" href="#">Paris</a></li><li><a class="fr-footer__top-link" href="#">Lyon</a></li><li><a class="fr-footer__top-link" href="#">Marseille</a></li><li><a class="fr-footer__top-link" href="#">Toulouse</a></li><li><a class="fr-footer__top-link" href="#">Nantes</a></li>
+          </ul>
+        </div>
+        <div class="fr-col-12 fr-col-sm-3 fr-col-md-4">
+          <p class="fr-footer__top-cat">Organisations populaires</p>
+          <ul class="fr-footer__top-list">
+            <li><a class="fr-footer__top-link" href="#">Restos du cœur</a></li><li><a class="fr-footer__top-link" href="#">Article 1</a></li><li><a class="fr-footer__top-link" href="#">Entourage</a></li><li><a class="fr-footer__top-link" href="#">Singa</a></li><li><a class="fr-footer__top-link" href="#">Makesense</a></li>
+          </ul>
+        </div>
+        <div class="fr-col-12 fr-col-sm-3 fr-col-md-4">
+          <p class="fr-footer__top-cat">Liens utiles</p>
+          <ul class="fr-footer__top-list">
+            <li><a class="fr-footer__top-link" href="#">Centre d'aide</a></li><li><a class="fr-footer__top-link" href="#">Charte de la Réserve Civique</a></li><li><a class="fr-footer__top-link" href="#">Manifeste</a></li><li><a class="fr-footer__top-link" href="#">Presse</a></li><li><a class="fr-footer__top-link" href="#">Statistiques</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fr-container">
+    <div class="fr-footer__body">
+      <div class="fr-footer__brand"><p class="fr-logo">République<br>Française</p></div>
+      <div class="fr-footer__content">
+        <p class="fr-footer__content-desc">Trouvez une mission d'intérêt général auprès d'un organisme public ou associatif et faites vivre les valeurs de la République</p>
+        <ul class="fr-footer__content-list">
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" href="#">legifrance.gouv.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" href="#">gouvernement.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" href="#">service-public.fr</a></li>
+          <li class="fr-footer__content-item"><a class="fr-footer__content-link" href="#">data.gouv.fr</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fr-footer__bottom">
+      <ul class="fr-footer__bottom-list">
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Accessibilité : non conforme</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Données personnelles</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Mentions légales</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">CGU</a></li>
+        <li class="fr-footer__bottom-item"><a class="fr-footer__bottom-link" href="#">Plan du site</a></li>
+      </ul>
+      <div class="fr-footer__bottom-copy"><p>Sauf mention contraire, tous les textes de ce site sont sous licence etalab-2.0</p></div>
+    </div>
+  </div>
+</footer>
+
+<!-- Barre fixe mobile -->
+<div class="cta-m">
+  <a class="fr-btn fr-btn--lg" href="#" data-toast="Liste complète des missions, filtrée sur l'organisation (page existante)">Trouver une mission</a>
+  <p data-places></p>
+</div>
+
+<!-- ================= Soft gate d'abonnement ================= -->
+<div class="sg" id="sg" role="dialog" aria-modal="true" aria-labelledby="sgTitle" hidden>
+  <div class="sg__veil" data-sg-close></div>
+  <button class="fr-btn fr-btn--tertiary-no-outline btn-ico sg__close" type="button" data-sg-close>Fermer <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m12 10.6 4.95-4.96 1.4 1.4L13.42 12l4.96 4.95-1.4 1.4L12 13.42l-4.95 4.96-1.4-1.4L10.58 12 5.63 7.05l1.4-1.4z"/></svg></button>
+  <div class="sg__modal">
+    <div class="sg__bar" role="progressbar" aria-label="Progression de l'abonnement" aria-valuemin="0" aria-valuemax="100"><span id="sgBar"></span></div>
+    <div class="sg__top">
+      <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm btn-ico" type="button" id="sgBack"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7.828 11H20v2H7.828l5.364 5.364-1.414 1.414L4 12l7.778-7.778 1.414 1.414L7.828 11Z"/></svg>Retour</button>
+      <span class="sg__step" id="sgStep"></span>
+      <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm sg-close-m" type="button" data-sg-close aria-label="Fermer"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m12 10.6 4.95-4.96 1.4 1.4L13.42 12l4.96 4.95-1.4 1.4L12 13.42l-4.95 4.96-1.4-1.4L10.58 12 5.63 7.05l1.4-1.4z"/></svg></button>
+    </div>
+
+    <!-- Étape 1 : ce que je veux recevoir -->
+    <form class="sg__body" data-step="1" novalidate>
+      <svg class="sg__picto fr-artwork" aria-hidden="true" viewBox="0 0 80 80"><use class="fr-artwork-decorative" href="ressources/pictogrammes/notification.svg#artwork-decorative"></use><use class="fr-artwork-minor" href="ressources/pictogrammes/notification.svg#artwork-minor"></use><use class="fr-artwork-major" href="ressources/pictogrammes/notification.svg#artwork-major"></use></svg>
+      <h2 id="sgTitle"></h2>
+      <p class="sg__lead">Vous recevrez un e-mail à chaque nouvelle mission publiée. Quelles missions vous intéressent ?</p>
+      <fieldset class="sg__choices" id="sgChoices" aria-describedby="sgChoicesErr">
+        <legend class="fr-sr-only">Missions qui vous intéressent</legend>
+        <div class="fr-checkbox-group">
+          <input type="checkbox" id="cbTerrain">
+          <label class="fr-label" for="cbTerrain">Près de chez moi</label>
+        </div>
+        <div class="fr-input-group sg__city" id="cityGroup">
+          <label class="fr-label" for="cityInput">Ville ou code postal<span class="fr-hint-text">Par exemple : Lyon ou 69003</span></label>
+          <input class="fr-input" id="cityInput" type="text" autocomplete="address-level2">
+          <p class="fr-error-text" id="cityErr" hidden>Indiquez une ville ou un code postal.</p>
+        </div>
+        <div class="fr-checkbox-group">
+          <input type="checkbox" id="cbDistance">
+          <label class="fr-label" for="cbDistance">À distance</label>
+        </div>
+        <p class="fr-error-text" id="sgChoicesErr" hidden>Choisissez au moins un type de mission.</p>
+      </fieldset>
+      <button class="fr-btn fr-btn--lg" type="submit">Continuer</button>
+    </form>
+
+    <!-- Étape 2 : e-mail (personne non connectée) -->
+    <form class="sg__body" data-step="2" novalidate hidden>
+      <h2>Plus qu'une étape</h2>
+      <p class="sg__lead">Entrez votre e-mail pour vous connecter ou créer votre compte bénévole.</p>
+      <div class="fr-input-group" id="mailGroup">
+        <label class="fr-label" for="mailInput">Adresse e-mail<span class="fr-hint-text">Format attendu : nom@domaine.fr</span></label>
+        <input class="fr-input" id="mailInput" type="email" autocomplete="email">
+        <p class="fr-error-text" id="mailErr" hidden>Le format de l'adresse e-mail n'est pas valide. Format attendu : nom@domaine.fr</p>
+      </div>
+      <button class="fr-btn fr-btn--lg" type="submit">Continuer</button>
+      <p class="sg__note">Prototype : la connexion ou l'inscription (écrans existants du soft gate, avec la ville déjà remplie) s'enchaînent ici.</p>
+    </form>
+
+    <!-- Étape 3 : confirmation -->
+    <div class="sg__body" data-step="3" hidden>
+      <svg class="sg__picto fr-artwork" aria-hidden="true" viewBox="0 0 80 80"><use class="fr-artwork-decorative" href="ressources/pictogrammes/mail-send.svg#artwork-decorative"></use><use class="fr-artwork-minor" href="ressources/pictogrammes/mail-send.svg#artwork-minor"></use><use class="fr-artwork-major" href="ressources/pictogrammes/mail-send.svg#artwork-major"></use></svg>
+      <h2>C'est noté !</h2>
+      <p class="sg__lead" id="sgRecap"></p>
+      <div class="sg__links">
+        <button class="fr-btn fr-btn--lg" type="button" data-sg-close id="sgBackToOrg"></button>
+        <a class="fr-btn fr-btn--tertiary-no-outline" href="#" data-toast="Mon espace › Mes abonnements (maquetté dans Figma)">Gérer mes abonnements</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panneau de démo -->
+<div class="demo">
+  <div class="demo__panel" id="demoPanel" hidden>
+    <p>Scénario de démo</p>
+    <label><input type="radio" name="scn" value="both" checked> Missions sur le terrain et à distance</label>
+    <label><input type="radio" name="scn" value="terrain"> Seulement sur le terrain</label>
+    <label><input type="radio" name="scn" value="none"> Aucune mission en ligne</label>
+    <p>Visiteur</p>
+    <label><input type="checkbox" id="demoLogged"> Simuler une personne connectée</label>
+    <button class="fr-btn fr-btn--tertiary fr-btn--sm" type="button" id="demoReset">Remettre à zéro l'abonnement</button>
+  </div>
+  <button class="demo__toggle" type="button" id="demoToggle" aria-expanded="false" aria-controls="demoPanel">Démo</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== Organisation affichée =====================
+   Sans paramètre : Article 1 (maquette Figma). Ouverte depuis la carte des organisations
+   (carte-organisations.html) : nom, ville, code postal, logo, places et domaines de
+   l'organisation cliquée. Le reste du contenu (description, missions, témoignages) reste
+   un exemple. */
+const Q = new URLSearchParams(location.search);
+const DOMAINES = {1:"Santé pour tous",2:"Prévention et protection",3:"Art et culture pour tous",4:"Sport pour tous",6:"Coopération internationale",7:"Solidarité et insertion",8:"Mémoire et citoyenneté",9:"Éducation pour tous",10:"Protection de la nature",11:"Bénévolat de compétences"};
+const fromMap = Q.has('nom');
+const ORG = {
+  name: Q.get('nom') || 'Article 1',
+  city: Q.get('ville') || 'Lyon',
+  zip: Q.get('cp') || '69003',
+  logo: fromMap ? (Q.get('logo') || '') : 'ressources/organisation/logo-article-1.png',
+  places: Q.has('places') ? +Q.get('places') : 2900,
+  dom: (Q.get('dom') || '9,7,3').split(',').map(Number).filter(d => DOMAINES[d]),
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de = n => /^[aeiouyhàâäéèêëîïôöûùü]/i.test(n) ? `d'${n}` : `de ${n}`;
+const fmt = n => n.toLocaleString('fr-FR');
+const ICON = {
+  pin: `<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18.364 3.636a9 9 0 0 1 0 12.728L12 22.728l-6.364-6.364A9 9 0 0 1 18.364 3.636ZM7.05 5.051a7 7 0 0 0 0 9.899L12 19.9l4.95-4.95a7 7 0 0 0-9.9-9.9ZM12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>`, time: `<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v5h4v2h-6V7h2Z"/></svg>`, org: `<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 3a1 1 0 0 1 1 1v15h4v-8h-2V9h3a1 1 0 0 1 1 1v9h2v2H1v-2h2V4a1 1 0 0 1 1-1h10Zm-1 2H5v14h8V5Zm-2 6v2H7v-2h4Zm0-4v2H7V7h4Z"/></svg>`,
+  heart: `<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12.001 4.529a5.998 5.998 0 0 1 8.242.228 6 6 0 0 1 .236 8.236l-8.48 8.492-8.478-8.492a6 6 0 0 1 8.48-8.464Zm6.826 1.641a3.998 3.998 0 0 0-5.49-.153l-1.335 1.198-1.336-1.197a3.999 3.999 0 0 0-5.494.154 4 4 0 0 0-.192 5.451L12 18.654l7.02-7.03a4 4 0 0 0-.193-5.454Z"/></svg>`, bell: `<svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 21v2H9v-2h6ZM12 2a8 8 0 0 1 8 8v7h2v2H2v-2h2v-7a8 8 0 0 1 8-8Zm0 2a6 6 0 0 0-6 6v7h12v-7a6 6 0 0 0-6-6Z"/></svg>`,
+};
+
+document.title = `Prototype — ${ORG.name}, fiche organisation`;
+document.querySelectorAll('[data-org="name"]').forEach(e => e.textContent = ORG.name);
+document.querySelectorAll('[data-org="city"]').forEach(e => e.textContent = ORG.city);
+const logo = document.getElementById('ohLogo');
+if (ORG.logo) { logo.src = ORG.logo; logo.alt = ORG.name; } else logo.remove();
+document.getElementById('heroImg').style.backgroundImage = `url(${fromMap ? 'ressources/organisation/organisation-default-2.webp' : 'ressources/organisation/article-1-hero.jpg'})`;
+document.getElementById('factsPhoto').style.backgroundImage = `url(${fromMap ? 'ressources/organisation/organisation-default-1.webp' : 'ressources/organisation/article-1-photo.jpg'})`;
+document.getElementById('desc').textContent = fromMap
+  ? `${ORG.name} agit au quotidien à ${ORG.city} et alentour, avec l'aide de bénévoles. Texte d'exemple : la carte ne transmet pas la description de l'organisation au prototype.`
+  : "Notre mission : permettre à chaque talent de choisir et de construire son avenir avec confiance et ambition. Article 1 lutte pour l'égalité des chances et œuvre pour une société où l'orientation, la réussite dans les études et l'insertion professionnelle ne dépendent pas des origines sociales, économiques et culturelles.";
+document.getElementById('causes').innerHTML = ORG.dom.map(d => `<li><span class="fr-tag tag-blue">${DOMAINES[d]}</span></li>`).join('');
+document.getElementById('address').innerHTML = fromMap ? `${esc(ORG.city)} (${esc(ORG.zip)})` : '29 boulevard Bourdon,<br>75004 Paris';
+document.getElementById('actsTitle').textContent = `Au programme des activités bénévoles proposées chez ${ORG.name}`;
+document.getElementById('temoTitle').textContent = `Ils ont été bénévoles chez ${ORG.name}`;
+document.getElementById('donTitle').innerHTML = `Faites un don<br>à ${esc(ORG.name)}`;
+document.getElementById('cityTitle').textContent = `D'autres organisations cherchent des bénévoles à ${ORG.city}`;
+document.getElementById('cityBtn').textContent = `Découvrir les associations à ${ORG.city}`;
+document.getElementById('sgTitle').textContent = `Recevoir les nouvelles missions ${de(ORG.name)}`;
+document.getElementById('sgBackToOrg').textContent = `Revenir à la page ${de(ORG.name)}`;
+document.querySelectorAll('[data-places]').forEach(e => e.innerHTML = ORG.places > 0 ? `Plus de <b>${fmt(ORG.places)} ${ORG.places > 1 ? 'bénévoles' : 'bénévole'}</b> ${ORG.places > 1 ? 'recherchés' : 'recherché'}` : '');
+
+/* ===================== Missions d'exemple ===================== */
+const IMGS = ['ressources/mission-visuel-2_1.jpg', '../design-system/brand/photo-benevoles.jpg'];
+const TERRAIN = [
+  ["Accompagner des jeunes dans leur choix d'orientation","Soutien scolaire et formation","Quelques heures à partir du 13 janvier",["Idéale pour débuter"]],
+  ["Animer un atelier CV et lettre de motivation","Soutien scolaire et formation","Une demi-journée le 18 janvier",["Ouverte dès 16 ans"]],
+  ["Tenir un stand lors d'un salon de l'étudiant","Événementiel","Une journée le 1er février",["Idéale pour débuter","Ouverte dès 16 ans"]],
+  ["Parrainer un ou une étudiante boursière","Vie citoyenne","Quelques heures par mois",[]],
+  ["Aider à l'organisation d'un forum des métiers","Événementiel","Une journée le 8 mars",["Idéale pour débuter"]],
+  ["Accueillir le public lors d'une soirée de rencontres","Événementiel","Une soirée le 22 janvier",[]],
+];
+const DISTANCE = [
+  ["Relire des CV en visioconférence","Soutien scolaire et formation","Quelques heures par mois",["Idéale pour débuter"]],
+  ["Mentorer un ou une lycéenne à distance","Soutien scolaire et formation","1 heure par semaine",[]],
+  ["Traduire des supports de présentation en anglais","Traduction","Quelques heures à partir du 15 janvier",[]],
+];
+const SIMILAR = [
+  ["Aider aux devoirs des enfants du quartier","Soutien scolaire et formation","Restos du cœur"],
+  ["Animer un atelier de conversation en français","Traduction","Singa"],
+  ["Accompagner des jeunes vers leur premier emploi","Soutien scolaire et formation","Entourage"],
+  ["Participer à une collecte solidaire","Événementiel","Secours populaire"],
+  ["Initier des enfants au numérique","Soutien scolaire et formation","Makesense"],
+];
+function card(m, i, place, orgName){
+  const [title, act, when, badges = []] = m;
+  return `<article class="mc">
+    <div class="mc__media" style="background-image:url(${IMGS[i % 2]})">
+      ${badges.length ? `<div class="mc__badges">${badges.map(b => `<span class="fr-badge fr-badge--sm fr-badge--yellow-moutarde fr-badge--no-icon">${b}</span>`).join('')}</div>` : ''}
+      <button class="mc__fav" type="button" aria-label="Ajouter « ${esc(title)} » à mes favoris" data-toast="Ajoutée à vos favoris">${ICON.heart}</button>
+    </div>
+    <div class="mc__body">
+      <ul class="mc__tags"><li><span class="fr-tag fr-tag--sm">${esc(act)}</span></li><li><span class="fr-tag fr-tag--sm">+1</span></li></ul>
+      <h3 class="mc__title"><a href="fiche-mission.html">${esc(title)}</a></h3>
+      <div class="mc__meta">
+        <p>${ICON.pin}${place}</p>
+        <p>${ICON.time}${esc(when)}</p>
+        <p>${ICON.org}${esc(orgName)}</p>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ===================== Bloc missions : scénarios ===================== */
+const S = { scn: ORG.places > 0 ? 'both' : 'none', type: 'terrain', logged: false, sub: null };
+document.querySelector(`input[name=scn][value=${S.scn}]`).checked = true;
+const count = () => ({ terrain: S.scn === 'none' ? 0 : TERRAIN.length, distance: S.scn === 'both' ? DISTANCE.length : 0 });
+
+function renderMissions(){
+  const c = count(), total = c.terrain + c.distance;
+  const title = document.getElementById('missionsTitle');
+  title.textContent = total ? `Les missions ${de(ORG.name)}` : `${ORG.name} n’a pas de mission en ce moment`;
+  // Contrôle segmenté seulement si l'organisation a des missions des deux types (22/12/2026)
+  document.getElementById('seg').hidden = !(c.terrain && c.distance);
+  document.getElementById('mActions').hidden = !total;
+  document.getElementById('mBlock').hidden = !total;
+  if (!(c.terrain && c.distance)) S.type = c.terrain ? 'terrain' : 'distance';
+  document.getElementById('segTerrainLabel').textContent = `Sur le terrain (${c.terrain})`;
+  document.getElementById('segDistanceLabel').textContent = `À distance (${c.distance})`;
+  document.getElementById(S.type === 'terrain' ? 'segTerrain' : 'segDistance').checked = true;
+  const list = S.type === 'terrain' ? TERRAIN : DISTANCE;
+  const place = S.type === 'terrain' ? `${esc(ORG.city)} ${esc(ORG.zip)}` : 'Mission à distance';
+  document.getElementById('track').innerHTML = list.map((m, i) => card(m, i, place, ORG.name)).join('');
+  document.getElementById('track').scrollLeft = 0;
+  document.getElementById('moreMissions').dataset.toast = `Liste complète filtrée sur l'organisation${S.type === 'distance' ? ' et « Mission à distance »' : ''}`;
+  // Texte du hero (Presentation.vue) : nombre de missions et type
+  const kinds = c.terrain && c.distance ? 'réalisables en présentiel ou en télébénévolat' : c.terrain ? 'réalisables en présentiel' : 'réalisables en télébénévolat';
+  document.getElementById('heroLead').textContent = total
+    ? `Rejoignez le mouvement ${ORG.name} et ses ${fmt(total)} ${total > 1 ? 'missions' : 'mission'} de bénévolat ${kinds}.`
+    : `Découvrez les actions ${de(ORG.name)} et recevez ses prochaines missions par e-mail.`;
+  document.getElementById('factMissions').textContent = fmt(total);
+  document.getElementById('factMissionsLabel').textContent = total > 1 ? 'missions de bénévolat' : 'mission de bénévolat';
+  dots();
+}
+function dots(){
+  const t = document.getElementById('track'), d = document.getElementById('dots');
+  const pages = Math.max(1, Math.round(t.scrollWidth / t.clientWidth));
+  const cur = Math.min(pages - 1, Math.round(t.scrollLeft / Math.max(1, t.scrollWidth - t.clientWidth) * (pages - 1)) || 0);
+  d.innerHTML = Array.from({length: pages}, (_, i) => `<span class="${i === cur ? 'is-on' : ''}"></span>`).join('');
+}
+document.getElementById('track').addEventListener('scroll', () => requestAnimationFrame(dots), {passive: true});
+addEventListener('resize', dots);
+document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { S.type = r.value; renderMissions(); }));
+document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.track); t.scrollBy({left: +b.dataset.scroll * t.clientWidth * .9, behavior: 'smooth'});
+}));
+
+document.getElementById('track2').innerHTML = SIMILAR.map((m, i) => card([m[0], m[1], 'Quelques heures par semaine', i === 0 ? ['Idéale pour débuter'] : []], i + 1, `${esc(ORG.city)} ${esc(ORG.zip)}`, m[2])).join('');
+document.getElementById('acts').innerHTML = [["🎓","Soutien scolaire et formation"],["☕","Maraude"],["🐶","Soins aux animaux"],["📢","Événementiel"],["🤝","Vie citoyenne"],["🗣️","Traduction"],["♻️","Ramassage de déchets"]]
+  .map(([e, n]) => `<li><a href="#" data-toast="Liste complète filtrée sur l'organisation et l'activité « ${n} »"><span aria-hidden="true">${e}</span><span>${n}</span></a></li>`).join('');
+document.getElementById('temo').innerHTML = [["Anne-Marie",1,"Une expérience formidable avec un super groupe de vacanciers et d'accompagnateurs. On s'est vite sentis comme en famille."],["Karim",2,"J'ai accompagné deux lycéennes dans leur orientation : voir leur confiance grandir de séance en séance, c'est ce qui me fait revenir."],["Léa",3,"Une mission courte, bien préparée, avec une équipe accueillante. Idéal pour une première expérience de bénévolat."]]
+  .map(([n, p, q]) => `<figure class="tc" style="margin:0"><blockquote class="tc__q" style="margin:0">« ${esc(q)} »</blockquote><figcaption class="tc__who"><img src="ressources/organisation/portrait-${p}.png" alt=""><p><b>${n}</b>Bénévole chez ${esc(ORG.name)}</p></figcaption></figure>`).join('');
+
+/* ===================== Encart d'abonnement ===================== */
+function recapText(sub){
+  const parts = [];
+  if (sub.terrain) parts.push(`près de ${sub.city}`);
+  if (sub.distance) parts.push('à distance');
+  return parts.join(' et ');
+}
+function renderSub(){
+  const t = document.getElementById('subTitle'), p = document.getElementById('subText'), b = document.getElementById('subBtn');
+  if (S.sub){
+    t.textContent = `Vous recevez déjà les nouvelles missions ${de(ORG.name)}`;
+    const r = recapText(S.sub); p.textContent = `${r.charAt(0).toUpperCase() + r.slice(1)} : un e-mail à chaque nouvelle mission publiée.`;
+    b.innerHTML = 'Gérer mon abonnement'; b.dataset.mode = 'manage';
+  } else {
+    t.textContent = 'Ne manquez pas ses prochaines missions';
+    p.textContent = 'Recevez un e-mail pour chaque nouvelle mission près de chez vous, à distance, ou les deux. Vous pourrez vous désabonner à tout moment.';
+    b.innerHTML = `${ICON.bell}Recevoir les nouvelles missions`; b.dataset.mode = 'subscribe';
+  }
+}
+document.getElementById('subBtn').addEventListener('click', e => {
+  if (e.currentTarget.dataset.mode === 'manage') toast('Mon espace › Mes abonnements (maquetté dans Figma)'); else openSG();
+});
+
+/* ===================== Soft gate ===================== */
+const sg = document.getElementById('sg'); let step = 1, lastFocus = null;
+const steps = () => S.logged ? [1, 3] : [1, 2, 3];
+function showStep(n){
+  step = n;
+  sg.querySelectorAll('[data-step]').forEach(s => s.hidden = +s.dataset.step !== n);
+  const list = steps(), idx = list.indexOf(n);
+  document.getElementById('sgBar').style.width = `${(idx + 1) / list.length * 100}%`;
+  sg.querySelector('[role=progressbar]').setAttribute('aria-valuenow', Math.round((idx + 1) / list.length * 100));
+  document.getElementById('sgStep').textContent = `Étape ${idx + 1} sur ${list.length}`;
+  document.getElementById('sgBack').style.visibility = (n === 1 || n === 3) ? 'hidden' : 'visible';
+  const f = sg.querySelector(`[data-step="${n}"] h2`); f.tabIndex = -1; f.focus();
+}
+function openSG(){
+  lastFocus = document.activeElement;
+  // Pré-coché selon le segment affiché ; ville pré-remplie si la personne est connectée
+  document.getElementById('cbTerrain').checked = S.type === 'terrain';
+  document.getElementById('cbDistance').checked = S.type === 'distance';
+  document.getElementById('cityInput').value = S.logged ? 'Lyon (69003)' : '';
+  clearErrors(); syncCity();
+  sg.hidden = false; document.body.classList.add('sg-open'); showStep(1);
+}
+function closeSG(){ sg.hidden = true; document.body.classList.remove('sg-open'); if (lastFocus) lastFocus.focus(); }
+function syncCity(){ document.getElementById('cityGroup').hidden = !document.getElementById('cbTerrain').checked; }
+function clearErrors(){
+  ['cityErr','sgChoicesErr','mailErr'].forEach(id => document.getElementById(id).hidden = true);
+  document.getElementById('cityGroup').classList.remove('fr-input-group--error');
+  document.getElementById('mailGroup').classList.remove('fr-input-group--error');
+  document.getElementById('cityInput').removeAttribute('aria-invalid'); document.getElementById('mailInput').removeAttribute('aria-invalid');
+}
+document.getElementById('cbTerrain').addEventListener('change', syncCity);
+sg.querySelectorAll('[data-sg-close]').forEach(b => b.addEventListener('click', closeSG));
+document.getElementById('sgBack').addEventListener('click', () => showStep(steps()[Math.max(0, steps().indexOf(step) - 1)]));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sg.hidden) closeSG(); });
+let pending = null;
+sg.querySelector('[data-step="1"]').addEventListener('submit', e => {
+  e.preventDefault(); clearErrors();
+  const terrain = document.getElementById('cbTerrain').checked, distance = document.getElementById('cbDistance').checked;
+  const city = document.getElementById('cityInput').value.trim();
+  if (!terrain && !distance){ document.getElementById('sgChoicesErr').hidden = false; return; }
+  if (terrain && !city){ document.getElementById('cityErr').hidden = false; document.getElementById('cityGroup').classList.add('fr-input-group--error'); const i = document.getElementById('cityInput'); i.setAttribute('aria-invalid','true'); i.focus(); return; }
+  pending = { terrain, distance, city };
+  if (S.logged) finish(); else showStep(2);
+});
+sg.querySelector('[data-step="2"]').addEventListener('submit', e => {
+  e.preventDefault(); clearErrors();
+  const m = document.getElementById('mailInput');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.value.trim())){ document.getElementById('mailErr').hidden = false; document.getElementById('mailGroup').classList.add('fr-input-group--error'); m.setAttribute('aria-invalid','true'); m.focus(); return; }
+  finish();
+});
+function finish(){
+  S.sub = pending; renderSub();
+  document.getElementById('sgRecap').textContent = `Vous recevrez un e-mail à chaque nouvelle mission ${de(ORG.name)} ${recapText(S.sub)}.`;
+  showStep(3);
+}
+
+/* ===================== Démo, toasts ===================== */
+const toastEl = document.getElementById('toast'); let toastT;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 2600); }
+document.addEventListener('click', e => { const a = e.target.closest('[data-toast]'); if (a){ e.preventDefault(); toast(a.dataset.toast); } });
+const dp = document.getElementById('demoPanel'), dt = document.getElementById('demoToggle');
+dt.addEventListener('click', () => { dp.hidden = !dp.hidden; dt.setAttribute('aria-expanded', String(!dp.hidden)); });
+document.querySelectorAll('input[name=scn]').forEach(r => r.addEventListener('change', () => { S.scn = r.value; S.type = 'terrain'; renderMissions(); }));
+document.getElementById('demoLogged').addEventListener('change', e => S.logged = e.target.checked);
+document.getElementById('demoReset').addEventListener('click', () => { S.sub = null; renderSub(); toast('Abonnement remis à zéro'); });
+
+/* Navigation de l'en-tête : lien courant selon la section visible */
+const navLinks = [...document.querySelectorAll('.oh__nav a')];
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) navLinks.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); }), {rootMargin: '-40% 0px -55% 0px'});
+['presentation','missions','donation'].forEach(id => io.observe(document.getElementById(id)));
+
+renderMissions(); renderSub();
+</script>
+</body>
+</html>

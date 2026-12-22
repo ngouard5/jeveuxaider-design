@@ -8,6 +8,8 @@
 <!-- Leaflet : vraie carte déplaçable pour ressentir le lien liste ↔ zone de la carte.
      Chargé hors cascade layers, il gagne donc sur le reset Tailwind. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<!-- Leaflet.markercluster : regroupement des repères (animations seulement, le style des groupes est plus bas) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <style>
   /* BASE À NE PAS RETIRER — voir design-system/GUIDE-PROTOTYPAGE.md */
   @import url("../design-system/compiled-reset.css") layer(tailwind-reset);
@@ -128,9 +130,9 @@
   .oc{position:relative;display:flex;align-items:flex-start;background:var(--background-default-grey);border:1px solid var(--border-default-grey);transition:box-shadow .15s}
   .oc:hover,.oc.is-hover{box-shadow:0 6px 18px rgba(0,0,18,.16)}
   .oc:hover .oc__name a,.oc.is-hover .oc__name a{color:var(--text-action-high-blue-france)}
-  /* Logo sans cadre (Figma « organisations/card ligne », 22/12/2026), image contenue */
   .oc > .oc__logo{margin:24px 0 24px 24px}
-  .oc__logo{flex:none;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;border-radius:8px;background:#fff;box-shadow:0 0 20px rgba(0,0,0,.06)}
+  /* Logo affiché tel quel : ni cadre, ni fond, ni ombre (22/12/2026) */
+  .oc__logo{flex:none;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .oc__logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .oc__ph{width:28px;height:28px;color:var(--background-action-low-blue-france-active)}
   .oc__body{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px;padding:24px}
@@ -151,6 +153,17 @@
   .pin{width:32px;height:40px;display:block;color:var(--background-action-high-blue-france);transition:transform .12s;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,18,.3))}
   .pin.is-active{transform:scale(1.5);color:var(--text-title-blue-france)}
   .leaflet-div-icon{background:none;border:0}
+  /* Groupes de repères — Figma « Carte des associations – France (V2) » : 3 tailles
+     (< 100 : 40/29 px, 100 à 999 : 56/40 px, 1 000 et plus : 72/51 px) ; disque
+     $background-action-high-blue-france, nombre $text-inverted-grey en gras,
+     halo bleu France à 30 % avec contour blanc, ombre 0 4 12 rgba(0,0,18,.16). */
+  .cluster{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
+  .cluster::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--background-action-high-blue-france);opacity:.3;box-shadow:inset 0 0 0 1px #fff}
+  .cluster__in{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--background-action-high-blue-france);color:var(--text-inverted-blue-france);font-weight:700;box-shadow:0 4px 12px rgba(0,0,18,.16);transition:transform .12s,background-color .12s}
+  .cluster--s{width:40px;height:40px} .cluster--s .cluster__in{width:29px;height:29px;font-size:12px;line-height:20px}
+  .cluster--m{width:56px;height:56px} .cluster--m .cluster__in{width:40px;height:40px;font-size:12px;line-height:20px}
+  .cluster--l{width:72px;height:72px} .cluster--l .cluster__in{width:51px;height:51px;font-size:14px;line-height:26px}
+  .leaflet-marker-icon:hover .cluster__in,.leaflet-marker-icon:focus-visible .cluster__in,.cluster.is-active .cluster__in{background:var(--background-action-high-blue-france-hover);transform:scale(1.12)}
   /* Info-bulle : composant Figma « organisations/info-bulle carte ».
      Toute la carte mène à la fiche (lien du nom étiré, modèle stretched-link des cartes
      de la liste) ; la croix est un bouton frère du lien, posé au-dessus (z-index). */
@@ -174,6 +187,18 @@
   .leaflet-container{font-family:Marianne,sans-serif;background:var(--background-alt-grey)}
   /* Fond de carte en couleur ; simplement assombri en mode sombre */
   [data-fr-theme=dark] .leaflet-tile-pane{filter:brightness(.7) contrast(1.1)}
+
+  /* États vides (produit/decisions.md, 21/12/2026) : pictogramme DSFR « map », titre, texte, actions.
+     Desktop : à la place de la liste ; mobile : dans le panneau. */
+  .empty{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:8px 0 64px}
+  .empty__picto{width:80px;height:80px}
+  .empty__title{margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--text-title-grey)}
+  .empty__text{margin:0;font-size:16px;line-height:24px;color:var(--text-default-grey);max-width:520px}
+  .empty__actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+  .sheet .empty{align-items:center;text-align:center;padding:8px 0 24px;gap:12px}
+  .sheet .empty__picto{width:64px;height:64px}
+  .sheet .empty__actions{flex-direction:column;align-items:stretch;width:100%}
+  .sheet .empty__actions .fr-btn{justify-content:center;width:100%}
 
   /* Toast (navigation non maquettée) */
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:var(--background-inverted-grey, #161616);color:var(--text-inverted-grey, #fff);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -340,6 +365,7 @@
     <section class="results__list" aria-labelledby="listCount">
       <h2 class="list__count" id="listCount" aria-live="polite">— organisations dans cette zone</h2>
       <ul class="list" id="list"></ul>
+      <div class="empty" id="empty" role="status" hidden></div>
       <div class="list__more">
         <p class="list__progress" id="progress" aria-live="polite"></p>
         <button class="fr-btn fr-btn--secondary" type="button" id="moreList">Afficher plus d'organisations</button>
@@ -396,6 +422,7 @@
       </div>
       <div class="sheet__list" id="sheetList">
         <ul class="list" id="mlist"></ul>
+        <div class="empty" id="mEmpty" role="status" hidden></div>
         <div class="list__more"><button class="fr-btn fr-btn--secondary fr-btn--sm" type="button" id="mMore">Afficher plus d'organisations</button></div>
       </div>
     </section>
@@ -422,6 +449,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 /* ===================== Données réelles ===================== */
 /* 150 organisations validées autour de Nantes, relevées le 22/12/2026 sur la recherche publique
@@ -464,13 +492,15 @@ const ICON_GROUP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="curren
 const PLACEHOLDER = '<svg class="oc__ph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.992 21A.993.993 0 0 1 2 20.007V3.993A1 1 0 0 1 2.992 3h18.016c.548 0 .992.445.992.993v16.014a1 1 0 0 1-.992.993H2.992ZM20 15V5H4v14L14 9l6 6Zm0 2.828-6-6L6.828 19H20v-1.172ZM8 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>';
 const logoHTML = o => o.logo ? `<img src="${o.logo}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(PLACEHOLDER))">` : PLACEHOLDER;
 const dStyle = id => { const c = (DOMAINES[id]||{}).c || 'grey'; return c === 'grey' ? 'background:var(--background-contrast-grey);color:var(--text-mention-grey)' : `background:var(--background-contrast-${c});color:var(--text-label-${c})`; };
+// Sans place ouverte : « Pas de mission en ce moment » plutôt que « 0 bénévole recherché » (22/12/2026)
+const placesLabel = o => o.places > 0 ? plural(o.places,'bénévole recherché','bénévoles recherchés') : 'Pas de mission en ce moment';
 function cardHTML(o){
   return `<li class="oc" data-id="${o.id}">
     <div class="oc__logo" aria-hidden="true">${logoHTML(o)}</div>
     <div class="oc__body">
       <div class="oc__tags"><span class="dtag" style="${dStyle(o.domaine)}">${DOMAINES[o.domaine].label}</span>${o.extra?`<span class="dtag dtag--more">+${o.extra}</span>`:''}</div>
       <h3 class="oc__name"><a href="#" data-open="${o.id}">${o.name}</a></h3>
-      <p class="oc__meta" style="margin:0"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${plural(o.places,'bénévole recherché','bénévoles recherchés')}</span></p>
+      <p class="oc__meta" style="margin:0"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${placesLabel(o)}</span></p>
     </div></li>`;
 }
 function bubbleHTML(o){
@@ -478,7 +508,7 @@ function bubbleHTML(o){
     <div class="oc__logo" aria-hidden="true">${logoHTML(o)}</div>
     <div class="bub__body">
       <p class="bub__name"><a href="#" data-open="${o.id}">${o.name}</a></p>
-      <p class="oc__meta"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${plural(o.places,'bénévole recherché','bénévoles recherchés')}</span></p>
+      <p class="oc__meta"><span>${ICON_PIN}${o.city} (${o.zip})</span><span>${ICON_GROUP}${placesLabel(o)}</span></p>
     </div>
     <button class="bub__close" type="button" data-close-bubble aria-label="Fermer l'aperçu de ${o.name.replace(/"/g,'&quot;')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 10.586 4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z"/></svg></button>
   </div>`;
@@ -500,15 +530,37 @@ function makeMap(el, opts){
   const map = L.map(el, {zoomControl:!opts.mobile, attributionControl:true}).setView(CENTER, opts.zoom);
   tiles().addTo(map);
   const markers = {};
+  // Regroupement : un clic sur un groupe zoome sur son contenu ; au zoom maximal, les repères s'écartent
+  const group = L.markerClusterGroup({
+    maxClusterRadius: 56, showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true,
+    iconCreateFunction: c => {
+      const n = c.getChildCount(); const size = n >= 1000 ? 'l' : n >= 100 ? 'm' : 's'; const px = {s:40,m:56,l:72}[size];
+      return L.divIcon({className:'', iconSize:[px,px], iconAnchor:[px/2,px/2],
+        html:`<span class="cluster cluster--${size}"><span class="cluster__in" aria-hidden="true">${fmt(n)}</span><span class="fr-sr-only">${n} organisations, zoomer sur ce groupe</span></span>`});
+    }
+  }).addTo(map);
   ORGS.forEach(o => {
-    const m = L.marker([o.lat,o.lng], {icon:pinIcon(false), keyboard:true, title:o.name, alt:o.name}).addTo(map);
+    const m = L.marker([o.lat,o.lng], {icon:pinIcon(false), keyboard:true, title:o.name, alt:o.name});
     m.on('click', () => opts.onPin(o));
     markers[o.id] = m;
   });
-  return {map, markers,
-    sync(){ ORGS.forEach(o => { const m = markers[o.id]; const on = matches(o); if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) m.remove(); }); },
+  group.addLayers(ORGS.filter(matches).map(o => markers[o.id]));
+  let litCluster = null;
+  return {map, markers, group,
+    sync(){
+      const add = [], rem = [];
+      ORGS.forEach(o => { const m = markers[o.id]; const on = matches(o), has = group.hasLayer(m); if (on && !has) add.push(m); if (!on && has) rem.push(m); });
+      group.removeLayers(rem); group.addLayers(add);
+    },
     visible(){ const b = map.getBounds(); return ORGS.filter(o => matches(o) && b.contains([o.lat,o.lng])); },
-    highlight(id, on){ markers[id] && markers[id].setIcon(pinIcon(on)); if (on) markers[id].setZIndexOffset(1000); else markers[id].setZIndexOffset(0); }
+    // Survol d'une carte de la liste : on agrandit le repère, ou à défaut le groupe qui le contient
+    highlight(id, on){
+      const m = markers[id]; if (!m) return;
+      m.setIcon(pinIcon(on)); m.setZIndexOffset(on ? 1000 : 0);
+      if (litCluster){ litCluster.classList.remove('is-active'); litCluster = null; }
+      if (on && group.hasLayer(m)){ const parent = group.getVisibleParent(m);
+        if (parent && parent !== m && parent._icon){ litCluster = parent._icon.querySelector('.cluster'); litCluster && litCluster.classList.add('is-active'); } }
+    }
   };
 }
 
@@ -588,9 +640,44 @@ pop.addEventListener('change', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const b = popFor; closePop(); closeMore(); b && b.focus(); } });
 document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; applyFilters(); });
 
+/* ---------- États vides ---------- */
+const EMPTY = {
+  zone: { title: "Aucune organisation dans cette zone",
+          text: "Élargissez la zone pour découvrir les organisations un peu plus loin. Vous pouvez aussi aider à distance.",
+          actions: [["widen","fr-btn--secondary","Élargir la zone"],["remote","fr-btn--tertiary","Voir les missions à distance"]] },
+  filters: { title: "Aucune organisation ne correspond à vos filtres",
+          text: "Retirez un filtre ou élargissez la zone pour voir plus d'organisations.",
+          actions: [["clear","fr-btn--secondary","Effacer les filtres"],["widen","fr-btn--tertiary","Élargir la zone"]] }
+};
+const PICTO = '<svg class="empty__picto fr-artwork" aria-hidden="true" viewBox="0 0 80 80"><use class="fr-artwork-decorative" href="ressources/pictogrammes/map.svg#artwork-decorative"></use><use class="fr-artwork-minor" href="ressources/pictogrammes/map.svg#artwork-minor"></use><use class="fr-artwork-major" href="ressources/pictogrammes/map.svg#artwork-major"></use></svg>';
+// Cause du vide : des organisations sont dans la zone mais exclues par les filtres, ou la zone est vide
+function emptyKind(m){ const b = m.map.getBounds(); const filtered = totalActive() || state.q;
+  return filtered && ORGS.some(o => b.contains([o.lat,o.lng])) ? 'filters' : 'zone'; }
+function emptyHTML(kind, withTitle){ const e = EMPTY[kind];
+  return PICTO + (withTitle ? `<h2 class="empty__title">${e.title}</h2>` : '') + `<p class="empty__text">${e.text}</p>`
+    + `<div class="empty__actions">${e.actions.map(([act,cls,label]) => `<button type="button" class="fr-btn ${cls}" data-empty="${act}">${label}</button>`).join('')}</div>`; }
+// « Élargir la zone » : on recule juste assez pour inclure l'organisation correspondante la plus proche
+function widen(m){
+  const c = m.map.getCenter(); const cand = ORGS.filter(matches);
+  if (!cand.length){ m.map.setZoom(m.map.getZoom() - 2); return; }
+  const near = cand.reduce((a,o) => c.distanceTo([o.lat,o.lng]) < c.distanceTo([a.lat,a.lng]) ? o : a);
+  const b = m.map.getBounds(); const dLat = Math.abs(near.lat - c.lat) * 1.3, dLng = Math.abs(near.lng - c.lng) * 1.3;
+  m.map.flyToBounds(b.extend([c.lat + dLat, c.lng + dLng]).extend([c.lat - dLat, c.lng - dLng]), {duration:.6});
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-empty]'); if (!btn) return;
+  const m = btn.closest('#mobile') ? mmap : dmap; const act = btn.dataset.empty;
+  if (act === 'widen') widen(m);
+  if (act === 'clear'){ FILTERS.forEach(f=>state.active[f.key].clear()); state.open = false; state.q = ''; document.getElementById('q').value = ''; applyFilters(); }
+  if (act === 'remote') toast('Recherche de missions à distance (non maquettée)');
+});
+
 function renderDesktopList(){
   const vis = dmap.visible();
-  document.getElementById('listCount').innerHTML = vis.length ? `<strong>${fmt(vis.length)}</strong> ${vis.length>1?'organisations':'organisation'} dans cette zone` : 'Aucune organisation dans cette zone';
+  document.getElementById('listCount').innerHTML = vis.length ? `<strong>${fmt(vis.length)}</strong> ${vis.length>1?'organisations':'organisation'} dans cette zone` : '';
+  document.getElementById('listCount').hidden = !vis.length;
+  const empty = document.getElementById('empty');
+  empty.hidden = !!vis.length; empty.innerHTML = vis.length ? '' : emptyHTML(emptyKind(dmap), true);
   const slice = vis.slice(0, D.shown);
   listEl.innerHTML = slice.map(cardHTML).join('');
   document.getElementById('progress').textContent = vis.length ? `${slice.length} organisations affichées sur ${vis.length}` : '';
@@ -645,7 +732,11 @@ function setSnap(s, y){
 }
 function renderMobileList(){
   const vis = mmap.visible();
-  document.getElementById('mCount').textContent = vis.length ? `${plural(vis.length,'organisation','organisations')} dans cette zone` : 'Aucune organisation dans cette zone';
+  const kind = vis.length ? null : emptyKind(mmap);
+  document.getElementById('mCount').textContent = vis.length ? `${plural(vis.length,'organisation','organisations')} dans cette zone` : EMPTY[kind].title;
+  const empty = document.getElementById('mEmpty');
+  empty.hidden = !!vis.length; empty.innerHTML = vis.length ? '' : emptyHTML(kind, false);
+  if (!vis.length && M.snap === 'collapsed' && !mBubble.classList.contains('is-on')) setSnap('half');
   mlist.innerHTML = vis.slice(0, M.shown).map(cardHTML).join('');
   document.getElementById('mMore').hidden = M.shown >= vis.length;
 }
